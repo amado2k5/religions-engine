@@ -1,0 +1,50 @@
+# Reusable: asks a museum's graph database one read-only question and says how full it is.
+#
+# The four NEO4J_* secrets exist only in the museum's own repository. This file writes nothing to the database and
+# prints no secret and no part of one: not the address, not the database name. It installs no package.
+name: neo4j-check
+
+on:
+  workflow_call:
+    inputs:
+      museum:
+        description: "christianity, judaism, hinduism or buddhism"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    name: Ask the graph database (${{ inputs.museum }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Connect and count the nodes
+        env:
+          MUSEUM: ${{ inputs.museum }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+        run: |
+          set -euo pipefail
+          bad=0
+          for v in NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE; do
+            if [ -z "${!v}" ]; then echo "$v: MISSING"; bad=1; fi
+          done
+          if [ "$bad" != 0 ]; then exit 1; fi
+          host=${NEO4J_URI#*://}
+          host=${host%%/*}
+          login=$(printf '%s:%s' "$NEO4J_USERNAME" "$NEO4J_PASSWORD" | base64 | tr -d '\n')
+          echo "::add-mask::$login"
+          question='{\"statement\":\"MATCH (n) RETURN count(n) AS n\"}'
+          answer=$(printf 'url = "https://%s/db/%s/query/v2"\nheader = "Authorization: Basic %s"\nheader = "Content-Type: application/json"\nheader = "Accept: application/json"\ndata = "%s"\n' "$host" "$NEO4J_DATABASE" "$login" "$question" | curl -s -m 30 --config - || true)
+          n=$(printf '%s' "$answer" | jq -r '.data.values[0][0] // empty' 2>/dev/null || true)
+          if [ -z "$n" ]; then
+            echo "::error::$MUSEUM: the graph database did not answer, or it refused the login. If it is paused, only the founder can resume it in the Aura console."
+            exit 1
+          fi
+          echo "$MUSEUM: connected, $n of 200000 nodes"
+          if [ "$n" -ge 190000 ]; then echo "::error::over 95% of the free tier"; exit 1; fi
