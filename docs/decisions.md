@@ -8,3 +8,15 @@ One line for each decision, with its reason. The decisions of one museum are in 
 | S2 | 2026-12-26 | The guard against books, scans, pictures, OCR text, leftovers and large files is one reusable workflow, `guard.yml`, here; each museum's `validate.yml` calls it at `@main` | Written once, as the two checks of the secrets are; it needs no secret |
 | S3 | 2026-12-26 | The guard refuses every raster picture and allows SVG | Pictures stay on the drive with a list in the repository (brief, 7.4); a drawing of our own is text |
 | S4 | 2026-12-26 | The hard block is not checked on GitHub | Its lists are private and stay on the build machine; the scan runs before every commit |
+| S5 | 2026-12-26 | The shared parts carry behaviour and no look: `ui/*.js` read `data-` attributes and write words that the page supplies | Two museums can share a part and still not look or speak alike |
+| S6 | 2026-12-26 | "Real or marked" is a function: `ph(what, why)` draws every placeholder and lists it in `prototype/placeholders.json` | A placeholder that is not listed cannot be reported |
+| S7 | 2026-12-26 | Colours were chosen by program: every ground and link of the four is measured against each other and against the ten designs in `registry/designs/` of `museum-engine`, and every text against its ground | An eye gets used to its own choices; a distance does not |
+| S8 | 2026-12-26 | A typeface whose licence reserves its name is only converted, never cut to size; where that is too heavy, another face is used | Abyssinica SIL became Noto Serif Ethiopic; GFS Didot stays whole |
+| S9 | 2026-12-26 | A typeface without its full licence text beside it is not used | Taamey Frank CLM became Noto Serif Hebrew |
+| S10 | 2026-12-26 | Rubik became Reddit Sans (Judaism) and Atkinson Hyperlegible became Ysabeau (Buddhism) | Coverage of the transliteration letters was measured, and the first choices lacked some |
+| S11 | 2026-12-26 | Chinese, Japanese and Korean use the reader's own system faces | A web face for each weighs megabytes; the text is still real text |
+| S12 | 2026-12-26 | Names for search come from the content files, never typed | Two names had been typed from memory and were taken out again |
+| S13 | 2026-12-26 | Wikipedia sentences are allowed in the prototypes only as quoted, dated leads that say so | No community's own words are harvested yet; the page shows the gap in place of hiding it |
+| S14 | 2026-12-26 | A text under a non-commercial licence is told in our own words, never quoted, although a short quotation may be lawful | One rule for all four is easier to keep than a judgment each time |
+| S15 | 2026-12-26 | The address `/year/` (Egypt, Morocco) and the header word "Lands" (Algeria) are given up | The fingerprint check found them taken |
+| S16 | 2026-12-26 | Ids and names on the private hold lists are counted against the prototypes before each commit; the lists are never opened to print, quoted or committed | The hard block |
