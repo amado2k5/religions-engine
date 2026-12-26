@@ -7,7 +7,9 @@
 export function init(root) {
   const versions = [...root.querySelectorAll('[data-version]')];
   const aligned = versions.filter((v) => v.dataset.align !== 'none');
-  const segs = (ref) => aligned.flatMap((v) => [...v.querySelectorAll(`[data-seg="${CSS.escape(ref)}"]`)]);
+  // Versions may be blocks that hold their passages, or columns of one table: then the passages are cells of the rows.
+  const loose = (sel) => [...root.querySelectorAll(sel)].filter((el) => !el.closest('[data-align="none"]'));
+  const segs = (ref) => { const sel = `[data-seg="${CSS.escape(ref)}"]`; const inside = aligned.flatMap((v) => [...v.querySelectorAll(sel)]); return inside.length ? inside : loose(sel); };
   const live = root.querySelector('[data-live]');
   let current = null;
   function light(ref, { scroll = false, say = false } = {}) {
@@ -34,7 +36,8 @@ export function init(root) {
   const form = root.querySelector('[data-goto]');
   if (form) {
     form.hidden = false;
-    const refs = [...new Set(aligned.flatMap((v) => [...v.querySelectorAll('[data-seg]')].map((s) => s.dataset.seg)))];
+    const inV = aligned.flatMap((v) => [...v.querySelectorAll('[data-seg]')]);
+    const refs = [...new Set((inV.length ? inV : loose('[data-seg]')).map((s) => s.dataset.seg))];
     const step = (d) => { const i = refs.indexOf(current); const next = refs[Math.max(0, Math.min(refs.length - 1, (i < 0 ? (d > 0 ? -1 : refs.length) : i) + d))]; if (next) light(next, { scroll: true, say: true }); };
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const q = form.querySelector('input').value.trim();
