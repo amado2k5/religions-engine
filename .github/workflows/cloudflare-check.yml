@@ -1,0 +1,96 @@
+# Reusable: checks that the Cloudflare, R2 and IndexNow secrets of a religion museum work.
+#
+# Every call is a read. It uploads nothing, also no test file: only the founder starts anything that writes to R2.
+# So it proves that the R2 keys can read both buckets. That they can write is proved by the first deploy.
+# It prints no secret: only "set" or "MISSING", a status word and counts.
+name: cloudflare-check
+
+on:
+  workflow_call:
+    inputs:
+      museum:
+        description: "christianity, judaism, hinduism or buddhism"
+        required: true
+        type: string
+      indexnow_secret:
+        description: The name of the museum's IndexNow secret, for example JUDAISM_INDEXNOW_KEY
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Cloudflare, R2 and IndexNow secrets (${{ inputs.museum }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MUSEUM: ${{ inputs.museum }}
+      BUCKETS: religion-museums religion-museums-test
+    steps:
+      - name: Only one of the four museums
+        run: |
+          case "$MUSEUM" in
+            christianity|judaism|hinduism|buddhism) echo "museum: $MUSEUM" ;;
+            *) echo "::error::not one of the four museums"; exit 1 ;;
+          esac
+
+      - name: All secrets present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          INDEXNOW: ${{ secrets[inputs.indexnow_secret] }}
+        run: |
+          set -euo pipefail
+          bad=0
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY INDEXNOW; do
+            if [ -n "${!v}" ]; then echo "$v: set"; else echo "$v: MISSING"; bad=1; fi
+          done
+          if [ "$bad" != 0 ]; then exit 1; fi
+          if printf '%s' "$INDEXNOW" | grep -Eq '^[A-Za-z0-9-]{8,128}$'; then
+            echo "IndexNow key: well formed"
+          else
+            echo "IndexNow key: not well formed"; exit 1
+          fi
+
+      # Every process of a machine can read a command line. So curl gets the address and the header on standard input,
+      # written by printf, which is a part of the shell.
+      - name: The API token is active and sees the Workers and the two buckets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api() {
+            printf 'url = "https://api.cloudflare.com/client/v4/%s"\nheader = "Authorization: Bearer %s"\n' "$1" "$CLOUDFLARE_API_TOKEN" | curl -s -m 30 --config -
+          }
+          s=$(api user/tokens/verify | jq -r '.result.status // "invalid"')
+          echo "token status: $s"
+          if [ "$s" != active ]; then exit 1; fi
+          w=$(api "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" | jq -r 'if .success then "yes" else "no" end')
+          echo "Workers readable: $w"
+          b=$(api "accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets?per_page=1000" | jq -r --arg want "$BUCKETS" '
+            if .success then ([.result.buckets[].name] as $have | ($want | split(" ")) - (($want | split(" ")) - $have) | length)
+            else "error" end')
+          echo "of our two buckets, visible: $b"
+          if [ "$w" != yes ] || [ "$b" != 2 ]; then exit 1; fi
+
+      # A failure of the aws command can print the address, which holds the account id: only our own sentence is shown.
+      - name: The R2 keys can list both buckets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          export AWS_ENDPOINT_URL="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for b in $BUCKETS; do
+            if ! aws s3api list-objects-v2 --bucket "$b" --prefix "$MUSEUM/" --max-keys 1 >/dev/null 2>&1; then
+              echo "::error::$b: the R2 keys could not list the folder $MUSEUM/"; exit 1
+            fi
+            echo "$b, folder $MUSEUM/: readable"
+          done
