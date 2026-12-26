@@ -1,0 +1,11 @@
+# macOS and the outside drive
+.DS_Store
+._*
+# Sources stay on the ground-work drive: no original book, PDF or page image belongs here
+*.pdf
+*.djvu
+*.jp2
+# Secrets never belong here
+.env*
+.dev.vars*
+node_modules/
