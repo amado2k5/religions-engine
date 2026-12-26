@@ -1,0 +1,13 @@
+# Runs on every pull request. No secret. The work is in guard.yml, which the four museums call too.
+name: Validate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guard:
+    uses: ./.github/workflows/guard.yml

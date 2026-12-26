@@ -1,0 +1,80 @@
+# Reusable: refuses what never belongs in a repository of the religion museums.
+#
+# It needs no secret and reads only the files of the pull request. It refuses:
+#   - books and scans (PDF, DjVu, EPUB, JP2, TIFF and others);
+#   - pictures (JPEG, PNG, GIF, WebP, AVIF and others): pictures stay on the drive, with a list in the repository.
+#     A drawing of our own as SVG is allowed;
+#   - OCR text (hOCR, ALTO, *_djvu.txt, folders named ocr);
+#   - macOS leftovers (._* and .DS_Store);
+#   - any file above the size limit;
+#   - a font without a licence file in its folder.
+# The hard block on listed organisations is NOT checked here: its lists are private and stay on the build machine.
+name: guard
+
+on:
+  workflow_call:
+    inputs:
+      max_bytes:
+        description: The largest file allowed, in bytes
+        required: false
+        type: number
+        default: 1500000
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: No books, scans, pictures, OCR text, leftovers or large files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read every tracked file name and size
+        env:
+          MAX_BYTES: ${{ inputs.max_bytes }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+          limit = int(float(os.environ.get("MAX_BYTES") or 1500000))
+          names = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+          names = [n for n in names if n]
+          BOOK = {".pdf", ".djvu", ".djv", ".epub", ".mobi", ".azw", ".azw3", ".cbz", ".cbr", ".jp2", ".j2k", ".tif", ".tiff"}
+          PICTURE = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".heif", ".psd", ".raw", ".cr2", ".nef"}
+          OCR = {".hocr", ".alto"}
+          FONT = {".woff2", ".woff", ".ttf", ".otf"}
+          faults = []
+          font_folders = {}
+          for n in names:
+              base = os.path.basename(n)
+              low = base.lower()
+              ext = os.path.splitext(low)[1]
+              parts = [p.lower() for p in n.split("/")]
+              if base.startswith("._") or base == ".DS_Store":
+                  faults.append((n, "a macOS leftover"))
+              if ext in BOOK:
+                  faults.append((n, "a book or a scan"))
+              if ext in PICTURE:
+                  faults.append((n, "a picture: it stays on the drive, with a line in the list of pictures"))
+              if ext in OCR or low.endswith("_djvu.txt") or low.endswith("_ocr.txt") or low.endswith(".ocr.txt") or "ocr" in parts[:-1]:
+                  faults.append((n, "OCR text"))
+              if ext in FONT:
+                  font_folders.setdefault(os.path.dirname(n), []).append(n)
+              try:
+                  size = os.path.getsize(n)
+              except OSError:
+                  size = 0
+              if size > limit:
+                  faults.append((n, f"{size} bytes, above the limit of {limit}"))
+          for folder, fonts in sorted(font_folders.items()):
+              here = [os.path.basename(n).lower() for n in names if os.path.dirname(n) == folder]
+              if not any(h.startswith(("ofl", "licen", "copying")) for h in here):
+                  faults.append((fonts[0], "a font without a licence file (OFL.txt, LICENSE or the like) in its folder"))
+          print(f"{len(names)} files read")
+          for n, why in faults:
+              print(f"::error file={n}::{n}: {why}")
+          if not names:
+              print("::error::no file was read: this is no pass")
+              sys.exit(1)
+          sys.exit(1 if faults else 0)
+          PY
