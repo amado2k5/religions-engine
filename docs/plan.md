@@ -60,9 +60,9 @@ founder's words.
 
 | # | Set | State |
 |---:|---|---|
-| 0 | The ground: build image, clones, this plan, `validate.yml` in five repositories, hello by mail | in work |
-| 1 | Four concepts side by side, in `docs/engineering/00-four-concepts.md`; shown to the founder; go on | |
-| 2 | The typeface lab (measured coverage) and the colour check against the ten designs taken | |
+| 0 | The ground: build image, clones, this plan, `validate.yml` in five repositories, hello by mail | done 26 Dec |
+| 1 | Four concepts side by side, in `docs/engineering/00-four-concepts.md`; shown to the founder; go on | done 26 Dec |
+| 2 | The typeface lab (measured coverage) and the colour check against the ten designs taken | in work: helpers in `_work/fontlab`, `_work/scout-*` |
 | 3 | Christianity: seven documents, `site/design.json`, prototype | |
 | 4 | Judaism: the same | |
 | 5 | Hinduism: the same | |
