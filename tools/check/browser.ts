@@ -17,7 +17,7 @@
 // The museum names the pages in site/check-pages.json: one address of every page family that its build makes, and the
 // parts that a script fills (check-pages.ts). A family that is missing from the file is a finding.
 import { createServer, type Server } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page } from 'playwright';
@@ -56,6 +56,9 @@ export type Site = { base: string; server: Server; /** How long a picture waits,
  * its pictures are, so the server remembers that and answers with an empty picture of the same shape: a page is measured
  * with its pictures in place.
  */
+/** Every address of the build. The sitemap leaves out the pages that ask search engines to wait, and they are looked at too. */
+const builtUrls = (dist: string): Set<string> => new Set(readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) => f === 'index.html' || f.endsWith('/index.html')).map((f) => `/${f.slice(0, -'index.html'.length)}`));
+
 export async function serveSite(dist: string): Promise<Site> {
   const pictures = new Map<string, [string, string]>();
   const late = { pictures: 0 };
@@ -94,14 +97,6 @@ export async function serveSite(dist: string): Promise<Site> {
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const address = server.address();
   return { base: `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`, server, late };
-}
-
-/** The addresses of all pages of a build. */
-function sitemapUrls(dist: string): string[] {
-  const urls: string[] = [];
-  const map = (i: number) => join(dist, 'sitemaps', `pages-${String(i).padStart(2, '0')}.xml`);
-  for (let i = 1; existsSync(map(i)); i++) for (const m of readFileSync(map(i), 'utf8').matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)) urls.push(m[1]!);
-  return urls;
 }
 
 export type Finding = { page: string; where: string; message: string };
@@ -185,7 +180,7 @@ export async function runBrowser(args: readonly string[] = [], print: (line: str
   if (!list) { print('The museum has no site/check-pages.json: name one address of every page family, and the pages that a script fills.'); return 2; }
   const families = Object.keys((JSON.parse(readFileSync(join(dist, '_meta', 'build.json'), 'utf8')) as { page_families: Record<string, number> }).page_families).filter((k) => k.startsWith('page:')).map((k) => k.slice(5));
   // An address whose page waits for a second reader is looked at when the page is there.
-  const has = new Set(sitemapUrls(dist));
+  const has = builtUrls(dist);
   const waits = waitingAddresses([...Object.values(list.families), ...(list.also ?? [])].map(pathOfUrl).filter((u) => !has.has(u)));
   if (waits.size) print(`Not looked at, because the page waits for a second reader: ${[...waits].join(', ')}`);
   list.families = Object.fromEntries(Object.entries(list.families).filter(([, u]) => !waits.has(pathOfUrl(u))));
@@ -194,7 +189,7 @@ export async function runBrowser(args: readonly string[] = [], print: (line: str
   const engine = option('--engine') ?? 'chromium';
   const ENGINES = { chromium, firefox, webkit };
   if (!(engine in ENGINES)) { print(`--engine is one of ${Object.keys(ENGINES).join(', ')}, not "${engine}".`); return 2; }
-  const findings: Finding[] = pageListFaults(list, families, new Set(sitemapUrls(dist))).map((message) => ({ page: 'site/check-pages.json', where: 'the list', message }));
+  const findings: Finding[] = pageListFaults(list, families, builtUrls(dist)).map((message) => ({ page: 'site/check-pages.json', where: 'the list', message }));
   const scripted = (list.scripted ?? []).filter((s) => SERVICES[s.service] && (!only || only.includes(s.page) || only.includes(pathOfUrl(s.page))));
   const all = [...new Set([...Object.values(list.families), ...(list.also ?? []), ...sendsOn.keys(), '/404.html'])];
   const pages = only ?? (args.includes('--quick') ? all.slice(0, 6) : all);

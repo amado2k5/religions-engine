@@ -67,7 +67,8 @@ const sources: Rec[] = museumSchema<{ sources: any[] }>('sources').sources.map((
   id: s.id, kind: s.kind, label: s.label, desc: s.desc, lic: s.lic, page: s.url,
   facts: [...(s.facts ?? []).map(([k, v]: [string, string | number]) => ({ k, v })), { k: 'publisher', v: s.publisher }],
   // The exact licence, as the source states it, where the museum has read it (schema/sources.json, "terms").
-  ...(s.terms ? { x: { terms: s.terms } } : {}),
+  // `inside`: the traditions from whose own hands the source comes (docs/decisions.md): it opens their pages to search engines.
+  ...(s.terms || s.inside ? { x: { ...(s.terms ? { terms: s.terms } : {}), ...(s.inside ? { inside: s.inside } : {}) } } : {}),
   src: [{ id: s.id, url: s.url }], prov: PROV, imp: 2,
 }) satisfies Rec);
 
