@@ -2,6 +2,7 @@
 // Serves a built prototype on this Mac. No dependency, no request to any other host.
 //   node prototype/serve.mjs            -> the port in prototype/port.txt
 //   node prototype/serve.mjs --away     -> the search index answers 503, to show the state "service away"
+//   PICTURES=/a/folder PORT=5000 node prototype/serve.mjs   -> another picture folder, another port
 //   node prototype/serve.mjs --slow     -> every answer waits 600 ms, pictures 2 s
 // A copy of this file stands in each museum, so that a museum can be opened without the engine.
 import { createServer } from 'node:http';
@@ -19,7 +20,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.vtt': 'text/vtt; charset=utf-8' };
 // Pictures are not in git. They are read from the folder that prototype/pictures.json names, if it is there.
 let pictures = null;
-try { const p = JSON.parse(readFileSync(join(here, 'pictures.json'), 'utf8')); pictures = p.folder; } catch { /* no list: no pictures */ }
+try { const p = JSON.parse(readFileSync(join(here, 'pictures.json'), 'utf8')); pictures = process.env.PICTURES || p.folder; } catch { /* no list: no pictures */ }
 
 createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');

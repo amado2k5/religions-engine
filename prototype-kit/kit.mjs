@@ -51,10 +51,23 @@ export function t(text, lang, opts = {}) {
 // ---------- real or marked ----------
 // Every placeholder is visible on the page and is counted, so that the report can list each one.
 const placeholders = [];
-let currentPage = '';
+let gapWord = 'Not here yet:';
+/** Each museum has its own word for a gap. */
+export const setGapWord = (w) => { gapWord = w; };
 export function ph(what, why) {
-  placeholders.push({ page: currentPage, what, why: why || '' });
-  return raw(`<span class="ph" data-placeholder role="note">[${esc(what)}${why ? ': ' + esc(why) : ''}]</span>`);
+  placeholders.push({ what: str(what), why: why || '' });
+  return raw(`<span class="ph" data-placeholder="${placeholders.length - 1}" data-why="${esc(why || '')}"><span class="ph-w">${esc(gapWord)}</span> ${esc(what)}</span>`);
+}
+/** An empty cell of a table. It is counted like every placeholder; the eye sees a dash, a screen reader hears the words. */
+export function blank(what, why) {
+  placeholders.push({ what: str(what), why: why || '' });
+  return raw(`<span class="ph blank" data-placeholder="${placeholders.length - 1}" data-why="${esc(why || what)}"><span aria-hidden="true">–</span><span class="vh">${esc(what)}</span></span>`);
+}
+/** Why things are missing on this page: said once, at its end, and not beside every gap. */
+export function gapReasons(body) {
+  const n = new Map(); let all = 0;
+  for (const [, why] of str(body).matchAll(/data-placeholder="\d+" data-why="([^"]*)"/g)) { all++; if (why) n.set(why, (n.get(why) || 0) + 1); }
+  return { all, reasons: [...n].sort((a, b) => b[1] - a[1]).map(([why, c]) => html`<li>${raw(why)}${c > 1 ? ` (${c} times)` : ''}</li>`) };
 }
 /** A source line that stands with a fact. `s` is { title, by?, licence?, where?, checked? }. */
 export function src(s) {
@@ -85,18 +98,17 @@ export function head({ title, site, desc, lang = 'en', css = [], preload = [], p
 // ---------- writing the site ----------
 export function writeSite(outDir, pages, { copy = [], clean = true } = {}) {
   if (clean && existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
-  const written = [];
+  const written = [], gaps = [];
   for (const [path, make] of Object.entries(pages).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    currentPage = path;
     const body = str(typeof make === 'function' ? make(path) : make);
+    for (const [, n] of body.matchAll(/ data-placeholder="(\d+)"/g)) gaps.push({ page: path, ...placeholders[n] });
     const file = join(outDir, path.endsWith('/') ? path + 'index.html' : path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, body);
     written.push({ path, bytes: Buffer.byteLength(body) });
   }
-  currentPage = '';
   for (const [from, to] of copy) copyTree(from, join(outDir, to));
-  return { written, placeholders: placeholders.slice() };
+  return { written, placeholders: gaps };
 }
 export function copyTree(from, to) {
   if (!existsSync(from)) return;

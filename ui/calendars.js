@@ -16,7 +16,7 @@ export function inCalendar(date, cal, locale = 'en') {
   try {
     const f = new Intl.DateTimeFormat(`${locale}-u-ca-${ca}`, { day: 'numeric', month: 'long', year: 'numeric' });
     if (f.resolvedOptions().calendar !== ca) return null;
-    return { text: f.format(date), by: 'intl' };
+    return { text: f.format(date).replace(/\s*\([^)]*\)/g, ''), by: 'intl' }; // the cycle name in brackets is raw data
   } catch { return null; }
 }
 export function init(el) {
@@ -27,7 +27,7 @@ export function init(el) {
   for (const cal of (el.dataset.cals || '').split(',').filter(Boolean)) {
     const r = inCalendar(date, cal, el.dataset.locale || 'en');
     const item = document.createElement(el.dataset.as === 'dl' ? 'div' : 'span'); item.className = 'cal'; item.dataset.cal = cal;
-    const dt = document.createElement(el.dataset.as === 'dl' ? 'dt' : 'span'); dt.className = 'cal-name'; dt.textContent = names[cal] || cal;
+    const dt = document.createElement(el.dataset.as === 'dl' ? 'dt' : 'span'); dt.className = 'cal-name'; dt.textContent = names[cal] ?? cal;
     const dd = document.createElement(el.dataset.as === 'dl' ? 'dd' : 'span'); dd.className = 'cal-date';
     if (r) { dd.textContent = r.text; dd.dataset.by = r.by; any = true; } else { dd.textContent = el.dataset.sayNone || 'this browser cannot compute it'; dd.dataset.by = 'none'; }
     item.append(dt, ' ', dd); list.append(item, ' ');
