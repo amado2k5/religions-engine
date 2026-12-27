@@ -1,0 +1,277 @@
+{
+ "museum": "judaism",
+ "name": "Judaism in Time",
+ "title": "<page> · Judaism in Time",
+ "header": [
+  "Calendar",
+  "Texts",
+  "Communities",
+  "Centres",
+  "People",
+  "Ask"
+ ],
+ "moves": [
+  "To its day",
+  "Around the year",
+  "Ask"
+ ],
+ "own": [
+  "/week/<slug>/",
+  "/month/",
+  "/calendar/<slug>/",
+  "/questions/<slug>/"
+ ],
+ "standsFor": {
+  "community": "/communities/<slug>/",
+  "text": "/texts/<slug>/",
+  "weekly reading": "/week/<slug>/",
+  "person": "/people/<slug>/",
+  "place": "/centres/<slug>/",
+  "object": "/things/<slug>/",
+  "festival": "/calendar/<slug>/",
+  "hard page": "/questions/<slug>/",
+  "shared subject": "/shared/<slug>/"
+ },
+ "lists": "/glossary/",
+ "graph": "/chain/",
+ "field": "Search a name, a word, a day",
+ "words": {
+  "kept": "Where it is now: <holder>, <city>",
+  "kinds": [
+   "The text tells",
+   "Teaching",
+   "Finding",
+   "One view",
+   "A record states",
+   "A witness tells",
+   "A court found"
+  ],
+  "footer": [
+   "How this museum treats the divine name"
+  ],
+  "gap": "To come:"
+ },
+ "faces": {
+  "reading": "Gelasio",
+  "interface": "Reddit Sans",
+  "scripts": {
+   "Hebrew": "Frank Ruhl Libre",
+   "Hebrew with accents": "Noto Serif Hebrew",
+   "Rashi script": "Noto Rashi Hebrew",
+   "Ethiopic": "Noto Serif Ethiopic"
+  },
+  "arabic": [
+   "Noto Serif Hebrew",
+   "Noto Serif Ethiopic"
+  ]
+ },
+ "type": {
+  "base": 19.5,
+  "scale": 1.3,
+  "measure": 62,
+  "leading": 1.7,
+  "steps": {
+   "1600": 19.5,
+   "1920": 19.5,
+   "2560": 19.5,
+   "3840": 19.5
+  }
+ },
+ "radius": {
+  "control": 10,
+  "panel": 6,
+  "figure": 3
+ },
+ "layout": {
+  "kind": "axis",
+  "what": "the name on the middle axis with three parts on each side of it; Hebrew right and Latin left; the week of seven, its seventh cell apart, only where time is the subject"
+ },
+ "texture": [
+  "the double frame of the seventh cell"
+ ],
+ "motion": {
+  "none": {
+   "ms": 0,
+   "easing": "none",
+   "what": "nothing moves; the prototype let the line under a link grow, and that is left out"
+  }
+ },
+ "reducedMotion": "smooth scrolling is off",
+ "themes": {
+  "light": {
+   "ground": "#EFE6F1",
+   "link": "#7A1FA2",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#EFE6F1",
+     "text": [
+      "#1C1426",
+      "#4A3F58",
+      "#7A1FA2",
+      "#8A1F5A"
+     ],
+     "ui": [
+      "#76688A",
+      "#7A1FA2",
+      "#0B5C7A"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#E3D7E8",
+     "text": [
+      "#1C1426",
+      "#4A3F58",
+      "#7A1FA2",
+      "#8A1F5A"
+     ],
+     "ui": [
+      "#76688A",
+      "#7A1FA2",
+      "#0B5C7A"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#7A1FA2",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#FBEFC2",
+     "text": [
+      "#1C1426"
+     ],
+     "ui": [
+      "#1C1426"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#EFE6F1",
+    "ground2": "#E3D7E8",
+    "ink": "#1C1426",
+    "ink2": "#4A3F58",
+    "rule": "#76688A",
+    "hairline": "#C9B9D2",
+    "link": "#7A1FA2",
+    "visited": "#8A1F5A",
+    "accent": "#7A1FA2",
+    "onAccent": "#FFFFFF",
+    "focus": "#0B5C7A",
+    "mark": "#FBEFC2"
+   },
+   "tokens": {
+    "ground": "#EFE6F1",
+    "ground2": "#E3D7E8",
+    "ink": "#1C1426",
+    "ink2": "#4A3F58",
+    "rule": "#76688A",
+    "link": "#7A1FA2",
+    "visited": "#8A1F5A",
+    "accent": "#7A1FA2",
+    "focus": "#0B5C7A",
+    "mark": "#FBEFC2",
+    "on_accent": "#FFFFFF",
+    "focus_on_accent": "#FFFFFF"
+   }
+  },
+  "dark": {
+   "ground": "#2A1533",
+   "link": "#D7A0FF",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#2A1533",
+     "text": [
+      "#F1EAF5",
+      "#C7BAD2",
+      "#D7A0FF",
+      "#F0A6C8"
+     ],
+     "ui": [
+      "#9886AB",
+      "#D7A0FF",
+      "#FFD27A"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#372043",
+     "text": [
+      "#F1EAF5",
+      "#C7BAD2",
+      "#D7A0FF",
+      "#F0A6C8"
+     ],
+     "ui": [
+      "#9886AB",
+      "#D7A0FF",
+      "#FFD27A"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#D7A0FF",
+     "text": [
+      "#2A1533"
+     ],
+     "ui": [
+      "#2A1533"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#55461F",
+     "text": [
+      "#F1EAF5"
+     ],
+     "ui": [
+      "#F1EAF5"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#2A1533",
+    "ground2": "#372043",
+    "ink": "#F1EAF5",
+    "ink2": "#C7BAD2",
+    "rule": "#9886AB",
+    "hairline": "#5A4168",
+    "link": "#D7A0FF",
+    "visited": "#F0A6C8",
+    "accent": "#D7A0FF",
+    "onAccent": "#2A1533",
+    "focus": "#FFD27A",
+    "mark": "#55461F"
+   },
+   "tokens": {
+    "ground": "#2A1533",
+    "ground2": "#372043",
+    "ink": "#F1EAF5",
+    "ink2": "#C7BAD2",
+    "rule": "#9886AB",
+    "link": "#D7A0FF",
+    "visited": "#F0A6C8",
+    "accent": "#D7A0FF",
+    "focus": "#FFD27A",
+    "mark": "#55461F",
+    "on_accent": "#2A1533",
+    "focus_on_accent": "#2A1533"
+   }
+  }
+ },
+ "map": {
+  "projection": "Miller",
+  "lon0": 20,
+  "land": "an outline only"
+ },
+ "motionNote": "none that carries meaning",
+ "formNote": "Added for the check of the engine: \"faces.arabic\" holds the faces of other scripts than Latin that the pages use today (\"faces.scripts\" has the whole plan); \"type.steps\" is the one size at every width; \"tokens\" repeats \"colours\" under the names of the engine, without the hairline, a line without meaning that carries no contrast."
+}

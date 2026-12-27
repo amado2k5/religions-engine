@@ -15,8 +15,8 @@ const groups = (store: Store, list: ClassGroup[]): Raw => h`${list.map((g) => h`
 
 export function axisPages(ctx: Ctx): void {
   const { store } = ctx;
-  ctx.page('/chapters/', frame(store, { url: '/chapters/', title: t('nav.chapters') }, h`${crumbs([])}<h1>${t('nav.chapters')}</h1><ol>${store.chapters.map((c) => h`<li><a href="${addressOf(c.id)}">${c.label}</a></li>`)}</ol>`), { family: 'axis' });
-  ctx.page('/areas/', frame(store, { url: '/areas/', title: t('nav.areas') }, h`${crumbs([])}<h1>${t('nav.areas')}</h1><ul>${store.areas.map((a) => h`<li><a href="${addressOf(a.id)}">${a.label}</a></li>`)}</ul>`), { family: 'axis' });
+  if (store.chapters.length) ctx.page('/chapters/', frame(store, { url: '/chapters/', title: t('nav.chapters') }, h`${crumbs([])}<h1>${t('nav.chapters')}</h1><ol>${store.chapters.map((c) => h`<li><a href="${addressOf(c.id)}">${c.label}</a></li>`)}</ol>`), { family: 'axis' });
+  if (store.areas.length) ctx.page('/areas/', frame(store, { url: '/areas/', title: t('nav.areas') }, h`${crumbs([])}<h1>${t('nav.areas')}</h1><ul>${store.areas.map((a) => h`<li><a href="${addressOf(a.id)}">${a.label}</a></li>`)}</ul>`), { family: 'axis' });
   for (const c of store.chapters) {
     const v = chapterView(store, c);
     const url = addressOf(c.id);

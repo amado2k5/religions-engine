@@ -1,0 +1,313 @@
+{
+ "museum": "buddhism",
+ "name": "Handed On",
+ "title": "<page> · Handed On",
+ "header": [
+  "Texts along the thread",
+  "Lineages",
+  "Where it lives",
+  "Persons",
+  "Giving and keeping",
+  "Days and reckonings"
+ ],
+ "moves": [
+  "Received from",
+  "Passed to",
+  "In another language"
+ ],
+ "own": [
+  "/thread/<slug>/",
+  "/lineages/<slug>/",
+  "/giving/<slug>/",
+  "/reckonings/<slug>/"
+ ],
+ "standsFor": {
+  "community": "/lineages/<slug>/",
+  "text": "/thread/<slug>/",
+  "person": "/persons/<slug>/",
+  "place": "/lands/<slug>/",
+  "object": "/giving/<slug>/",
+  "festival": "/reckonings/<slug>/",
+  "hard page": "/histories/<slug>/",
+  "shared subject": "/shared/<slug>/"
+ },
+ "lists": "/finding-list/",
+ "graph": "/handed/",
+ "field": "Look for a text, a teacher, a land",
+ "words": {
+  "kept": "Its keeper today: <holder>, <city>",
+  "kinds": [
+   "The tradition tells",
+   "Taught",
+   "Evidence",
+   "One view",
+   "Record",
+   "Witness"
+  ],
+  "footer": [
+   "How it was made, and what is not checked"
+  ],
+  "gap": "Missing:"
+ },
+ "faces": {
+  "reading": "Noto Serif",
+  "interface": "Ysabeau",
+  "scripts": {
+   "Sinhala": "Noto Serif Sinhala",
+   "Burmese": "Noto Serif Myanmar",
+   "Thai": "Noto Serif Thai",
+   "Lao": "Noto Serif Lao",
+   "Khmer": "Noto Serif Khmer",
+   "Tibetan": "Noto Serif Tibetan",
+   "Mongolian": "Noto Sans Mongolian",
+   "Tai Tham": "Noto Sans Tai Tham",
+   "Chinese, Japanese, Korean": "the reader's own system faces"
+  },
+  "arabic": [
+   "Noto Serif Tibetan"
+  ]
+ },
+ "type": {
+  "base": 20.5,
+  "scale": 1.15,
+  "measure": 56,
+  "leading": 1.6,
+  "steps": {
+   "1600": 20.5,
+   "1920": 20.5,
+   "2560": 20.5,
+   "3840": 20.5
+  }
+ },
+ "radius": {
+  "control": 5,
+  "panel": 9,
+  "figure": 4
+ },
+ "layout": {
+  "kind": "leaves",
+  "what": "a rail with the name and the parts at the left; the page is a set of long leaves tied by two cords, and leaves stand side by side where a line parts; on a phone the parts stand at the foot of the page"
+ },
+ "texture": [
+  "two short cords of 2 px between one leaf and the next"
+ ],
+ "motion": {
+  "none": {
+   "ms": 0,
+   "easing": "none",
+   "what": "nothing moves"
+  }
+ },
+ "reducedMotion": "smooth scrolling is off",
+ "themes": {
+  "light": {
+   "ground": "#E9D27C",
+   "link": "#5E4B00",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#E9D27C",
+     "text": [
+      "#1F1B0C",
+      "#463F20",
+      "#5E4B00",
+      "#5B3A50"
+     ],
+     "ui": [
+      "#645A2C",
+      "#5E4B00",
+      "#123F9E"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#DCC46A",
+     "text": [
+      "#1F1B0C",
+      "#463F20",
+      "#5E4B00",
+      "#5B3A50"
+     ],
+     "ui": [
+      "#645A2C",
+      "#5E4B00",
+      "#123F9E"
+     ]
+    },
+    {
+     "name": "leaf",
+     "ground": "#FCF6DA",
+     "text": [
+      "#1F1B0C",
+      "#463F20",
+      "#5E4B00",
+      "#5B3A50"
+     ],
+     "ui": [
+      "#645A2C",
+      "#5E4B00",
+      "#123F9E"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#5E4B00",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#FFFFFF",
+     "text": [
+      "#1F1B0C"
+     ],
+     "ui": [
+      "#1F1B0C"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#E9D27C",
+    "ground2": "#DCC46A",
+    "leaf": "#FCF6DA",
+    "ink": "#1F1B0C",
+    "ink2": "#463F20",
+    "rule": "#645A2C",
+    "hairline": "#C4AC55",
+    "link": "#5E4B00",
+    "visited": "#5B3A50",
+    "accent": "#5E4B00",
+    "onAccent": "#FFFFFF",
+    "focus": "#123F9E",
+    "mark": "#FFFFFF"
+   },
+   "tokens": {
+    "ground": "#E9D27C",
+    "ground2": "#DCC46A",
+    "leaf": "#FCF6DA",
+    "ink": "#1F1B0C",
+    "ink2": "#463F20",
+    "rule": "#645A2C",
+    "link": "#5E4B00",
+    "visited": "#5B3A50",
+    "accent": "#5E4B00",
+    "focus": "#123F9E",
+    "mark": "#FFFFFF",
+    "on_accent": "#FFFFFF",
+    "focus_on_accent": "#FFFFFF"
+   }
+  },
+  "dark": {
+   "ground": "#2B2308",
+   "link": "#F0A04B",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#2B2308",
+     "text": [
+      "#F6EFD8",
+      "#D6CBA6",
+      "#F0A04B",
+      "#E9B3C6"
+     ],
+     "ui": [
+      "#A4965F",
+      "#F0A04B",
+      "#A9C8FF"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#3A3010",
+     "text": [
+      "#F6EFD8",
+      "#D6CBA6",
+      "#F0A04B",
+      "#E9B3C6"
+     ],
+     "ui": [
+      "#A4965F",
+      "#F0A04B",
+      "#A9C8FF"
+     ]
+    },
+    {
+     "name": "leaf",
+     "ground": "#473B17",
+     "text": [
+      "#F6EFD8",
+      "#D6CBA6",
+      "#F0A04B",
+      "#E9B3C6"
+     ],
+     "ui": [
+      "#A4965F",
+      "#F0A04B",
+      "#A9C8FF"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#F0A04B",
+     "text": [
+      "#2B2308"
+     ],
+     "ui": [
+      "#2B2308"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#5E4A12",
+     "text": [
+      "#F6EFD8"
+     ],
+     "ui": [
+      "#F6EFD8"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#2B2308",
+    "ground2": "#3A3010",
+    "leaf": "#473B17",
+    "ink": "#F6EFD8",
+    "ink2": "#D6CBA6",
+    "rule": "#A4965F",
+    "hairline": "#5E5125",
+    "link": "#F0A04B",
+    "visited": "#E9B3C6",
+    "accent": "#F0A04B",
+    "onAccent": "#2B2308",
+    "focus": "#A9C8FF",
+    "mark": "#5E4A12"
+   },
+   "tokens": {
+    "ground": "#2B2308",
+    "ground2": "#3A3010",
+    "leaf": "#473B17",
+    "ink": "#F6EFD8",
+    "ink2": "#D6CBA6",
+    "rule": "#A4965F",
+    "link": "#F0A04B",
+    "visited": "#E9B3C6",
+    "accent": "#F0A04B",
+    "focus": "#A9C8FF",
+    "mark": "#5E4A12",
+    "on_accent": "#2B2308",
+    "focus_on_accent": "#2B2308"
+   }
+  }
+ },
+ "map": {
+  "projection": "Natural Earth",
+  "lon0": 100,
+  "land": "solid, in the colour of a leaf"
+ },
+ "motionNote": "none that carries meaning",
+ "formNote": "Added for the check of the engine: \"faces.arabic\" holds the faces of other scripts than Latin that the pages use today (\"faces.scripts\" has the whole plan); \"type.steps\" is the one size at every width; \"tokens\" repeats \"colours\" under the names of the engine, without the hairline, a line without meaning that carries no contrast."
+}

@@ -34,7 +34,7 @@ const kinds = (other: string, change: (d: DesignFile) => void) => { const d = ma
  */
 const OPEN: string[] = [];
 
-test('fingerprint: the ten copies are whole, and what the designs share is the 62 values that were ruled on and the open list', () => {
+test('fingerprint: the fourteen copies are whole, and what the designs share is the 62 values that were ruled on and the open list', () => {
   assert.deepEqual(faults, []);
   assert.equal(EIGHT.length, 8);
   assert.deepEqual(Object.keys(designs).sort(), [...EIGHT, ...FIRST, ...OURS.filter((s) => !waiting.includes(s))].sort());
@@ -52,6 +52,7 @@ test('fingerprint: the ten copies are whole, and what the designs share is the 6
   });
   assert.deepEqual(open.sort(), OPEN);
   assert.equal(ruled, 62);
+  for (const a of OURS) for (const b of Object.keys(designs)) if (a !== b && designs[a]) for (const s of sharedValues(designs[a]!, designs[b]!)) { const ruling = rulingFor(s, a, b, rulings); if (ruling) used.add(ruling); }
   // A ruling that nothing needs would allow a value before anybody ruled on it.
   assert.equal(used.size, rulings.length);
 });

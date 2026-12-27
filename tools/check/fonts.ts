@@ -28,7 +28,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FontFile } from '../../site/lib/assets.ts';
-import { scriptById } from '../../site/lib/scripts.ts';
+import { scriptById, scriptOfCode } from '../../site/lib/scripts.ts';
 import { readCmap, readNames } from '../fonts/cmap.ts';
 import { holdsReserved } from '../fonts/licence.ts';
 import { codesOf, heldBy, joins, readDesign, readSources, readyFaces, scriptsOf, servedNames, sourceFaults, sourceMark, statedCodes } from '../fonts/faces.ts';
@@ -212,9 +212,12 @@ export function findFontFaults(input: FontInput): FontFindings {
   if (rows.length) found.fonts.push(...manifestFaults(rows, input, styles).map((message) => ({ file: MANIFEST, message })));
   const held = heldBy(rows);
   const familiesOf = (script: string) => [...held.keys()].filter((f) => rows.some((r) => r.family === f && r.scripts?.includes(script)));
-  if (rows.length) for (const { id } of c.scripts) if (!familiesOf(id).length) found.fonts.push({ file: MANIFEST, message: `museum.json declares the script "${id}" (${titled(id)}), and no face sets it: name one in "subsets" of site/fonts/sources.json` });
+  /** Scripts that the museum leaves to the device on purpose, `"device": true` in museum.json: Chinese characters, whose typeface alone weighs more than the whole page. */
+  const device = new Set((c.scripts as { id: string; device?: boolean }[]).filter((s) => s.device === true).map((s) => s.id));
+  if (rows.length) for (const { id } of c.scripts) if (!device.has(id) && !familiesOf(id).length) found.fonts.push({ file: MANIFEST, message: `museum.json declares the script "${id}" (${titled(id)}), and no face sets it: name one in "subsets" of site/fonts/sources.json` });
 
   const budget = rows.length ? fontBudget(c.budgets) : 0;
+
   if (typeof budget === 'string') found.weight.push({ file: 'museum.json', message: budget });
   const langs = langsOf(c.scripts);
   /** Each character of each script, with the first page that shows it and the number of pages. */
@@ -223,6 +226,7 @@ export function findFontFaults(input: FontInput): FontFindings {
   const pageCss = new Set<string>();
   const add = (file: string, { need, runs }: { need: Text['need']; runs: ReadonlyMap<string, Run> }) => {
     for (const [script, codes] of need) {
+      if (device.has(script)) continue;
       let all = shown.get(script);
       if (!all) shown.set(script, all = new Map());
       for (const code of codes) { const seen = all.get(code); if (seen) seen.pages++; else all.set(code, { file, pages: 1 }); }
@@ -230,7 +234,7 @@ export function findFontFaults(input: FontInput): FontFindings {
     for (const [key, run] of runs) {
       let all = told.get(key);
       if (!all) told.set(key, all = { chain: run.chain, italic: run.italic, codes: new Map(), pairs: new Map() });
-      for (const x of run.codes) if (!all.codes.has(x)) all.codes.set(x, file);
+      for (const x of run.codes) if (!all.codes.has(x) && !device.has(scriptOfCode(x)?.id ?? '')) all.codes.set(x, file);
       for (const x of run.pairs) if (!all.pairs.has(x)) all.pairs.set(x, file);
     }
   };

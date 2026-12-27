@@ -8,6 +8,7 @@ import { cites, figure } from '../kit/parts.ts';
 import { frameView, quietNotice, tensionView } from '../kit/frames.ts';
 import { sourceRows } from '../kit/views.ts';
 import { addressOf } from '../lib/address.ts';
+import { typefaceCredits } from '../lib/assets.ts';
 import { cardOf } from '../lib/cards.ts';
 import { date } from '../lib/dates.ts';
 import { hasPage } from '../lib/floor.ts';
@@ -27,8 +28,8 @@ export function homePage(ctx: Ctx): void {
   const { store } = ctx;
   const { title, tagline } = config();
   ctx.page('/', frame(store, { url: '/', title }, h`<h1>${title}</h1><p class="lede">${tagline}</p>
-<section aria-labelledby="h-c"><h2 id="h-c">${t('home.chapters')}</h2><ol>${store.chapters.map((c) => h`<li><a href="${addressOf(c.id)}">${c.label}</a></li>`)}</ol></section>
-<section aria-labelledby="h-a"><h2 id="h-a">${t('home.areas')}</h2><ul>${store.areas.map((a) => h`<li><a href="${addressOf(a.id)}">${a.label}</a></li>`)}</ul></section>
+${store.chapters.length ? h`<section aria-labelledby="h-c"><h2 id="h-c">${t('home.chapters')}</h2><ol>${store.chapters.map((c) => h`<li><a href="${addressOf(c.id)}">${c.label}</a></li>`)}</ol></section>` : ''}
+${store.areas.length ? h`<section aria-labelledby="h-a"><h2 id="h-a">${t('home.areas')}</h2><ul>${store.areas.map((a) => h`<li><a href="${addressOf(a.id)}">${a.label}</a></li>`)}</ul></section>` : ''}
 <section aria-labelledby="h-r"><h2 id="h-r">${t('home.records')}</h2>${classLinks(store)}</section>`), { family: 'home' });
 }
 
@@ -106,7 +107,8 @@ export function aboutPages(ctx: Ctx): void {
   page('method', h`<p>Every record names its sources, and every statement points to one of them by a number. AI agents built this museum: they wrote its programs, which collect the records from open data and books, and they wrote its texts. Each text names who wrote it and on which day. A person can read every record and every program in the open repository of the museum.</p>`, 'method');
   page('sources', h`<p>The museum takes data from <span data-claim="data-sources">${num(sources.length)}</span> open collections of data.</p><ul>${sources.map((s) => h`<li><a href="${s.url}">${s.label}</a>${licenceName(store, s) ? `: ${licenceName(store, s)}` : ''}</li>`)}</ul>`);
   const shared = dataFiles(store).filter((f) => f.terms === 'by-sa');
-  page('licences', h`<p>The texts are under ${textLicence()}. ${dataTermsLine(store)}</p><p>Each picture keeps the licence that stands beside it, with the name of its maker or holder.</p>${shared.length ? h`<p>${t('about.licences.by-sa')}</p><ul>${shared.map((f) => h`<li><a href="/data/${f.name}">${f.name}</a>: ${f.licence}. ${f.credit.map((c) => c.source.label).join(', ')}</li>`)}</ul>` : ''}`);
+  const faces = typefaceCredits();
+  page('licences', h`<p>The texts are under ${textLicence()}. ${dataTermsLine(store)}</p><p>Each picture keeps the licence that stands beside it, with the name of its maker or holder.</p>${faces.length ? h`<h2>${t('about.licences.faces')}</h2><ul>${faces.map((f) => h`<li>${f.cutFrom}${f.family === f.cutFrom ? '' : `, served as ${f.family}`}. ${f.copyright}${f.licence ? h` <a href="${f.licence}">${t('about.licences.face-licence')}</a>` : ''}</li>`)}</ul>` : ''}${shared.length ? h`<p>${t('about.licences.by-sa')}</p><ul>${shared.map((f) => h`<li><a href="/data/${f.name}">${f.name}</a>: ${f.licence}. ${f.credit.map((c) => c.source.label).join(', ')}</li>`)}</ul>` : ''}`);
   page('privacy', h`<p>The museum sets no cookies and has no accounts. The search runs in the browser: what is typed is sent neither to the museum nor to its host. In the address of a search the words stand behind the sign #, and a browser keeps that part to itself. The page asks the host for small files of names, and each file is named after the first letters of a word or after a number. The browser stores the choice of the theme on the device alone.</p><p>The host of the site, Cloudflare, adds one script to each page (<code>/.webmcp/bridge.js</code>), which lets a program that a visitor uses ask for the tools of the page.</p>`);
 }
 

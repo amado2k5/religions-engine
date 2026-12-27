@@ -5,7 +5,7 @@ import { fromInside } from '../../site/kit/views.ts';
 import { hasPage } from '../../site/lib/floor.ts';
 import { load } from '../../site/lib/store.ts';
 import { t } from '../../site/lib/strings.ts';
-import { DIST, records, type Check, type Problem } from './lib.ts';
+import { DIST, records, ROOT, type Check, type Problem } from './lib.ts';
 import { schema } from '../lib/schema.ts';
 import { feastTables, TABLES, tableFaults } from '../lib/feast-days.ts';
 import { storedTexts, textFaults, TEXTS } from '../lib/passages.ts';
@@ -100,4 +100,13 @@ export const uncheckedCheck: Check = {
   name: 'unchecked',
   about: 'every page says that AI models wrote it and that no person has checked it (the string `site.unchecked`); the sentence changes only when it is no longer true',
   run: () => silentPages(DIST, t('site.unchecked')).map((f) => ({ file: `dist/${f}`, message: 'does not say that no person has checked it' })),
+};
+
+export const ownLayoutCheck: Check = {
+  name: 'own-layout',
+  about: 'the pages have the layouts that the design of the museum draws, and not the plain structure of the first pieces (site/faith/)',
+  run() {
+    const file = 'site/museum.ts';
+    return existsSync(join(ROOT, file)) && /site\/faith\//.test(readFileSync(join(ROOT, file), 'utf8')) ? [{ file, message: 'the pages stand in the plain structure of the first pieces; the layouts of the design are not built yet' }] : [];
+  },
 };

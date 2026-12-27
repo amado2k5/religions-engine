@@ -79,6 +79,7 @@ function checkAdded(raw) {
     if (new Set(outside).size !== outside.length) fail('"map.outside" names a record twice');
   }
   for (const s of raw.scripts) {
+    if (s.device !== undefined && s.device !== true) fail(`"device" of the script "${s.id}" may only be true: the typeface of the reader's device draws it`);
     if (s.letters === undefined) continue;
     if (s.id !== 'latn') fail(`"letters" belongs to the script "latn" alone, and the script "${s.id}" has it: the engine knows the letters of every other script`);
     const letters = typeof s.letters === 'string' ? [...s.letters] : [];

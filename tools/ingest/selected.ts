@@ -35,7 +35,7 @@ export type ListRecord = Omit<Rec, 'src' | 'rel' | 'ext' | 'prov' | 'file' | 'li
 };
 export type SelectedList = { v: 1; about: string; by: string; model?: string; records: ListRecord[] };
 
-const KEYS = new Set(['id', 'kind', 'label', 'names', 'desc', 'tie', 'start', 'end', 'geo', 'geop', 'rel', 'facts', 'stops', 'ext', 'img', 'credit', 'page', 'src', 'imp', 'flags', 'x', 'own']);
+const KEYS = new Set(['id', 'kind', 'label', 'names', 'desc', 'tie', 'start', 'end', 'dated', 'said', 'geo', 'geop', 'rel', 'facts', 'stops', 'ext', 'img', 'credit', 'page', 'src', 'imp', 'flags', 'x', 'own']);
 const pathsOf = (s: ListSrc): string[] => (s.line === undefined ? [] : Array.isArray(s.line) ? s.line : [s.line]);
 const isNamed = (e: Rel | NamedRel): e is NamedRel => !Array.isArray(e);
 

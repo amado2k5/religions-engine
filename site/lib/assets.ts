@@ -63,7 +63,7 @@ function walk(dir: string, base = ''): string[] {
 }
 
 /** Writes the stylesheet, the scripts, the typefaces and the static files of the museum. */
-export function buildAssets(museum: Pick<Museum, 'styles' | 'engineScripts' | 'vendor' | 'site'>, out: Out): void {
+export function buildAssets(museum: Pick<Museum, 'styles' | 'engineScripts' | 'sharedScripts' | 'vendor' | 'site'>, out: Out): void {
   const site = museum.site ?? join(ROOT, 'site');
   const dir = join(site, 'styles');
   const have = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.css') && !f.startsWith('.')) : [];
@@ -80,6 +80,7 @@ export function buildAssets(museum: Pick<Museum, 'styles' | 'engineScripts' | 'v
   out.write('assets/site.css', squeezeCss(served(sheet.map((f) => read(f) + '\n').join(''))));
   // The client scripts of the engine that the museum serves, then its own. Two files of one name stop the build.
   for (const f of museum.engineScripts) out.write(`assets/${f}`, readFileSync(join(ENGINE, 'site', 'scripts', f)));
+  if (museum.sharedScripts) for (const f of readdirSync(museum.sharedScripts)) if (f.endsWith('.js') && !f.startsWith('.')) out.write(`assets/${f}`, readFileSync(join(museum.sharedScripts, f)));
   for (const f of walk(join(site, 'scripts'))) if (f.endsWith('.js')) out.write(`assets/${f}`, readFileSync(join(site, 'scripts', f)));
   // Files of other makers, as their packages give them.
   for (const [to, from] of museum.vendor ?? []) {

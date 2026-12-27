@@ -1,0 +1,312 @@
+{
+ "museum": "hinduism",
+ "name": "Crossings",
+ "title": "<page> · Crossings",
+ "header": [
+  "Beginnings",
+  "The web of places",
+  "Traditions",
+  "Tellings",
+  "The round of the year",
+  "Lives"
+ ],
+ "moves": [
+  "Ways on",
+  "Another telling",
+  "Walk the circuit"
+ ],
+ "own": [
+  "/beginnings/",
+  "/web/",
+  "/tellings/<slug>/",
+  "/round/<slug>/",
+  "/crossing/<slug>/"
+ ],
+ "standsFor": {
+  "community": "/traditions/<slug>/",
+  "text": "/tellings/<slug>/",
+  "person": "/lives/<slug>/",
+  "place": "/web/<slug>/",
+  "object": "/things/<slug>/",
+  "festival": "/round/<slug>/",
+  "hard page": "/crossing/<slug>/",
+  "shared subject": "/shared/<slug>/"
+ },
+ "lists": "/directory/",
+ "graph": "/ways/",
+ "field": "Begin with a name or a place",
+ "words": {
+  "kept": "Present location: <holder>, <city>",
+  "kinds": [
+   "Told",
+   "Held",
+   "Found",
+   "One view",
+   "On record",
+   "Witness"
+  ],
+  "footer": [
+   "How it was made, and what is not checked"
+  ],
+  "gap": "Not here yet:"
+ },
+ "faces": {
+  "reading": "Castoro",
+  "interface": "Anek Latin",
+  "scripts": {
+   "Devanagari (Sanskrit)": "Tiro Devanagari Sanskrit",
+   "Devanagari (Hindi, Marathi)": "Tiro Devanagari Hindi",
+   "Tamil": "Tiro Tamil",
+   "Bangla": "Tiro Bangla",
+   "Telugu": "Tiro Telugu",
+   "Kannada": "Tiro Kannada",
+   "Gurmukhi": "Tiro Gurmukhi",
+   "Malayalam": "Anek Malayalam",
+   "Gujarati": "Anek Gujarati",
+   "Odia": "Anek Odia",
+   "Grantha": "Noto Sans Grantha",
+   "Balinese": "Noto Sans Balinese"
+  },
+  "arabic": [
+   "Tiro Devanagari Sanskrit",
+   "Tiro Tamil"
+  ]
+ },
+ "type": {
+  "base": 18.5,
+  "scale": 1.333,
+  "measure": 66,
+  "leading": 1.6,
+  "steps": {
+   "1600": 18.5,
+   "1920": 18.5,
+   "2560": 18.5,
+   "3840": 18.5
+  }
+ },
+ "radius": {
+  "control": 22,
+  "panel": 2,
+  "figure": 0
+ },
+ "layout": {
+  "kind": "threshold",
+  "what": "a broad band of rani pink at the head and at the foot; between them a place to arrive at, large in its own script, and the ways on beside it"
+ },
+ "texture": [
+  "none; the map draws the land as dots"
+ ],
+ "motion": {
+  "none": {
+   "ms": 0,
+   "easing": "none",
+   "what": "nothing moves"
+  }
+ },
+ "reducedMotion": "smooth scrolling is off",
+ "themes": {
+  "light": {
+   "ground": "#E9F5E1",
+   "link": "#B0146A",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#E9F5E1",
+     "text": [
+      "#14200F",
+      "#3E4D38",
+      "#B0146A",
+      "#6B2C7A"
+     ],
+     "ui": [
+      "#62755A",
+      "#B0146A",
+      "#0B4FB0"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#D9EBCF",
+     "text": [
+      "#14200F",
+      "#3E4D38",
+      "#B0146A",
+      "#6B2C7A"
+     ],
+     "ui": [
+      "#62755A",
+      "#B0146A",
+      "#0B4FB0"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#B0146A",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "band",
+     "ground": "#A20F5E",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#FFE9A8",
+     "text": [
+      "#14200F"
+     ],
+     "ui": [
+      "#14200F"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#E9F5E1",
+    "ground2": "#D9EBCF",
+    "band": "#A20F5E",
+    "onBand": "#FFFFFF",
+    "ink": "#14200F",
+    "ink2": "#3E4D38",
+    "rule": "#62755A",
+    "hairline": "#B4CBA7",
+    "link": "#B0146A",
+    "visited": "#6B2C7A",
+    "accent": "#B0146A",
+    "onAccent": "#FFFFFF",
+    "focus": "#0B4FB0",
+    "mark": "#FFE9A8"
+   },
+   "tokens": {
+    "ground": "#E9F5E1",
+    "ground2": "#D9EBCF",
+    "band": "#A20F5E",
+    "onBand": "#FFFFFF",
+    "ink": "#14200F",
+    "ink2": "#3E4D38",
+    "rule": "#62755A",
+    "link": "#B0146A",
+    "visited": "#6B2C7A",
+    "accent": "#B0146A",
+    "focus": "#0B4FB0",
+    "mark": "#FFE9A8",
+    "on_accent": "#FFFFFF",
+    "focus_on_accent": "#FFFFFF"
+   }
+  },
+  "dark": {
+   "ground": "#0C2A1A",
+   "link": "#FF7AC8",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#0C2A1A",
+     "text": [
+      "#EEF5E8",
+      "#B5C7B4",
+      "#FF7AC8",
+      "#D9A8F2"
+     ],
+     "ui": [
+      "#7B9682",
+      "#FF7AC8",
+      "#9ED8FF"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#153A28",
+     "text": [
+      "#EEF5E8",
+      "#B5C7B4",
+      "#FF7AC8",
+      "#D9A8F2"
+     ],
+     "ui": [
+      "#7B9682",
+      "#FF7AC8",
+      "#9ED8FF"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#FF7AC8",
+     "text": [
+      "#0C2A1A"
+     ],
+     "ui": [
+      "#0C2A1A"
+     ]
+    },
+    {
+     "name": "band",
+     "ground": "#7D0B48",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#4C4A17",
+     "text": [
+      "#EEF5E8"
+     ],
+     "ui": [
+      "#EEF5E8"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#0C2A1A",
+    "ground2": "#153A28",
+    "band": "#7D0B48",
+    "onBand": "#FFFFFF",
+    "ink": "#EEF5E8",
+    "ink2": "#B5C7B4",
+    "rule": "#7B9682",
+    "hairline": "#2F5A41",
+    "link": "#FF7AC8",
+    "visited": "#D9A8F2",
+    "accent": "#FF7AC8",
+    "onAccent": "#0C2A1A",
+    "focus": "#9ED8FF",
+    "mark": "#4C4A17"
+   },
+   "tokens": {
+    "ground": "#0C2A1A",
+    "ground2": "#153A28",
+    "band": "#7D0B48",
+    "onBand": "#FFFFFF",
+    "ink": "#EEF5E8",
+    "ink2": "#B5C7B4",
+    "rule": "#7B9682",
+    "link": "#FF7AC8",
+    "visited": "#D9A8F2",
+    "accent": "#FF7AC8",
+    "focus": "#9ED8FF",
+    "mark": "#4C4A17",
+    "on_accent": "#0C2A1A",
+    "focus_on_accent": "#0C2A1A"
+   }
+  }
+ },
+ "map": {
+  "projection": "plate carrée",
+  "lon0": 80,
+  "land": "a pattern of dots"
+ },
+ "motionNote": "none that carries meaning",
+ "formNote": "Added for the check of the engine: \"faces.arabic\" holds the faces of other scripts than Latin that the pages use today (\"faces.scripts\" has the whole plan); \"type.steps\" is the one size at every width; \"tokens\" repeats \"colours\" under the names of the engine, without the hairline, a line without meaning that carries no contrast."
+}

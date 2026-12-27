@@ -64,4 +64,4 @@ export function writeIndexes(ctx: Ctx): void {
   }
   ctx.page('/all/', frame(store, { url: '/all/', title: t('nav.records') }, h`${crumbs([])}<h1>${t('nav.records')}</h1>${classLinks(store)}`), { family: 'index' });
 }
-export const classLinks = (store: Store): Raw => h`<ul>${CLASSES.map((c) => h`<li><a href="/all/${pathOf(c)}/">${capital(store.schema.classes[c]!.plural)}</a></li>`)}</ul>`;
+export const classLinks = (store: Store): Raw => h`<ul>${CLASSES.filter((c) => store.byClass.get(c)?.length).map((c) => h`<li><a href="/all/${pathOf(c)}/">${capital(store.schema.classes[c]!.plural)}</a></li>`)}</ul>`;

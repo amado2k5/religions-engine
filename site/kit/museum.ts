@@ -19,6 +19,8 @@ export type Museum = {
   themeColour: { dark: string; light: string };
   /** Files of a package of the engine that the museum serves: [address without the first slash, file below node_modules]. */
   vendor?: readonly (readonly [to: string, from: string])[];
+  /** A folder of the engine whose page scripts the museum serves too: the first pieces of our four museums (site/faith/). */
+  sharedScripts?: string;
   /** The folder with styles/, scripts/, fonts/ and static/, when it is not the museum's own site/ (the test museum). */
   site?: string;
   /** The address of the A–Z list of each class. The redirects, the way on from a record and llms.txt use it. */

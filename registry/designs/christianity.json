@@ -1,0 +1,278 @@
+{
+ "museum": "christianity",
+ "name": "Side by Side",
+ "title": "<page> · Side by Side",
+ "header": [
+  "Churches",
+  "Set beside",
+  "Feasts",
+  "Texts",
+  "Atlas",
+  "Gatherings"
+ ],
+ "moves": [
+  "Set beside",
+  "Stay with"
+ ],
+ "own": [
+  "/beside/<subject>/",
+  "/gatherings/",
+  "/feasts/<slug>/"
+ ],
+ "standsFor": {
+  "community": "/churches/<slug>/",
+  "text": "/texts/<slug>/",
+  "person": "/lives/<slug>/",
+  "place": "/atlas/<slug>/",
+  "object": "/objects/<slug>/",
+  "festival": "/feasts/<slug>/",
+  "hard page": "/histories/<slug>/",
+  "shared subject": "/shared/<slug>/"
+ },
+ "lists": "/concordance/",
+ "graph": "/in-common/",
+ "field": "Find a church, a place or a name",
+ "words": {
+  "kept": "With <holder>, <city>",
+  "kinds": [
+   "Teaching",
+   "Finding",
+   "View",
+   "Record",
+   "Witness"
+  ],
+  "footer": [
+   "How it was made, and what is not checked"
+  ],
+  "gap": "Blank:"
+ },
+ "faces": {
+  "reading": "Vollkorn",
+  "interface": "Fira Sans",
+  "scripts": {
+   "Greek": "GFS Didot",
+   "Syriac": "Noto Sans Syriac",
+   "Coptic": "Noto Sans Coptic",
+   "Ethiopic": "Noto Serif Ethiopic",
+   "Armenian": "Noto Serif Armenian",
+   "Georgian": "Noto Serif Georgian",
+   "Gothic": "Noto Sans Gothic",
+   "Church Slavonic": "Monomakh Unicode",
+   "Arabic": "Mirza"
+  },
+  "arabic": [
+   "Noto Sans Syriac",
+   "Mirza",
+   "Noto Serif Ethiopic"
+  ]
+ },
+ "type": {
+  "base": 17.5,
+  "scale": 1.189,
+  "measure": 58,
+  "leading": 1.5,
+  "steps": {
+   "1600": 17.5,
+   "1920": 17.5,
+   "2560": 17.5,
+   "3840": 17.5
+  }
+ },
+ "radius": {
+  "control": 1,
+  "panel": 0,
+  "figure": 0
+ },
+ "layout": {
+  "kind": "table",
+  "what": "rows; a margin column that directs, in red, and the words in black; the churches in columns"
+ },
+ "texture": [
+  "none: hairlines between columns, one heavy line under a head"
+ ],
+ "motion": {
+  "none": {
+   "ms": 0,
+   "easing": "none",
+   "what": "nothing moves; the prototype let the line under a link grow, and that is left out"
+  }
+ },
+ "reducedMotion": "smooth scrolling is off",
+ "themes": {
+  "light": {
+   "ground": "#E1EAFB",
+   "link": "#A82410",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#E1EAFB",
+     "text": [
+      "#10151C",
+      "#3D4654",
+      "#A82410",
+      "#6E2A52"
+     ],
+     "ui": [
+      "#5E6B80",
+      "#A82410",
+      "#0A3A9E"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#D2DFF5",
+     "text": [
+      "#10151C",
+      "#3D4654",
+      "#A82410",
+      "#6E2A52"
+     ],
+     "ui": [
+      "#5E6B80",
+      "#A82410",
+      "#0A3A9E"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#A82410",
+     "text": [
+      "#FFFFFF"
+     ],
+     "ui": [
+      "#FFFFFF"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#FFF3B8",
+     "text": [
+      "#10151C"
+     ],
+     "ui": [
+      "#10151C"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#E1EAFB",
+    "ground2": "#D2DFF5",
+    "ink": "#10151C",
+    "ink2": "#3D4654",
+    "rule": "#5E6B80",
+    "hairline": "#9FAEC6",
+    "link": "#A82410",
+    "visited": "#6E2A52",
+    "accent": "#A82410",
+    "onAccent": "#FFFFFF",
+    "focus": "#0A3A9E",
+    "mark": "#FFF3B8"
+   },
+   "tokens": {
+    "ground": "#E1EAFB",
+    "ground2": "#D2DFF5",
+    "ink": "#10151C",
+    "ink2": "#3D4654",
+    "rule": "#5E6B80",
+    "link": "#A82410",
+    "visited": "#6E2A52",
+    "accent": "#A82410",
+    "focus": "#0A3A9E",
+    "mark": "#FFF3B8",
+    "on_accent": "#FFFFFF",
+    "focus_on_accent": "#FFFFFF"
+   }
+  },
+  "dark": {
+   "ground": "#152A3D",
+   "link": "#FF9478",
+   "surfaces": [
+    {
+     "name": "ground",
+     "ground": "#152A3D",
+     "text": [
+      "#EEF2F8",
+      "#B7C3D2",
+      "#FF9478",
+      "#E7A7C6"
+     ],
+     "ui": [
+      "#8296AE",
+      "#FF9478",
+      "#FFE08A"
+     ]
+    },
+    {
+     "name": "ground2",
+     "ground": "#1F3850",
+     "text": [
+      "#EEF2F8",
+      "#B7C3D2",
+      "#FF9478",
+      "#E7A7C6"
+     ],
+     "ui": [
+      "#8296AE",
+      "#FF9478",
+      "#FFE08A"
+     ]
+    },
+    {
+     "name": "accent",
+     "ground": "#FF9478",
+     "text": [
+      "#152A3D"
+     ],
+     "ui": [
+      "#152A3D"
+     ]
+    },
+    {
+     "name": "mark",
+     "ground": "#4A4420",
+     "text": [
+      "#EEF2F8"
+     ],
+     "ui": [
+      "#EEF2F8"
+     ]
+    }
+   ],
+   "colours": {
+    "ground": "#152A3D",
+    "ground2": "#1F3850",
+    "ink": "#EEF2F8",
+    "ink2": "#B7C3D2",
+    "rule": "#8296AE",
+    "hairline": "#45607B",
+    "link": "#FF9478",
+    "visited": "#E7A7C6",
+    "accent": "#FF9478",
+    "onAccent": "#152A3D",
+    "focus": "#FFE08A",
+    "mark": "#4A4420"
+   },
+   "tokens": {
+    "ground": "#152A3D",
+    "ground2": "#1F3850",
+    "ink": "#EEF2F8",
+    "ink2": "#B7C3D2",
+    "rule": "#8296AE",
+    "link": "#FF9478",
+    "visited": "#E7A7C6",
+    "accent": "#FF9478",
+    "focus": "#FFE08A",
+    "mark": "#4A4420",
+    "on_accent": "#152A3D",
+    "focus_on_accent": "#152A3D"
+   }
+  }
+ },
+ "map": {
+  "projection": "Equal Earth",
+  "lon0": 10,
+  "land": "filled, under a net of meridians and parallels"
+ },
+ "motionNote": "none that carries meaning",
+ "formNote": "Added for the check of the engine: \"faces.arabic\" holds the faces of other scripts than Latin that the pages use today (\"faces.scripts\" has the whole plan); \"type.steps\" is the one size at every width; \"tokens\" repeats \"colours\" under the names of the engine, without the hairline, a line without meaning that carries no contrast."
+}

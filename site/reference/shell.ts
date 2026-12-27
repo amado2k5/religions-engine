@@ -8,7 +8,11 @@ import { t } from '../lib/strings.ts';
 import { head, type HeadOpts } from '../kit/head.ts';
 import { repositoryUrl } from '../kit/views.ts';
 
-export const LOOK = { firstFonts: [], themeColour: { dark: '#16181c', light: '#ffffff' } } as const;
+export type Look = { firstFonts: readonly string[]; themeColour: { dark: string; light: string }; /** The addresses of the header with their words, when they are not those of the reference theme. */ nav?: readonly (readonly [href: string, words: string])[] };
+export const LOOK: Look = { firstFonts: [], themeColour: { dark: '#16181c', light: '#ffffff' } };
+let look: Look = LOOK;
+/** The first pieces of our four museums stand in this frame with their own colours and header (site/faith/museum.ts). */
+export function useLook(own: Look): void { look = own; }
 const ABOUT = ['method', 'sources', 'licences', 'privacy'] as const;
 
 export type FrameOpts = HeadOpts & { scripts?: readonly string[] };
@@ -20,16 +24,16 @@ export { crumbList as crumbs };
 export function frame(store: Store, o: FrameOpts, body: Raw): string {
   const { title, lang } = config();
   const { parent, sisters } = family();
-  const nav = [['/chapters/', 'nav.chapters'], ['/areas/', 'nav.areas'], ['/time/', 'nav.time'], ['/all/', 'nav.records'], ['/stories/', 'nav.stories'], ['/search/', 'nav.search']] as const;
+  const nav = look.nav?.map(([href, words]) => [href, words] as const) ?? ([['/chapters/', 'nav.chapters'], ['/areas/', 'nav.areas'], ['/time/', 'nav.time'], ['/all/', 'nav.records'], ['/stories/', 'nav.stories'], ['/search/', 'nav.search']] as const).map(([href, key]) => [href, t(key)] as const);
   return h`<!doctype html>
 <html lang="${lang}" dir="ltr">
 <head>
-${head(LOOK, { early: ['/assets/theme.js'], ...o })}
+${head(look, { early: ['/assets/theme.js'], ...o })}
 </head>
 <body>
 <a class="skip" href="#main">${t('site.skip')}</a>
 <header class="site-head"><a class="home" href="/" aria-label="${t('site.home', title)}">${title}</a>
-<nav aria-label="${t('nav.label')}"><ul>${nav.map(([href, key]) => h`<li><a href="${href}"${o.url === href ? raw(' aria-current="page"') : ''}>${t(key)}</a></li>`)}</ul></nav>
+<nav aria-label="${t('nav.label')}"><ul>${nav.map(([href, words]) => h`<li><a href="${href}"${o.url === href ? raw(' aria-current="page"') : ''}>${words}</a></li>`)}</ul></nav>
 <button type="button" class="switch" data-switch="theme" data-dark="${t('switch.theme.dark')}" data-light="${t('switch.theme.light')}" hidden>${t('switch.theme')}</button></header>
 <main id="main" tabindex="-1">
 ${body}
