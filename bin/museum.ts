@@ -140,9 +140,11 @@ try {
     case 'texts:import':
     case 'texts:compare': {
       const { values, words } = flags(rest, ['raw']);
-      if (words.length || !values.raw) fail(`"${command}" needs --raw <the folder of the harvest>`);
+      if (words.length) fail(`"${command}" takes no word: ${words.join(' ')}`);
+      if (values.raw) process.env.MUSEUM_RAW = values.raw;
+      const { RAW } = await import('../tools/lib/paths.ts');
       const { compareTexts, importTexts } = await import('../tools/ingest/passages.ts');
-      const said = command === 'texts:import' ? importTexts(values.raw!) : compareTexts(values.raw!);
+      const said = command === 'texts:import' ? importTexts(RAW) : compareTexts(RAW);
       for (const line of said) console.log(line);
       if (command === 'texts:compare') { console.log(said.length ? `${said.length} differences` : 'Every letter of texts/ is the letter of the harvest.'); process.exitCode = said.length ? 1 : 0; }
       break;

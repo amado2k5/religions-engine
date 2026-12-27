@@ -36,7 +36,7 @@ import { identifierFits, jsonOf } from './identifiers.ts';
 import { sameSubject, type Known } from './joins.ts';
 import { recordLine, takeShardKey } from './jsonl.ts';
 import { closed, compare, numbers, opened, readLedger, redirects, rowKey, statementHash, takeOut, withoutRecords, writeLedger, type Compared, type Entry, type LedgerLine, type State } from './ledger.ts';
-import { classOfLine, linkOnly, mayCopy, type Use, type Verdict } from './licence-class.ts';
+import { classOfLine, linkOnly, mayCopy, needsTerms, type Terms, type Use, type Verdict, verdictWith } from './licence-class.ts';
 import { forbiddenTies } from './living.ts';
 import { manifestRows } from './manifest-report.ts';
 import { pathKey, readFileOf, type ManifestLine } from './manifest.ts';
@@ -415,6 +415,8 @@ export function copiedWords(rec: Rec, linked: ReadonlySet<number>): string[] {
 export type AddOptions = {
   /** For each row of `src`, the manifest paths that it stands for. A picture names its own file first, under row 0. */
   lines?: (readonly string[] | undefined)[];
+  /** For a line that does not settle its licence (class `mixed`): what the record says of its part, with the words of the note. */
+  terms?: Terms;
   /** More paths that the record was made with and that no row of `src` stands for: the file in which an identifier was read. */
   reads?: readonly string[];
   /** More words of the holder about the thing: its title, its kind, its material. The flags are read from them. */
@@ -619,10 +621,10 @@ export class Gate {
     for (const p of [...(lines?.flat() ?? []), ...(reads ?? [])]) this.line(p);
     if ((lines?.length ?? 0) > rec.src.length) throw new Error(`${rec.id}: "lines" has more rows than "src"`);
     // The file of a picture is asked for as a picture (`pictures`); of every other line the record holds words and facts.
-    const shut = [...new Set(lines?.flatMap((of, i) => (rec.id.startsWith('media/') && i === 0 ? of.slice(1) : of)))].filter((p) => !this.mayUse(p));
+    const shut = [...new Set(lines?.flatMap((of, i) => (rec.id.startsWith('media/') && i === 0 ? of.slice(1) : of)))].filter((p) => !this.mayUse(p, opts.terms));
     if (shut.length) { this.hold(`\`${rec.id}\``, `not written: it rests on ${shut.map((p) => `\`${p}\``).join(', ')}, which may not be copied`); return false; }
     // A row that stands for lines of a link-only class alone: facts, with the address of the holder's page, and no words.
-    const linked = new Set((lines ?? []).flatMap((of, i) => (of.length && of.every((p) => !this.licence(p, 'data').copy) ? [i] : [])));
+    const linked = new Set((lines ?? []).flatMap((of, i) => (of.length && of.every((p) => !this.#data(p, opts.terms).copy) ? [i] : [])));
     const words = copiedWords(rec, linked);
     if (words.length) { this.hold(`\`${rec.id}\``, `not written: ${words.join(', ')} would be copied from ${[...linked].flatMap((i) => lines![i]!).map((p) => `\`${p}\``).join(', ')}, which gives facts and a link only`); return false; }
     rec = structuredClone(rec);
@@ -631,7 +633,14 @@ export class Gate {
     return true;
   }
   /** Whether a record may rest on a line: on one that may be copied, or, for facts and a link, on one of a link-only class. */
-  mayUse(path: string): boolean { const v = this.licence(path, 'data'); return v.copy || linkOnly(this.line(path), v); }
+  mayUse(path: string, terms?: Terms): boolean { const v = this.#data(path, terms); return v.copy || linkOnly(this.line(path), v); }
+  #data(path: string, terms?: Terms): Verdict & { copy: boolean } {
+    const line = this.line(path);
+    if (!terms || !needsTerms(line)) return this.licence(path, 'data');
+    const v = verdictWith(line, terms);
+    if (v.look) this.hold(`\`${pathKey(path)}\``, `not copied: ${v.look}`);
+    return { ...v, copy: mayCopy(v, 'data') };
+  }
 
   /** The rules for one record. False: it is not written. */
   #rules(p: Pending): boolean {

@@ -33,6 +33,8 @@ export type Importer = {
   v: number;
   /** All that the step reads beside the schema: its settings, its lists, the lines of the manifests that it uses. */
   inputs(reading: Reading, step: Step): string[] | Promise<string[]>;
+  /** What the importer says of its own list, in every run and also when nothing is new. */
+  says?(reading: Reading, step: Step): string[];
   run(run: ImportRun, step: Step): StepResult[] | Promise<StepResult[]>;
 };
 const ENGINE_IMPORTERS: Record<string, string> = { base: 'base.ts', selected: 'selected.ts' };
@@ -126,6 +128,7 @@ export async function ingest({ on, plan = false, quick = false, blockedReport, o
       }
       if (plan) for (const held of run.held(step.name)) print(`  held   ${held}`);
     }
+    for (const line of importer.says?.({ run, fileText }, step) ?? []) print(line);
     const kept = current || run.keepBlocked();
     if (!kept) print(`${step.name}: the count of what the content-safety rule held back could be kept nowhere: name a file (--blocked-report). The step gets no stamp.`);
     // A step that refused a file is not finished: without a stamp the next run looks again. What comes after it runs again too, once the file is whole.

@@ -88,5 +88,26 @@ export const linkOnly = (line: Pick<ManifestLine, 'license_class'>, v: Verdict):
   v.cls === 'link-only' && v.copied === 'no' && (v.sort === 'IGO licence without a version'
     || (Object.hasOwn(CLASS_TABLE.classes, line.license_class) && CLASS_TABLE.classes[line.license_class]!.engine === 'link-only'));
 
+/** What a list says of its part of a file whose line does not settle the licence: the class, and the words of the line's note that say so. */
+export type Terms = { lic: string; note: string };
+const oneSpace = (s: string): string => s.replace(/\s+/g, ' ').trim();
+/** True when a line does not settle the licence by itself: its class is `mixed`, or it says "public domain" and leaves the reason to its note. */
+export const needsTerms = (line: Pick<ManifestLine, 'license' | 'license_class'>): boolean =>
+  line.license_class === 'mixed' || classOfLine(line).sort === 'public domain without a reason';
+/** Why such a line does not settle it, for a message. */
+export const unsettled = (line: Pick<ManifestLine, 'license_class'>): string => (line.license_class === 'mixed' ? 'has the class "mixed"' : 'says "public domain" without a reason');
+/**
+ * The verdict on a part of such a file. The words must stand in the note of the line (or in its statement), and the class must agree with
+ * them by the same rule as for a whole line. A line that settles its licence keeps its own verdict: nobody can say another one.
+ */
+export function verdictWith(line: Pick<ManifestLine, 'license' | 'license_class'> & { license_note?: unknown }, terms?: Terms): Verdict {
+  const own = classOfLine(line);
+  if (!terms || !needsTerms(line)) return own;
+  const words = oneSpace(terms.note);
+  const stop = (look: string): Verdict => ({ cls: 'link-only', copied: 'no', look, sort: 'the class and the statement disagree' });
+  if (words.length < 3 || ![line.license, line.license_note].some((s) => typeof s === 'string' && oneSpace(s).includes(words))) return stop(`the words "${words}" do not stand in the note of the line`);
+  return classOfLine({ license: words, license_class: terms.lic });
+}
+
 /** Whether a file of this verdict may be copied for a use. A statement on the metadata never lets a picture through. */
 export const mayCopy = (v: Verdict, use: Use): boolean => !v.look && !(use === 'picture' && v.metadata) && (v.copied === 'yes' ? use !== 'font' : v.copied === 'data' ? use === 'data' : v.copied === 'fonts' ? use === 'font' : false);
