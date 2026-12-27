@@ -182,7 +182,7 @@ ${['/ui/boot.js', '/assets/site.js', ...(o.scripts ?? [])].map((s) => h`<script 
 
   return {
     styles: { sheet: d.sheet }, firstFonts: d.firstFonts, themeColour: d.themeColour,
-    engineScripts: ['search-keys.js', 'search-text.js', 'theme.js', 'fold.js'],
+    engineScripts: ['search-keys.js', 'search-text.js', 'search-lines.js', 'theme.js', 'fold.js'],
     sharedScripts: join(ENGINE, 'site', 'reference', 'scripts'), site: d.site, classIndex: index,
     standsFor: Object.fromEntries(Object.entries(d.lists).map(([cls, l]) => [cls, (r: R) => `${l.base}${r.id.slice(cls.length + 1)}/`])),
     pages(ctx: Ctx) {

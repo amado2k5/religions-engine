@@ -166,7 +166,7 @@ export const verifiedCheck: Check = {
 
 /** The index of the media packs: a deploy stops before it publishes while it is not in git (tools/media/pack.ts writes it). */
 export const MEDIA_PACKS = 'derived/media/packs.json';
-type Guides = { guides?: unknown[]; typed?: unknown[]; start?: { people?: Record<string, unknown> } };
+type Guides = { guides?: unknown[]; typed?: unknown[]; typed_words?: unknown[]; start?: { people?: Record<string, unknown> } };
 export type Ways = { stories: number; guides: number; start_people: number; typed_queries: number };
 /** The ways into the museum that are under the museum's own floors. */
 export function wayFaults(has: Ways, floors: Record<string, number> | undefined = config().floors): string[] {
@@ -182,7 +182,7 @@ export const readyCheck: Check = {
     const out: Problem[] = [];
     const store = load();
     const g = museumSchema<Guides>('search-guides', {});
-    for (const message of wayFaults({ stories: store.stories.size, guides: g.guides?.length ?? 0, start_people: Object.keys(g.start?.people ?? {}).length, typed_queries: g.typed?.length ?? 0 })) out.push({ file: 'museum.json', message });
+    for (const message of wayFaults({ stories: store.stories.size, guides: g.guides?.length ?? 0, start_people: Object.keys(g.start?.people ?? {}).length, typed_queries: (g.typed?.length ?? 0) + (g.typed_words?.length ?? 0) })) out.push({ file: 'museum.json', message });
     if (!existsSync(join(ROOT, MEDIA_PACKS))) out.push({ file: MEDIA_PACKS, message: 'the index of the media packs is not in git, so a deploy stops before it publishes; tools/media/pack.ts writes it' });
     // The graph must not be smaller than the museum says.
     const least = floorNumber('min_nodes', 'the least number of nodes of the graph, a guard against a build that lost its records');

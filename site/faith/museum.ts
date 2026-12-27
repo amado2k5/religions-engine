@@ -24,7 +24,7 @@ export function firstPiece(o: FaithLook): Museum {
   useLook(o);
   return {
     styles: { sheet: o.sheet }, firstFonts: o.firstFonts, themeColour: o.themeColour,
-    engineScripts: ['search-keys.js', 'search-text.js', 'theme.js', 'fold.js'],
+    engineScripts: ['search-keys.js', 'search-text.js', 'search-lines.js', 'theme.js', 'fold.js'],
     sharedScripts: join(import.meta.dirname, '..', 'reference', 'scripts'), site: o.site, classIndex: lists(),
     pages(ctx: Ctx) {
       homePage(ctx);

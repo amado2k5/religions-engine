@@ -27,6 +27,7 @@ export function norm(text: string): string;
 export function cut(text: string): Cut;
 export function keysOf(name: string): string[];
 export function skeleton(word: string): string;
+export function soundOf(word: string, start?: boolean): string;
 export function skeletonsOf(name: string): string[];
 export function shardOf(key: string, split: { has(prefix: string): boolean }, start?: number): string;
 export function fileOf(prefix: string): string;
@@ -70,6 +71,6 @@ export function within<T extends { hits: { url: string }[]; loose?: { url: strin
 export function scriptOf(name: string): { lang: string; dir: 'rtl' | 'ltr' | undefined };
 /** The line that a screen reader hears when an answer is on the page. */
 export function statusOf(
-  last: { q?: string; hits: unknown[]; loose: unknown[]; failed?: boolean; short?: boolean; as?: string; done?: boolean; guide?: [string, unknown[]] | null; texts?: { hits: unknown[] } | null },
+  last: { q?: string; hits: unknown[]; loose: unknown[]; failed?: boolean; short?: boolean; as?: string; done?: boolean; guide?: [string, unknown[]] | null; texts?: { hits: unknown[] } | null; /** How many lines of the sacred texts have the words. */ lines?: number; /** The words of the texts did not come. */ unread?: boolean },
   S: Record<string, string>, scope: string): string;
 
