@@ -1,0 +1,205 @@
+{
+  "museum": "iraq",
+  "name": "The Catchline",
+  "title": "<page> · The Catchline",
+  "header": [
+    "Read",
+    "Cities",
+    "Seats",
+    "Peoples",
+    "Things",
+    "Writing",
+    "Where am I?"
+  ],
+  "moves": [
+    "Read on",
+    "Turn over"
+  ],
+  "own": [
+    "/series/<slug>/",
+    "/seat/<slug>/",
+    "/script/<slug>/"
+  ],
+  "standsFor": {
+    "period": "/seat/<slug>/",
+    "story": "/series/<slug>/",
+    "topic:script": "/script/<slug>/"
+  },
+  "lists": "/index/",
+  "graph": "/path/",
+  "field": "Find a name",
+  "words": {
+    "kept": "Today at <holder>, <city>",
+    "footer": [
+      "Colophon of the museum",
+      "The code and the records",
+      "Sister museums"
+    ]
+  },
+  "faces": {
+    "reading": "Libertinus Serif",
+    "interface": "Libertinus Serif",
+    "arabic": [
+      "Scheherazade New",
+      "Noto Kufi Arabic"
+    ]
+  },
+  "type": {
+    "base": 19,
+    "scale": 1.25,
+    "measure": 62,
+    "leading": 1.5,
+    "interfaceSize": 16,
+    "headingWeight": 700,
+    "steps": {
+      "1600": 20,
+      "1920": 21.5,
+      "2560": 30,
+      "3840": 43
+    }
+  },
+  "radius": {
+    "control": 3,
+    "panel": 14,
+    "figure": 2
+  },
+  "page": "ground2",
+  "layout": {
+    "kind": "tablet",
+    "column": 46,
+    "margin": "paragraph numbers in the margin from 768 px up; before the paragraph on phones"
+  },
+  "texture": [
+    "ruled lines 1 px between entries",
+    "a 2 px inner line along the edge of the tablet"
+  ],
+  "motion": {
+    "readOn": {
+      "ms": 320,
+      "easing": "cubic-bezier(.3,0,.1,1)",
+      "what": "the catchline stays where it is, and the text under it is replaced by the next tablet, as a cross-fade"
+    },
+    "turnOver": {
+      "ms": 140,
+      "easing": "linear",
+      "what": "a plain change of face, as a cross-fade"
+    }
+  },
+  "reducedMotion": "every movement is replaced by an immediate change",
+  "themes": {
+    "light": {
+      "ground": "#E6D6BA",
+      "link": "#2A211A",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#E6D6BA",
+          "text": [
+            "#2A211A",
+            "#55473A",
+            "#2A211A",
+            "#55473A"
+          ],
+          "ui": [
+            "#7C6B55",
+            "#1C3C8C",
+            "#1C3C8C"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#D9C7A6",
+          "text": [
+            "#2A211A",
+            "#55473A",
+            "#2A211A",
+            "#55473A"
+          ],
+          "ui": [
+            "#1C3C8C"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#1C3C8C",
+          "text": [
+            "#FFFFFF"
+          ],
+          "ui": [
+            "#E6D6BA"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#E6D6BA",
+        "ground2": "#D9C7A6",
+        "ink": "#2A211A",
+        "ink2": "#55473A",
+        "rule": "#7C6B55",
+        "link": "#2A211A",
+        "visited": "#55473A",
+        "accent": "#1C3C8C",
+        "onAccent": "#FFFFFF",
+        "focus": "#1C3C8C",
+        "focus_on_accent": "#E6D6BA"
+      }
+    },
+    "dark": {
+      "ground": "#221A12",
+      "link": "#E9DDC8",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#221A12",
+          "text": [
+            "#E9DDC8",
+            "#B9AB92",
+            "#E9DDC8",
+            "#B9AB92"
+          ],
+          "ui": [
+            "#85765F",
+            "#93B2FF",
+            "#93B2FF"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#29221C",
+          "text": [
+            "#E9DDC8",
+            "#B9AB92",
+            "#E9DDC8",
+            "#B9AB92"
+          ],
+          "ui": [
+            "#93B2FF"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#93B2FF",
+          "text": [
+            "#1C1713"
+          ],
+          "ui": [
+            "#221A12"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#221A12",
+        "ground2": "#29221C",
+        "ink": "#E9DDC8",
+        "ink2": "#B9AB92",
+        "rule": "#85765F",
+        "link": "#E9DDC8",
+        "visited": "#B9AB92",
+        "accent": "#93B2FF",
+        "onAccent": "#1C1713",
+        "focus": "#93B2FF",
+        "focus_on_accent": "#221A12"
+      }
+    }
+  }
+}

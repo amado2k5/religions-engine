@@ -1,0 +1,33 @@
+{
+ "about": "The review of the test pictures.",
+ "looked": [
+  {
+   "set": "test",
+   "pictures": 5,
+   "how": "Made up: no picture exists.",
+   "at": "2026-12-26"
+  },
+  {
+   "set": "selected-first",
+   "pictures": 1,
+   "how": "Made up: a plain ground without a figure.",
+   "at": "2026-12-26"
+  }
+ ],
+ "flag": [],
+ "clear": [],
+ "drop": [],
+ "seen": [
+  {
+   "id": "media/test-4",
+   "by": "Test Reviewer",
+   "at": "2026-12-26",
+   "says": "Made up: the picture stands behind its notice.",
+   "saw": "9ee90c3724ff862e6ebc084b7fd1b63f1e871aaa79bc502468b9712b351f2a9c",
+   "second": {
+    "reader": "Second Test Reader",
+    "date": "2026-12-26"
+   }
+  }
+ ]
+}

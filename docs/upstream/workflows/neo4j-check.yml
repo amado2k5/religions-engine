@@ -1,0 +1,99 @@
+# Reusable: asks a museum's graph database two read-only questions and says how full it is.
+#
+# A museum repository calls it through a thin caller (tools/workflows/callers.mjs writes the caller). The four
+# NEO4J_* secrets exist only in the museum's own repository, with the same names in every museum, so this file
+# can only do its work when a museum calls it.
+#
+# It writes nothing to the database, and it prints no secret and no part of one: not the address, not the
+# instance, not the database name.
+name: neo4j-check
+
+on:
+  workflow_call:
+    inputs:
+      museum:
+        description: The museum's slug, for example turkey
+        required: true
+        type: string
+      purpose:
+        description: "check (started by hand) or keep-awake (the daily question)"
+        required: false
+        type: string
+        default: check
+    secrets:
+      NEO4J_URI:
+        required: false
+      NEO4J_USERNAME:
+        required: false
+      NEO4J_PASSWORD:
+        required: false
+      NEO4J_DATABASE:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    name: Ask the graph database (${{ inputs.museum }}, ${{ inputs.purpose }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          path: .engine
+      # Exact versions with their hashes. This job holds the connection of the database, so no other file may enter it.
+      - name: Install the driver
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r .engine/tools/deploy/neo4j-requirements.txt
+      - name: Connect, count nodes and relationships
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+          MUSEUM: ${{ inputs.museum }}
+          PURPOSE: ${{ inputs.purpose }}
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import os, sys
+          from neo4j import GraphDatabase
+
+          # The free tier of AuraDB. A museum's projection must stay under both.
+          NODE_LIMIT, REL_LIMIT = 200_000, 400_000
+
+          names = ("NEO4J_URI", "NEO4J_USERNAME", "NEO4J_PASSWORD", "NEO4J_DATABASE")
+          env = {k: os.environ.get(k, "") for k in names}
+          missing = [k for k, v in env.items() if not v]
+          if missing:
+              sys.exit("Missing secrets in this repository: " + ", ".join(missing))
+
+          try:
+              with GraphDatabase.driver(env["NEO4J_URI"], auth=(env["NEO4J_USERNAME"], env["NEO4J_PASSWORD"])) as d:
+                  d.verify_connectivity()
+                  one, _, _ = d.execute_query("RETURN 1 AS ok", database_=env["NEO4J_DATABASE"], routing_="r")
+                  n, _, _ = d.execute_query("MATCH (n) RETURN count(n) AS n", database_=env["NEO4J_DATABASE"], routing_="r")
+                  r, _, _ = d.execute_query("MATCH ()-[r]->() RETURN count(r) AS r", database_=env["NEO4J_DATABASE"], routing_="r")
+          except Exception as e:
+              # The text of a driver error can carry the address. Say only its kind.
+              sys.exit(f"The graph database did not answer ({type(e).__name__}). "
+                       "If it is paused, only the founder can resume it in the Aura console.")
+
+          nodes, rels = n[0]["n"], r[0]["r"]
+          lines = [
+              f"Museum: {os.environ['MUSEUM']} ({os.environ['PURPOSE']})",
+              f"Connected. RETURN 1 gave {one[0]['ok']}.",
+              f"Nodes: {nodes:,} of {NODE_LIMIT:,} ({100 * nodes / NODE_LIMIT:.1f}% of the free tier)",
+              f"Relationships: {rels:,} of {REL_LIMIT:,} ({100 * rels / REL_LIMIT:.1f}% of the free tier)",
+          ]
+          print("\n".join(lines))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("### Graph database\n\n" + "\n".join("- " + line for line in lines) + "\n")
+          if nodes > NODE_LIMIT * 0.95 or rels > REL_LIMIT * 0.95:
+              sys.exit("The database is over 95% of the free tier.")
+          PY

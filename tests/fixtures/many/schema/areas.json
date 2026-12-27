@@ -1,0 +1,23 @@
+{
+ "about": "The two areas of Testland.",
+ "areas": [
+  {
+   "id": "area/test-north",
+   "order": 1,
+   "label": "Test North",
+   "units": [
+    "tn"
+   ],
+   "note": "The northern area of the test museum"
+  },
+  {
+   "id": "area/test-south",
+   "order": 2,
+   "label": "Test South",
+   "units": [
+    "ts"
+   ],
+   "note": "The southern area of the test museum"
+  }
+ ]
+}

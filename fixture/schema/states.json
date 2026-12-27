@@ -1,0 +1,25 @@
+{
+ "about": "The states of Testland, listed by hand.",
+ "line": [
+  [
+   "state/test-dynasty-one",
+   "",
+   "Test Dynasty One"
+  ],
+  [
+   "state/test-dynasty-two",
+   "Q90000012",
+   "Test Dynasty Two"
+  ]
+ ],
+ "dynasties": [],
+ "eras": [],
+ "others": [],
+ "out": [
+  [
+   "Q90000013",
+   "Test Era of Nothing",
+   "A made-up time of the world, and no state of Testland"
+  ]
+ ]
+}

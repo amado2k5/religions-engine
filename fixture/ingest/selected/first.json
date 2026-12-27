@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "about": "The first chosen records of the test museum. Every value is made up.",
+ "by": "Test Curator",
+ "records": [
+  {
+   "id": "object/test-cup",
+   "kind": "vessel",
+   "label": "Test Cup",
+   "names": [
+    {
+     "t": "كأس الاختبار",
+     "lang": "ar",
+     "s": 1
+    }
+   ],
+   "desc": "A made-up clay cup that was found at a made-up ruin.",
+   "start": {
+    "y": 240,
+    "p": "circa",
+    "s": 0
+   },
+   "rel": [
+    [
+     "found_at",
+     "place/test-ruin-delta",
+     {
+      "s": 0
+     }
+    ],
+    [
+     "held_by",
+     "holder/test-holder-one",
+     {
+      "s": 0
+     }
+    ],
+    {
+     "rel": "in_reign_of",
+     "name": "Test Ruler One",
+     "class": "person",
+     "start": {
+      "y": 200,
+      "p": "circa"
+     },
+     "end": {
+      "y": 260
+     },
+     "desc": "A ruler of the first dynasty of the test museum",
+     "q": {
+      "s": 1
+     }
+    }
+   ],
+   "facts": [
+    {
+     "k": "accession number",
+     "v": "T.7",
+     "s": 0
+    },
+    {
+     "k": "material",
+     "v": "clay",
+     "s": 0
+    }
+   ],
+   "ext": {
+    "wikidata": {
+     "id": "Q90000020",
+     "line": "wikidata/Q90000020.json"
+    }
+   },
+   "img": [
+    "media/test-cup"
+   ],
+   "x": {
+    "s": {
+     "desc": 0,
+     "ext": 0
+    }
+   },
+   "src": [
+    {
+     "id": "source/test-collection",
+     "line": "objects/cup.json"
+    },
+    {
+     "id": "source/test-book",
+     "loc": "p. 30"
+    }
+   ]
+  },
+  {
+   "id": "media/test-cup",
+   "kind": "photograph",
+   "label": "Test Cup, seen from the side",
+   "desc": "A made-up clay cup on a plain ground",
+   "rel": [
+    [
+     "depicts",
+     "object/test-cup",
+     {
+      "s": 0
+     }
+    ]
+   ],
+   "src": [
+    {
+     "id": "source/test-collection",
+     "line": "pictures/cup.png"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "v": 1,
+ "cites": [
+  {
+   "s": "source/test-book",
+   "loc": "p.1",
+   "hash": "e34e40a4cb167eb4",
+   "status": "verified",
+   "leaf": "https://book.example/page/1",
+   "offset": 0
+  }
+ ]
+}

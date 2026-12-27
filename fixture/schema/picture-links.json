@@ -1,0 +1,12 @@
+{
+ "about": "The pictures of the test records that were given, refused or not found.",
+ "add": [],
+ "lead": [],
+ "not": [],
+ "none": [
+  {
+   "id": "event/test-battle",
+   "why": "The event is made up, so nobody painted it."
+  }
+ ]
+}

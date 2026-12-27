@@ -19,6 +19,11 @@ on:
         required: false
         type: number
         default: 1500000
+      pictures:
+        description: Pictures that may stay, one full path on each line. Only this engine passes it, for the three small ones of its test museum
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
       - name: Read every tracked file name and size
         env:
           MAX_BYTES: ${{ inputs.max_bytes }}
+          PICTURES: ${{ inputs.pictures }}
         run: |
           python3 - <<'PY'
           import os, subprocess, sys
@@ -43,6 +49,7 @@ jobs:
           PICTURE = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".heic", ".heif", ".psd", ".raw", ".cr2", ".nef"}
           OCR = {".hocr", ".alto"}
           FONT = {".woff2", ".woff", ".ttf", ".otf"}
+          stay = {p.strip() for p in (os.environ.get("PICTURES") or "").splitlines() if p.strip()}
           faults = []
           font_folders = {}
           for n in names:
@@ -54,7 +61,7 @@ jobs:
                   faults.append((n, "a macOS leftover"))
               if ext in BOOK:
                   faults.append((n, "a book or a scan"))
-              if ext in PICTURE:
+              if ext in PICTURE and n not in stay:
                   faults.append((n, "a picture: it stays on the drive, with a line in the list of pictures"))
               if ext in OCR or low.endswith("_djvu.txt") or low.endswith("_ocr.txt") or low.endswith(".ocr.txt") or "ocr" in parts[:-1]:
                   faults.append((n, "OCR text"))

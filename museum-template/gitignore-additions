@@ -1,0 +1,15 @@
+# Lines to add at the end of the museum's .gitignore.
+# The engine is fetched by tools/engine.mjs. No slash at the end: .engine may also be a symbolic link.
+/.engine
+# A museum whose .gitignore begins with "/*" ignores everything that it does not list. This file must be listed.
+!/museum.json
+node_modules/
+# The Python of `museum fonts:subset`.
+/.venv/
+/dist/
+.wrangler/
+._*
+.DS_Store
+.env
+.env.*
+.dev.vars

@@ -1,0 +1,30 @@
+{
+ "about": "The labels and the one frame of the test museum. Every party, court and account is made up.",
+ "labels": [
+  "Finding of the Test Court",
+  "Academic consensus",
+  "Academic debate",
+  "Official position of Testland",
+  "Official position of Betaland",
+  "The Gammans' own account"
+ ],
+ "frames": {
+  "event/test-expulsion": {
+   "frame": "test-expulsion",
+   "kind": "A",
+   "order": "modern",
+   "labels": [
+    "Finding of the Test Court",
+    "Academic consensus",
+    "Official position of Testland",
+    "Official position of Betaland",
+    "The Gammans' own account"
+   ],
+   "left_to_others": [
+    "resettlement",
+    "banishment"
+   ],
+   "way_out": "place/test-town-alpha"
+  }
+ }
+}

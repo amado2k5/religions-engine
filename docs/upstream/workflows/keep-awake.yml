@@ -1,0 +1,37 @@
+# Reusable: the daily question that keeps a museum's free graph database from being paused.
+#
+# AuraDB Free pauses a database after 72 hours without a query and deletes it after 30 days paused. Until a
+# museum's graph Worker is live and asks once a day itself, this job is the only thing that asks. After that it
+# stays as a second line: the two ask twelve hours apart.
+#
+# It is the same read-only question as neo4j-check. It runs from the museum's own repository, because the four
+# NEO4J_* secrets exist only there.
+name: keep-awake
+
+on:
+  workflow_call:
+    inputs:
+      museum:
+        description: The museum's slug, for example turkey
+        required: true
+        type: string
+    secrets:
+      NEO4J_URI:
+        required: false
+      NEO4J_USERNAME:
+        required: false
+      NEO4J_PASSWORD:
+        required: false
+      NEO4J_DATABASE:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    uses: ./.github/workflows/neo4j-check.yml
+    with:
+      museum: ${{ inputs.museum }}
+      purpose: keep-awake
+    secrets: inherit

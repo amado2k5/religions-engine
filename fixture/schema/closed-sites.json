@@ -1,0 +1,10 @@
+{
+ "about": "Sites that the test museum may not read.",
+ "sites": [
+  [
+   "closed.example",
+   "A test row: the site says no",
+   "2026-12-26"
+  ]
+ ]
+}

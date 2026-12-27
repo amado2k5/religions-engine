@@ -1,0 +1,34 @@
+{
+ "about": "The administrative tree of Testland.",
+ "unit_key": "unit",
+ "levels": [
+  {
+   "kind": "country",
+   "rank": 5
+  },
+  {
+   "kind": "province",
+   "rank": 4,
+   "words": [
+    "Province"
+   ]
+  },
+  {
+   "kind": "commune",
+   "rank": 3
+  }
+ ],
+ "units": [
+  {
+   "unit": "tn",
+   "kind": "province",
+   "name": "Test Province North",
+   "record": "place/test-province-north"
+  },
+  {
+   "unit": "ts",
+   "kind": "province",
+   "name": "Test Province South"
+  }
+ ]
+}

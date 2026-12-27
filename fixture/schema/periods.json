@@ -1,0 +1,32 @@
+{
+ "about": "The two chapters of Testland.",
+ "first_sure_year": 1,
+ "first_dated_year": 1,
+ "chapters": [
+  {
+   "n": 1,
+   "id": "period/test-chapter-one",
+   "label": "Test Chapter One",
+   "long": "The first chapter of the test museum",
+   "start": -400000,
+   "end": 500,
+   "shown_start": "the first test year",
+   "src": {}
+  },
+  {
+   "n": 2,
+   "id": "period/test-chapter-two",
+   "label": "Test Chapter Two",
+   "long": "The second chapter of the test museum",
+   "start": 500,
+   "end": null,
+   "src": {}
+  }
+ ],
+ "words": [
+  [
+   "test age one",
+   "period/test-chapter-one"
+  ]
+ ]
+}

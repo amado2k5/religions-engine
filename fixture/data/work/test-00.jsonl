@@ -1,0 +1,2 @@
+{"id":"work/test-chronicle","kind":"chronicle","label":"Test Chronicle","start":{"y":1530},"rel":[["written_by","person/test-writer"],["about","state/test-dynasty-two"]],"src":[{"id":"source/test-dataset","loc":"test-chronicle"}],"prov":{"by":"tests/fixture","v":1}}
+{"id":"work/test-song","kind":"song","label":"Test Song","start":{"y":1550},"rel":[["composed_by","person/test-writer"],["about","place/test-river"]],"src":[{"id":"source/test-dataset","loc":"test-song"}],"prov":{"by":"tests/fixture","v":1}}

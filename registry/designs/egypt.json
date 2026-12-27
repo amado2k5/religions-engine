@@ -1,0 +1,282 @@
+{
+  "about": "The design of the museum of Egypt, read from its repository, so that the eight are compared with it. It is a reference: nobody copies it from here into that museum. Every value stands in the files that \"from\" names, at that commit; \"read\" says how a value was read where the museum states it in another form.",
+  "from": {
+    "repository": "https://github.com/amado2k5/egypt-museum",
+    "commit": "1cdc240de7118be05f0f102d336f71eaf1cc7127",
+    "files": {
+      "themes, faces, type, motion": [
+        "site/styles/tokens.css"
+      ],
+      "type.leading, movement of a link": [
+        "site/styles/base.css"
+      ],
+      "radius": [
+        "site/styles/shell.css",
+        "site/styles/base.css",
+        "site/styles/parts.css",
+        "site/styles/pages.css"
+      ],
+      "header, name, own": [
+        "site/config/site.json",
+        "site/strings/en.json",
+        "site/templates/shell.ts"
+      ],
+      "moves, field, words": [
+        "site/strings/en.json",
+        "site/templates/shell.ts",
+        "schema/predicates.json"
+      ],
+      "lists, graph, own": [
+        "site/templates/record.ts",
+        "site/templates/calendar.ts",
+        "site/lib/calendar.ts",
+        "site/templates/connections.ts"
+      ]
+    }
+  },
+  "read": {
+    "type": "--t-0 is clamp(1.0625rem, 1.03rem + .16vw, 1.1875rem): 17 px on a phone and 19 px from about 1600 px up. The steps --t-0 to --t-5 have a mean ratio of 1.196 on a phone. --measure is 36em; the number here is 36em in characters of the reading face, by the average width of English text.",
+    "moves": "the steps beside a page, and the two words (Where, When) of the instrument that stands on every page",
+    "ground2, ground3": "--bg-raised (header, boxes) and --bg-sunken (footer): both are second grounds",
+    "lists": "every hall has its lists from A to Z below its own address; the halls stand under \"own\"",
+    "words.kept": "the label of the fact held_by; a card shows the name of the holder alone",
+    "focus_on_accent": "no surface has an accent as its ground: the one ring of the theme (--focus) is named"
+  },
+  "museum": "egypt",
+  "name": "Egypt: the whole story",
+  "title": "<page> · Egypt: the whole story",
+  "header": [
+    "Time",
+    "Places",
+    "Collection",
+    "People",
+    "Writing",
+    "Life",
+    "Stories",
+    "Search"
+  ],
+  "moves": [
+    "Earlier",
+    "Later",
+    "Upstream",
+    "Downstream",
+    "When",
+    "Where"
+  ],
+  "own": [
+    "/time/",
+    "/places/",
+    "/collection/",
+    "/people/",
+    "/writing/",
+    "/life/",
+    "/stories/",
+    "/at/<reach>/<period>/",
+    "/century/<n>/",
+    "/year/<n>/",
+    "/day/<month>-<day>/",
+    "/surprise/",
+    "/reach/<slug>/"
+  ],
+  "lists": "/people/all/",
+  "graph": "/connections/",
+  "field": [
+    "Town, person or object",
+    "Quick search of the museum",
+    "Quick search"
+  ],
+  "words": {
+    "kept": "Held by <holder>",
+    "footer": [
+      "The museum",
+      "Legal",
+      "Open data",
+      "About this museum",
+      "How it was made",
+      "Sources policy",
+      "How to cite",
+      "Changelog",
+      "For the press",
+      "Help the museum",
+      "Privacy",
+      "Disclaimer",
+      "Licences and credits",
+      "Accessibility",
+      "Report an error or ask for a takedown",
+      "Download the data",
+      "Source code"
+    ],
+    "other": [
+      "Today",
+      "Surprise me",
+      "Room mode"
+    ]
+  },
+  "faces": {
+    "reading": "Gentium Book Plus",
+    "interface": "Noto Sans",
+    "arabic": [
+      "Amiri"
+    ]
+  },
+  "type": {
+    "base": 17,
+    "scale": 1.2,
+    "measure": 86,
+    "leading": 1.6,
+    "steps": {
+      "1600": 19,
+      "1920": 19,
+      "2560": 19,
+      "3840": 19
+    }
+  },
+  "radius": {
+    "control": 2,
+    "panel": 0,
+    "figure": 0
+  },
+  "layout": {
+    "kind": "river and ribbon",
+    "what": "one column with a box of facts on the right; the Ribbon (when) and the River (where) stand on every page"
+  },
+  "motion": {
+    "d1": {
+      "ms": 120,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "the colour of a link under the pointer"
+    },
+    "d2": {
+      "ms": 200,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "a token that no style uses yet"
+    },
+    "d3": {
+      "ms": 360,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "a token that no style uses yet"
+    }
+  },
+  "themes": {
+    "light": {
+      "ground": "#F6EFE0",
+      "link": "#7A3A00",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#F6EFE0",
+          "text": [
+            "#1C1710",
+            "#574C39",
+            "#8F2A10",
+            "#7A3A00"
+          ],
+          "ui": [
+            "#7D6B45",
+            "#0B6B5F"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#FFFAF0",
+          "text": [
+            "#1C1710",
+            "#574C39",
+            "#8F2A10",
+            "#7A3A00"
+          ],
+          "ui": [
+            "#7D6B45",
+            "#0B6B5F"
+          ]
+        },
+        {
+          "name": "ground3",
+          "ground": "#ECE2CD",
+          "text": [
+            "#1C1710",
+            "#574C39",
+            "#8F2A10",
+            "#7A3A00"
+          ],
+          "ui": [
+            "#7D6B45",
+            "#0B6B5F"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#F6EFE0",
+        "ground2": "#FFFAF0",
+        "ground3": "#ECE2CD",
+        "ink": "#1C1710",
+        "ink2": "#574C39",
+        "heading": "#8F2A10",
+        "link": "#7A3A00",
+        "rule": "#7D6B45",
+        "focus": "#0B6B5F",
+        "focus_on_accent": "#0B6B5F"
+      }
+    },
+    "dark": {
+      "ground": "#0C0A07",
+      "link": "#E7C65F",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#0C0A07",
+          "text": [
+            "#EFE6CF",
+            "#B9AD90",
+            "#D4AF37",
+            "#E7C65F"
+          ],
+          "ui": [
+            "#8A7440",
+            "#5FD4C0"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#16120B",
+          "text": [
+            "#EFE6CF",
+            "#B9AD90",
+            "#D4AF37",
+            "#E7C65F"
+          ],
+          "ui": [
+            "#8A7440",
+            "#5FD4C0"
+          ]
+        },
+        {
+          "name": "ground3",
+          "ground": "#070604",
+          "text": [
+            "#EFE6CF",
+            "#B9AD90",
+            "#D4AF37",
+            "#E7C65F"
+          ],
+          "ui": [
+            "#8A7440",
+            "#5FD4C0"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#0C0A07",
+        "ground2": "#16120B",
+        "ground3": "#070604",
+        "ink": "#EFE6CF",
+        "ink2": "#B9AD90",
+        "heading": "#D4AF37",
+        "link": "#E7C65F",
+        "rule": "#8A7440",
+        "focus": "#5FD4C0",
+        "focus_on_accent": "#5FD4C0"
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# The Neo4j driver of the workflow neo4j-check.yml, with what it needs. Exact versions with the SHA-256 of the wheel that
+# PyPI serves: pip refuses every other file (--require-hashes). To change a version, change its hash with it.
+neo4j==5.28.8 --hash=sha256:f8ecdad94be88f0f7a766a284a9a7023db9e7bd92d1b0a4fe6d6e191feb97f91
+pytz==2026.6 --hash=sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3

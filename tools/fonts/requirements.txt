@@ -1,0 +1,3 @@
+# What tools/fonts/subset-text.py needs. Exact versions: another version may write other bytes for the same font.
+fonttools==4.69.1
+brotli==1.2.1

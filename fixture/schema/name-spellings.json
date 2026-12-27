@@ -1,0 +1,13 @@
+{
+ "about": "How the sources of Testland write its names (tools/ingest/lib/resolve.ts): the Arabic article in the forms that it takes before a sun letter, and the common words of place names in English and French spelling.",
+ "particles": ["al", "el", "il", "ed", "er", "es", "esh", "ash", "ad", "ar", "az", "en", "et", "ez"],
+ "same": [
+  ["jebel", "jabal", "jbel", "djebel", "gebel"],
+  ["oued", "wadi", "wady", "wad"],
+  ["ksar", "qsar", "kasr", "qasr"],
+  ["sheikh", "shaykh", "sheik", "shaikh", "cheikh"],
+  ["moulay", "mulay", "mawlay"],
+  ["abu", "abou"],
+  ["tell", "tall", "tel"]
+ ]
+}

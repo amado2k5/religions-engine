@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "reviewed": [
+  {
+   "id": "media/test-1",
+   "reader": "Test Reviewer, reader A",
+   "date": "2026-12-26",
+   "answer": "no-people",
+   "saw": "2b10812c63377282c2b191b633f612c946551ec48b8d1e531fe03f8b7773c6c5"
+  },
+  {
+   "id": "media/test-2",
+   "reader": "Test Reviewer, reader A",
+   "date": "2026-12-26",
+   "answer": "no-people",
+   "saw": "7a6c0598088ca0d6332dba19abc14989aaf0d99f906da6351ad250894b432fd8"
+  },
+  {
+   "id": "media/test-3",
+   "reader": "Test Reviewer, reader A",
+   "date": "2026-12-26",
+   "answer": "no-people",
+   "saw": "113ffedf59ab223b5c8d67ae1356eb3b9f38c746c04251813388a0ab1d85a6d1"
+  },
+  {
+   "id": "media/test-7",
+   "reader": "Test Reviewer, reader A",
+   "date": "2026-12-26",
+   "answer": "people-alive-and-free",
+   "saw": "28781201883549ba48b28d75a4066113d8998e41159e5294ec458fdb6777cc41"
+  },
+  {
+   "id": "media/test-cup",
+   "reader": "Test Reviewer, reader A",
+   "date": "2026-12-26",
+   "answer": "no-people",
+   "saw": "35cd867eb8c0a74694f76272dc1dbb6501993c94dbb0a6de363da78d87bfaca4"
+  }
+ ]
+}

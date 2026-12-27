@@ -1,0 +1,1 @@
+{"id":"route/test-road","kind":"road","label":"Test Road","start":{"y":150},"rel":[["related_to","place/test-river"]],"src":[{"id":"source/test-dataset","loc":"test-road"}],"prov":{"by":"tests/fixture","v":1},"stops":[{"id":"place/test-town-alpha","s":0},{"t":"Test Milestone","geo":[5,5.2],"s":0},{"id":"place/test-town-beta","s":0}]}

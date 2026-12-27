@@ -1,0 +1,9 @@
+{
+ "about": "Former addresses of the test museum.",
+ "former": {
+  "place/test-old-row": "place/test-town-beta"
+ },
+ "gone": {
+  "place/test-lost-row": "A test row that was withdrawn."
+ }
+}

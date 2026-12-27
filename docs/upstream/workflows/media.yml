@@ -1,0 +1,227 @@
+name: Media
+
+# Uploads a museum's media (image derivatives, sound, film, 3D models) and the land under the atlas (tile
+# archives) to R2, for production or UAT.
+# Called by the workflow of the same name in a museum's repository, and by deploy-countries.yml of the engine.
+# It is started by hand only, by the owner or an admin; production only from main.
+# The media are not in git. They are tar packs attached to the release "media-packs" of the museum's repository, and
+# derived/media/ lists every file. The workflow downloads only the packs that hold a file the bucket does not have yet,
+# one pack at a time, and uploads those files. derived/tiles/ lists the tile archives, which are files of the same
+# release. The release must be public: GitHub gives no file of a draft. It never deletes a file of the bucket.
+# See docs/engineering/04-hosting-and-deploy.md.
+
+on:
+  workflow_call:
+    inputs:
+      country:
+        description: "The slug of the museum. Empty: the one of its museum.json"
+        type: string
+        default: ""
+      repository:
+        description: "The repository of the museum. Empty: the repository that calls"
+        type: string
+        default: ""
+      ref:
+        description: "The branch or commit of the museum. Empty: the commit of the run, or main of another repository"
+        type: string
+        default: ""
+      environment:
+        description: "Where the media go: uat or production"
+        type: string
+        default: uat
+      plan_only:
+        description: "Plan only: print what a run would write, and change nothing"
+        type: boolean
+        default: false
+      max_writes:
+        description: "Stop if the run needs more R2 Class A operations than this. Empty: floors.max_writes of museum.json"
+        type: string
+        default: ""
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        description: "the id of the Cloudflare account"
+        required: false
+      R2_ACCESS_KEY_ID:
+        description: "the key that reads and writes the two buckets"
+        required: false
+      R2_SECRET_ACCESS_KEY:
+        description: "the secret of that key"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: media-${{ inputs.country || github.event.repository.name }}-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  media:
+    name: Upload the missing media
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      # github.actor is who started the run; github.triggering_actor is who started this attempt
+      # (it differs when another person re-runs the run). Both must be allowed. In a called workflow both are
+      # those of the caller's run, and so is github.repository.
+      - name: Only the repository owner or an admin may start this workflow; production only from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+          MUSEUM_REF: ${{ inputs.ref }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          allowed() {
+            if [ "$1" = "$OWNER" ]; then return 0; fi
+            perm=$(gh api "repos/$GH_REPO/collaborators/$1/permission" --jq .permission 2>/dev/null || echo unknown)
+            [ "$perm" = "admin" ]
+          }
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            if ! allowed "$who"; then
+              echo "::error::$who may not start this workflow: only the repository owner or an admin may."
+              exit 1
+            fi
+          done
+          case "$ENVIRONMENT" in
+            production)
+              if [ "$REF" != "refs/heads/main" ]; then
+                echo "::error::Media for production are uploaded only from main, not from $REF."
+                exit 1
+              fi
+              if [ -n "$MUSEUM_REF" ] && [ "$MUSEUM_REF" != "main" ]; then
+                echo "::error::Media for production are uploaded only from main of $MUSEUM_REPOSITORY, not from $MUSEUM_REF."
+                exit 1
+              fi
+              ;;
+            uat) ;;
+            *)
+              echo "::error::The environment is production or uat, not \"$ENVIRONMENT\"."
+              exit 1
+              ;;
+          esac
+          echo "Started by $TRIGGERING_ACTOR from $REF for $MUSEUM_REPOSITORY, $ENVIRONMENT."
+
+      # A missing secret stops the run here, by its name. No value is ever printed.
+      - name: Check that the secrets are set
+        env:
+          GH_REPO: ${{ github.repository }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$GH_REPO: the secret $name is not set"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: Check out the museum
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref || (inputs.repository && inputs.repository != github.repository && 'main') || '' }}
+
+      # The museum names the version of the engine that it was checked with. The commit wins over the name of the tag.
+      - name: Read which engine the museum is pinned to
+        id: pin
+        run: |
+          set -euo pipefail
+          pin=$(jq -r '.engine | if (.sha // "") != "" then .sha else (.ref // "") end' museum.json)
+          if ! printf '%s' "$pin" | grep -qE '^([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$'; then
+            echo "::error::museum.json: engine.sha must be a full commit, or engine.ref a version like v1.2.3."
+            exit 1
+          fi
+          echo "ref=$pin" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .engine
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .engine/.nvmrc
+          cache: npm
+          cache-dependency-path: .engine/package-lock.json
+
+      - name: Install the dependencies of the engine
+        working-directory: .engine
+        run: npm ci --no-audit --no-fund
+
+      # Which museum this is: museum.json, the input `country` and the repository must all say the same.
+      - name: Read the facts of the museum
+        id: museum
+        env:
+          COUNTRY: ${{ inputs.country }}
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+        run: |
+          set -euo pipefail
+          args=(--repository "$MUSEUM_REPOSITORY")
+          if [ -n "$COUNTRY" ]; then args+=(--country "$COUNTRY"); fi
+          node .engine/tools/deploy/facts.mjs "${args[@]}"
+
+      # islam.museum cleans the same buckets. Its script must spare the folder of this museum, or the files would be deleted
+      # some weeks later. When its list cannot be read, the run stops.
+      - name: Check that the cleanup of islam.museum spares the folder of the museum
+        run: node .engine/tools/deploy/protected-folder.mjs
+
+      # The check `addresses` compares the records with the published version, which is main of the museum.
+      - name: Fetch the published version
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
+      # Before any upload: a picture that a rule of care withholds, or that has no open licence, must not reach the bucket. A
+      # check that fails stops the run, in a plan-only run too.
+      - name: Run the checks of the records and the sources
+        run: node .engine/bin/museum.ts check
+
+      # The tests of the engine ran when this version of it was made. These are the museum's own.
+      - name: Run the tests of the museum
+        run: |
+          set -euo pipefail
+          if [ -d tests ]; then node --test "tests/**/*.test.{js,mjs,ts}"; else echo "The museum has no tests of its own."; fi
+
+      # A few files, so it comes first: a release that is still a draft stops the run here, within a minute.
+      # Each of the two uploads is held to max_writes.
+      - name: Upload the land under the atlas (or print the plan)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          PLAN_ONLY: ${{ inputs.plan_only }}
+          MAX_WRITES: ${{ inputs.max_writes }}
+        run: |
+          set -euo pipefail
+          args=(--environment "$ENVIRONMENT" --list derived/tiles/tiles.json)
+          args+=(--commit "$(git rev-parse HEAD)" --time "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
+          if [ -n "$MAX_WRITES" ]; then args+=(--max-writes "$MAX_WRITES"); fi
+          if [ "$PLAN_ONLY" = "true" ]; then args+=(--plan-only); fi
+          node .engine/tools/deploy/publish-tiles.mjs "${args[@]}"
+
+      - name: Upload the media that the bucket does not hold (or print the plan)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          PLAN_ONLY: ${{ inputs.plan_only }}
+          MAX_WRITES: ${{ inputs.max_writes }}
+        run: |
+          set -euo pipefail
+          args=(--environment "$ENVIRONMENT" --index derived/media)
+          args+=(--commit "$(git rev-parse HEAD)" --time "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
+          if [ -n "$MAX_WRITES" ]; then args+=(--max-writes "$MAX_WRITES"); fi
+          if [ "$PLAN_ONLY" = "true" ]; then args+=(--plan-only); fi
+          node .engine/tools/deploy/publish-media.mjs "${args[@]}"

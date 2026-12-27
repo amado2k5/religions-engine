@@ -1,0 +1,18 @@
+{
+ "about": "The values that two or more museums may share in their designs. The check `fingerprint` (tools/check/fingerprint.ts) compares every museum with the seven others and fails for a shared or near value that is not here. Each row is a ruling of docs/engineering/09-eight-designs-compared.md, section 7, with its reason. `museums` limits a ruling to these museums; for a near colour, `values` holds the two colours that the ruling was made on, and another colour needs a new ruling. A row is added only after a ruling in that document.",
+ "rulings": [
+  { "kind": "header word", "value": "People", "why": "A plain noun for a class: the English name of what stands behind the door." },
+  { "kind": "header word", "value": "Peoples", "why": "A plain noun for a class. The review asked for this door in Iraq and in Yemen, so that the communities and faiths of the land are found from every page." },
+  { "kind": "header word", "value": "Things", "why": "A plain noun for a class: the English name of what stands behind the door." },
+  { "kind": "header word", "value": "Places", "why": "A plain noun for a class: the English name of what stands behind the door." },
+  { "kind": "own address", "value": "script", "why": "The plain word for a writing system." },
+  { "kind": "light link", "museums": ["iraq", "algeria"], "values": {"iraq": "#2A211A", "algeria": "#1F1B16"}, "why": "Both set a link in the colour of the text. They differ in what lies under the word: a line of 1 px in Iraq, a band of 3 px in ochre in Algeria." },
+  { "kind": "dark link", "museums": ["iraq", "algeria"], "values": {"iraq": "#E9DDC8", "algeria": "#F3EEE2"}, "why": "Both set a link in the colour of the text. They differ in what lies under the word: a line of 1 px in Iraq, a band of 3 px in indigo in Algeria." },
+  { "kind": "header word", "value": "People", "museums": ["turkey", "syria", "indonesia", "pakistan", "sudan", "egypt", "morocco"], "why": "A plain noun for a class: the English name of what stands behind the door. Egypt and Morocco use the same plain word, and a museum does not give up plain language to differ." },
+  { "kind": "header word", "value": "Places", "museums": ["syria", "pakistan", "egypt"], "why": "A plain noun for a class: the English name of what stands behind the door. Egypt and Morocco use the same plain word, and a museum does not give up plain language to differ." },
+  { "kind": "header word", "value": "Stories", "museums": ["turkey", "egypt", "morocco"], "why": "A plain noun for a class: the English name of what stands behind the door. Egypt and Morocco use the same plain word, and a museum does not give up plain language to differ." },
+  { "kind": "header word", "value": "Writing", "museums": ["iraq", "egypt"], "why": "The plain word for the subject. In Iraq it leads to the scripts of the tablets and of the pen, each at /script/<slug>/; the page behind the word is not Egypt's." },
+  { "kind": "footer word", "value": "Open data", "museums": ["turkey", "syria", "indonesia", "pakistan", "yemen", "sudan", "algeria", "egypt", "morocco"], "why": "The name by which people look for the downloads of a site. A museum's own name for it would hide them." },
+  { "kind": "corners (control, panel, figure)", "value": "0 / 0 / 0", "museums": ["pakistan", "morocco"], "why": "A square corner is the lack of a rounding, not a chosen shape. Pakistan's controls and panels are known by their double rule, the ruled frame of a manuscript page." }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "about": "The licence classes, the same in every museum. `copy` says whether a picture or a text under the class may be copied into the museum; only the classes of this file have it. `data` marks a licence of data: the data may be taken into the records, and a picture or a text under it is not copied. A museum may add classes that are not copied (`copy`: false) and the law for `official` (`law`, `law_source`) in its own schema/licences.json, and nothing more. Statements of holders are read by tools/ingest/lib/licence.ts: what restricts comes first, and a statement that maps to no class is not copied",
+  "classes": {
+    "pd": {"label": "Public domain", "copy": true, "url": "https://creativecommons.org/publicdomain/mark/1.0/"},
+    "cc0": {"label": "CC0 1.0", "copy": true, "url": "https://creativecommons.org/publicdomain/zero/1.0/"},
+    "cc-by": {"label": "CC BY", "copy": true, "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": true},
+    "cc-by-sa": {"label": "CC BY-SA", "copy": true, "url": "https://creativecommons.org/licenses/by-sa/4.0/", "attribution": true, "share_alike": true},
+    "ogl": {"label": "Open Government Licence", "copy": true, "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/", "attribution": true},
+    "us-gov": {"label": "Work of the United States Government", "copy": true, "url": "https://www.usa.gov/government-works", "note": "A work made by an officer or employee of the United States Government as part of that person's official duties (17 U.S.C. § 105)."},
+    "odbl": {"label": "ODbL 1.0", "copy": false, "data": true, "url": "https://opendatacommons.org/licenses/odbl/1-0/", "attribution": true, "share_alike": true, "note": "A licence for data, such as the map data of OpenStreetMap. A database made from it is shared under the same licence, so those records are in data files of their own. A media record cannot have it."},
+    "open-attribution": {"label": "Open with attribution", "copy": true, "attribution": true, "licences": ["Unicode License V3", "Legal notice on the use of Copernicus Sentinel Data"], "note": "Open licences that a provider wrote itself. Only the ones named in `licences` are in the class: each allows any use, changes too, and asks for a notice or a credit. The source names the real one."},
+    "official": {"label": "Official document", "copy": true},
+    "law-text": {"label": "Official text of a law", "copy": true, "note": "The text of a law, a decree, a constitution or a treaty, as a state published it. Only that text has the class: a translation has it when the state made it, and the translation of a private person has a licence of its own. As with `official`, the museum names the law that leaves such a text free (`classes.official.law`, `law_source`)."},
+    "copernicus": {"label": "Copernicus data", "copy": false, "attribution": true, "note": "Terrain. A map can be made from it, with the exact credit line of the data; it is never the licence of a picture (schema/manifest-classes.json)."},
+    "ofl": {"label": "SIL Open Font License 1.1", "copy": false, "url": "https://openfontlicense.org/", "note": "Typefaces only; they stand in site/fonts/ with their licence and are the licence of no record (schema/manifest-classes.json)."},
+    "no-known-restrictions": {"label": "No known copyright restrictions", "copy": false, "url": "https://www.flickr.com/commons/usage/", "note": "The statement of a library, an archive or a museum that it knows of no copyright in the picture. It is a statement of the holder, not the public domain mark, so it has a class of its own. This museum reads and cites such material and does not copy it; the ingest lists each file for a person to decide."},
+    "read-only": {"label": "Read and cite only", "copy": false},
+    "link-only": {"label": "Link only", "copy": false},
+    "nc": {"label": "Non-commercial or no-derivatives licence", "copy": false, "note": "The founder's rule for the museums is open licences only."},
+    "unknown": {"label": "Unknown", "copy": false},
+    "withdrawn": {"label": "Withdrawn by the provider", "copy": false, "note": "The provider took the material back or closed it after the harvest. It is neither copied nor shown."}
+  }
+}

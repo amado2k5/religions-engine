@@ -1,0 +1,12 @@
+{
+  "country": { "slug": "testland", "name": "Testland", "wikidata": "Q0", "iso": "ZZ" },
+  "engine": { "ref": "v0.0.0-test", "sha": "" },
+  "lang": "en",
+  "title": "The museum of Testland",
+  "short_title": "Testland",
+  "tagline": "A museum of nothing, for the tests of the deploy tools",
+  "themes": { "dark": "night", "light": "day" },
+  "map": { "frame": [-10, -10, 10, 10] },
+  "scripts": [],
+  "floors": { "min_pages": 5, "max_writes": 500, "min_nodes": 3 }
+}

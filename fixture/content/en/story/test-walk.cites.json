@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "cites": [
+  {
+   "s": "source/test-book",
+   "loc": "p.20",
+   "hash": "fdcd0ac39b34de82",
+   "status": "verified",
+   "leaf": "https://book.example/page/20",
+   "offset": 0
+  },
+  {
+   "s": "source/test-book",
+   "loc": "p.21",
+   "hash": "66042a01367d4fa1",
+   "status": "verified",
+   "leaf": "https://book.example/page/21",
+   "offset": 0
+  },
+  {
+   "s": "source/test-book",
+   "loc": "p.22",
+   "hash": "45fef642c011dd36",
+   "status": "verified",
+   "leaf": "https://book.example/page/22",
+   "offset": 0
+  },
+  {
+   "s": "source/test-book",
+   "loc": "p.23",
+   "hash": "23044e84a5e7e94d",
+   "status": "verified",
+   "leaf": "https://book.example/page/23",
+   "offset": 0
+  },
+  {
+   "s": "source/test-dataset",
+   "loc": "walk",
+   "hash": "270c21968e7561cd",
+   "status": "verified"
+  },
+  {
+   "s": "source/test-book",
+   "loc": "p.24",
+   "hash": "312a032f9fa453bd",
+   "status": "verified",
+   "leaf": "https://book.example/page/24",
+   "offset": 0
+  }
+ ]
+}

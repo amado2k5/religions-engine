@@ -1,0 +1,2 @@
+{"id":"topic/test-craft","kind":"craft","label":"Test Craft","rel":[["related_to","group/test-people"],["related_to","place/test-village-gamma"]],"src":[{"id":"source/test-dataset","loc":"test-craft"}],"prov":{"by":"tests/fixture","v":1}}
+{"id":"topic/test-script","kind":"script","label":"Test Script","rel":[["related_to","object/test-tablet"],["related_to","place/test-ruin-delta"]],"src":[{"id":"source/test-dataset","loc":"test-script"}],"prov":{"by":"tests/fixture","v":1}}

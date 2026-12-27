@@ -1,0 +1,185 @@
+name: Validate
+
+# Runs the checks, the museum's own tests and the build on every pull request and on every push to main of a museum,
+# so CI reports each defect as it appears. It needs no secret. Called by the workflow of the same name in the museum.
+
+on:
+  workflow_call:
+    inputs:
+      country:
+        description: "The slug of the museum. Empty: the one of its museum.json"
+        type: string
+        default: ""
+      repository:
+        description: "The repository of the museum. Empty: the repository that calls"
+        type: string
+        default: ""
+      ref:
+        description: "The branch or commit of the museum. Empty: the commit of the run, or main of another repository"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ inputs.repository || github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Checks, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the museum
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref || (inputs.repository && inputs.repository != github.repository && 'main') || '' }}
+          # The commit and its parents: the check of the ids compares with the first parent.
+          fetch-depth: 2
+
+      # The museum names the version of the engine that it was checked with. The commit wins over the name of the tag.
+      - name: Read which engine the museum is pinned to
+        id: pin
+        run: |
+          set -euo pipefail
+          pin=$(jq -r '.engine | if (.sha // "") != "" then .sha else (.ref // "") end' museum.json)
+          if ! printf '%s' "$pin" | grep -qE '^([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$'; then
+            echo "::error::museum.json: engine.sha must be a full commit, or engine.ref a version like v1.2.3."
+            exit 1
+          fi
+          echo "ref=$pin" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .engine
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .engine/.nvmrc
+          cache: npm
+          cache-dependency-path: .engine/package-lock.json
+
+      - name: Install the dependencies of the engine
+        working-directory: .engine
+        run: npm ci --no-audit --no-fund
+
+      # Which museum this is: museum.json, the input `country` and the repository must all say the same.
+      - name: Read the facts of the museum
+        id: museum
+        env:
+          COUNTRY: ${{ inputs.country }}
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+        run: |
+          set -euo pipefail
+          args=(--repository "$MUSEUM_REPOSITORY")
+          if [ -n "$COUNTRY" ]; then args+=(--country "$COUNTRY"); fi
+          node .engine/tools/deploy/facts.mjs "${args[@]}"
+
+      - name: Check the types of the museum's own code
+        run: |
+          set -euo pipefail
+          if [ -f tsconfig.json ]; then .engine/node_modules/.bin/tsc --noEmit -p tsconfig.json; else echo "The museum has no tsconfig.json."; fi
+
+      # The check `addresses` compares the records with the published version: no address may be lost.
+      - name: Fetch the published version
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
+      # The pin of museum.json, the `uses:` lines of the workflows and the engine of this run must be one version.
+      - name: Check that the museum and its workflows name one engine
+        run: node .engine/bin/museum.ts check engine-pin
+
+      - name: Run the checks of the records and the sources
+        run: node .engine/bin/museum.ts check
+
+      # The tests of the engine ran when this version of it was made. These are the museum's own.
+      - name: Run the tests of the museum
+        run: |
+          set -euo pipefail
+          if [ -d tests ]; then node --test "tests/**/*.test.{js,mjs,ts}"; else echo "The museum has no tests of its own."; fi
+
+      - name: Build the site
+        run: node .engine/bin/museum.ts build
+
+      - name: Run the checks of the built site
+        run: node .engine/bin/museum.ts check:built
+
+      # Not a check of this workflow: the list says how far the museum is from its launch. The deploy of the public host
+      # runs the same check and does not publish while a point is open.
+      - name: List what stands between the museum and its launch
+        run: |
+          {
+            echo '### Open points before the launch'
+            echo
+            node .engine/bin/museum.ts check:launch --list
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The same input must give the same bytes, or a deploy would upload pages that did not change.
+      - name: Build a sample twice and compare
+        run: |
+          set -euo pipefail
+          node .engine/bin/museum.ts build --sample 20 --out "$RUNNER_TEMP/a" > /dev/null
+          node .engine/bin/museum.ts build --sample 20 --out "$RUNNER_TEMP/b" > /dev/null
+          diff -r "$RUNNER_TEMP/a" "$RUNNER_TEMP/b"
+
+  browser:
+    name: Accessibility and every screen size
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the museum
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref || (inputs.repository && inputs.repository != github.repository && 'main') || '' }}
+
+      # The museum names the version of the engine that it was checked with. The commit wins over the name of the tag.
+      - name: Read which engine the museum is pinned to
+        id: pin
+        run: |
+          set -euo pipefail
+          pin=$(jq -r '.engine | if (.sha // "") != "" then .sha else (.ref // "") end' museum.json)
+          if ! printf '%s' "$pin" | grep -qE '^([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$'; then
+            echo "::error::museum.json: engine.sha must be a full commit, or engine.ref a version like v1.2.3."
+            exit 1
+          fi
+          echo "ref=$pin" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .engine
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .engine/.nvmrc
+          cache: npm
+          cache-dependency-path: .engine/package-lock.json
+
+      - name: Install the dependencies of the engine
+        working-directory: .engine
+        run: npm ci --no-audit --no-fund
+
+      - name: Install the test browser
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_GC: "1"
+        run: .engine/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Build the site
+        run: node .engine/bin/museum.ts build
+
+      - name: Check accessibility and the layouts at every screen size
+        run: node .engine/bin/museum.ts check:browser

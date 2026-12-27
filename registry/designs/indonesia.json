@@ -1,0 +1,204 @@
+{
+  "museum": "indonesia",
+  "name": "Tanah Air",
+  "title": "<page> · Tanah Air",
+  "header": [
+    "Islands",
+    "Voyages",
+    "Things",
+    "People",
+    "Aksara"
+  ],
+  "moves": [
+    "Sail on",
+    "Go ashore"
+  ],
+  "own": [
+    "/voyage/<slug>/",
+    "/island/<slug>/",
+    "/script/<slug>/"
+  ],
+  "standsFor": {
+    "period": "/voyage/<slug>/",
+    "area": "/island/<slug>/",
+    "place:island": "/island/<slug>/",
+    "topic:script": "/script/<slug>/"
+  },
+  "lists": "/pile/",
+  "graph": "/passage/",
+  "field": "Find an island or a town",
+  "words": {
+    "kept": "In the collection of <holder>, <city>",
+    "footer": [
+      "About Tanah Air",
+      "Sources and licences",
+      "Open data"
+    ]
+  },
+  "faces": {
+    "reading": "Literata",
+    "interface": "Plus Jakarta Sans",
+    "arabic": [
+      "Noto Sans Arabic"
+    ]
+  },
+  "type": {
+    "base": 18,
+    "scale": 1.2,
+    "measure": 68,
+    "leading": 1.6,
+    "interfaceSize": 14.5,
+    "headingWeight": 700,
+    "steps": {
+      "1600": 18.5,
+      "1920": 20,
+      "2560": 27,
+      "3840": 39
+    }
+  },
+  "radius": {
+    "control": 10,
+    "panel": 18,
+    "figure": 6
+  },
+  "layout": {
+    "kind": "strips",
+    "column": 46,
+    "margin": "the leaf margin: a strip across the top of an island's pages that holds the island's script as text; a voyage is a line of harbours, across on wide screens and down on phones"
+  },
+  "texture": [
+    "one binding dot at the left end of a strip"
+  ],
+  "motion": {
+    "sailOn": {
+      "ms": 300,
+      "easing": "cubic-bezier(.25,.8,.25,1)",
+      "what": "the next harbour slides in from the side the route runs"
+    }
+  },
+  "reducedMotion": "every movement is replaced by an immediate change",
+  "themes": {
+    "light": {
+      "ground": "#FCF2D6",
+      "link": "#2433A0",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#FCF2D6",
+          "text": [
+            "#1B2550",
+            "#46507A",
+            "#2433A0",
+            "#5E3A8C",
+            "#6B4423"
+          ],
+          "ui": [
+            "#767C9C",
+            "#2433A0",
+            "#1B2550"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#DEE3C0",
+          "text": [
+            "#1B2550",
+            "#46507A",
+            "#2433A0",
+            "#5E3A8C",
+            "#6B4423"
+          ],
+          "ui": [
+            "#2433A0"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#E0A91E",
+          "text": [
+            "#1B2550"
+          ],
+          "ui": [
+            "#2433A0"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#FCF2D6",
+        "ground2": "#DEE3C0",
+        "ink": "#1B2550",
+        "ink2": "#46507A",
+        "rule": "#767C9C",
+        "link": "#2433A0",
+        "visited": "#5E3A8C",
+        "accent": "#E0A91E",
+        "onAccent": "#1B2550",
+        "focus": "#2433A0",
+        "second": "#6B4423",
+        "accentEdge": "#1B2550",
+        "focus_on_accent": "#2433A0"
+      }
+    },
+    "dark": {
+      "ground": "#10173A",
+      "link": "#BABAFF",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#10173A",
+          "text": [
+            "#F1ECDD",
+            "#BDBACB",
+            "#BABAFF",
+            "#D4B8F7",
+            "#D9B38C"
+          ],
+          "ui": [
+            "#7C84AE",
+            "#BABAFF",
+            "#F1ECDD"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#1A2350",
+          "text": [
+            "#F1ECDD",
+            "#BDBACB",
+            "#BABAFF",
+            "#D4B8F7",
+            "#D9B38C"
+          ],
+          "ui": [
+            "#BABAFF"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#F0BE3C",
+          "text": [
+            "#10173A"
+          ],
+          "ui": [
+            "#10173A"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#10173A",
+        "ground2": "#1A2350",
+        "ink": "#F1ECDD",
+        "ink2": "#BDBACB",
+        "rule": "#7C84AE",
+        "link": "#BABAFF",
+        "visited": "#D4B8F7",
+        "accent": "#F0BE3C",
+        "onAccent": "#10173A",
+        "focus": "#BABAFF",
+        "second": "#D9B38C",
+        "accentEdge": "#F1ECDD",
+        "focus_on_accent": "#10173A"
+      }
+    }
+  }
+}

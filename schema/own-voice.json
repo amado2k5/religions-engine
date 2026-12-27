@@ -1,0 +1,8 @@
+{
+  "about": "The words that the museum's own voice does not use: `words` carry a judgment, `feeling` are the adjectives of feeling. The check `own-voice` asks the strings, the chapters, the names of the classes and the kinds, the labels, descriptions and summaries of the museum's own records, its texts outside labelled accounts and quotations, and its tension cards. A museum lists settled names that hold such a word in its own schema/own-voice.json, under `names`, each with a reason: {\"names\": [{\"name\": \"the name, letter for letter\", \"why\": \"…\"}]}. A label that merely needs the word is no settled name: say it in another way.",
+  "rule": "A word that carries a judgment belongs to the one who uses it, and stands inside that label: genocide, massacre, martyr, terrorist, traitor, liberation, occupation, conquest, uprising, rebellion, revolution, regime, coup, invasion, pacification, relocation.",
+  "source": "docs/engineering/08-editorial-method.md, section 5",
+  "words": ["genocide", "massacre", "martyr", "terrorist", "traitor", "liberation", "occupation", "conquest", "uprising", "rebellion", "revolution", "regime", "coup", "invasion", "pacification", "relocation"],
+  "feeling": ["tragic", "barbaric", "heroic", "glorious", "shameful"],
+  "names": []
+}

@@ -1,0 +1,14 @@
+{
+ "about": "The holders of the test museum.",
+ "holders": [
+  {
+   "id": "holder/test-holder-one",
+   "label": "The Test Holder One",
+   "short": "Holder One",
+   "city": "Test City",
+   "country": "Testland",
+   "url": "https://holder.example/",
+   "source": "source/test-dataset"
+  }
+ ]
+}

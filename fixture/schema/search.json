@@ -1,0 +1,33 @@
+{
+ "about": "The spellings that the names of Testland share: the letters of Arabic, Persian and Urdu, the final letters and the points of Hebrew, the points of Syriac, the signs of Egyptology, then the ways to write Arabic names in Latin letters, French spellings among them. A group of one spelling (gh) keeps its letters together.",
+ "folds": [
+  ["ک", "ك"],
+  ["ه", "ە", "ہ", "ھ"],
+  ["ء", ""],
+  ["כ", "ך"],
+  ["מ", "ם"],
+  ["נ", "ן"],
+  ["פ", "ף"],
+  ["צ", "ץ"],
+  ["", "\u05b0", "\u05b1", "\u05b2", "\u05b3", "\u05b4", "\u05b5", "\u05b6", "\u05b7", "\u05b8", "\u05b9", "\u05ba", "\u05bb", "\u05bc", "\u05bd", "\u05bf", "\u05c1", "\u05c2", "\u05c4", "\u05c5", "\u05c7"],
+  ["", "\u0730", "\u0731", "\u0732", "\u0733", "\u0734", "\u0735", "\u0736", "\u0737", "\u0738", "\u0739", "\u073a", "\u073b", "\u073c", "\u073d", "\u073e", "\u073f", "\u0740", "\u0741", "\u0742", "\u0743", "\u0744", "\u0745", "\u0746", "\u0747", "\u0748", "\u0749", "\u074a"],
+  ["ꜥ", "a"],
+  ["ꜣ", "a"],
+  ["ꞽ", "i"],
+  ["dj", "j"],
+  ["tch", "ch"],
+  ["kh", "x"],
+  ["sh", "ch", "c"],
+  ["gh"],
+  ["dh", "d"],
+  ["th", "t"],
+  ["ph", "f"],
+  ["g", "j", "q", "k"],
+  ["z", "s"],
+  ["v", "f"],
+  ["a", "e", "i", "o", "u", "y", "w", ""],
+  ["h$", ""]
+ ],
+ "article": {"word": "ال", "after": "وبك"},
+ "words": ["en", "ar"]
+}

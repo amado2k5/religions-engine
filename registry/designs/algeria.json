@@ -1,0 +1,219 @@
+{
+  "museum": "algeria",
+  "name": "The Share",
+  "title": "<page> · The Share",
+  "header": [
+    "Lands",
+    "Periods",
+    "Peoples",
+    "Things",
+    "Holders"
+  ],
+  "moves": [
+    "Follow the channel"
+  ],
+  "own": [
+    "/share/<facet>/",
+    "/region/<slug>/",
+    "/region/<slug>/<period>/"
+  ],
+  "standsFor": {
+    "area": "/region/<slug>/"
+  },
+  "atClass": {
+    "period": [
+      "Periods",
+      "/period/<slug>/"
+    ]
+  },
+  "lists": "/ledger/",
+  "graph": "/channel/",
+  "field": "Find in the museum",
+  "words": {
+    "kept": "Holder: <holder>, <city>",
+    "footer": [
+      "How the shares are counted",
+      "Sources and licences",
+      "Open data"
+    ],
+    "made": [
+      "Who made this museum",
+      "/about/colophon/"
+    ]
+  },
+  "map": {
+    "borders": "none until the map data is in"
+  },
+  "faces": {
+    "reading": "EB Garamond",
+    "interface": "Inter",
+    "arabic": [
+      "Mada",
+      "Share Sign"
+    ],
+    "sign": {
+      "role": "The sign after the Prophet's name",
+      "face": "Share Sign",
+      "cutFrom": "Scheherazade New 400",
+      "range": "U+FDFA"
+    }
+  },
+  "type": {
+    "base": 20,
+    "scale": 1.25,
+    "measure": 64,
+    "leading": 1.5,
+    "interfaceSize": 14,
+    "headingWeight": 600,
+    "steps": {
+      "1600": 21,
+      "1920": 22.5,
+      "2560": 32,
+      "3840": 46
+    }
+  },
+  "radius": {
+    "control": 2,
+    "panel": 2,
+    "figure": 0
+  },
+  "layout": {
+    "kind": "comb",
+    "column": 44,
+    "margin": "none; the comb is a row of channels on wide screens and a pile of bars on phones"
+  },
+  "texture": [
+    "a band 3 px high under every link and at the head of a part",
+    "a hairline of 1 px between two blocks"
+  ],
+  "motion": {
+    "follow": {
+      "ms": 280,
+      "easing": "cubic-bezier(.2,.6,.2,1)",
+      "what": "the chosen channel widens to the full width while the others narrow"
+    }
+  },
+  "reducedMotion": "every movement is replaced by an immediate change",
+  "themes": {
+    "light": {
+      "ground": "#FEFEFE",
+      "link": "#1F1B16",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#FEFEFE",
+          "text": [
+            "#1F1B16",
+            "#554E44",
+            "#1F1B16",
+            "#554E44"
+          ],
+          "ui": [
+            "#857B68",
+            "#1F4E8C",
+            "#9E6113",
+            "#9E6113"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#EED7B6",
+          "text": [
+            "#1F1B16",
+            "#554E44",
+            "#1F1B16",
+            "#554E44"
+          ],
+          "ui": [
+            "#1F4E8C",
+            "#9E6113"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#9E6113",
+          "text": [
+            "#FFFFFF"
+          ],
+          "ui": [
+            "#FEFEFE"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#FEFEFE",
+        "ground2": "#EED7B6",
+        "ink": "#1F1B16",
+        "ink2": "#554E44",
+        "rule": "#857B68",
+        "link": "#1F1B16",
+        "band": "#9E6113",
+        "visited": "#554E44",
+        "accent": "#9E6113",
+        "onAccent": "#FFFFFF",
+        "focus": "#1F4E8C",
+        "focus_on_accent": "#FEFEFE"
+      }
+    },
+    "dark": {
+      "ground": "#1D2019",
+      "link": "#F3EEE2",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#1D2019",
+          "text": [
+            "#F3EEE2",
+            "#BDB7A8",
+            "#F3EEE2",
+            "#BDB7A8"
+          ],
+          "ui": [
+            "#7C8094",
+            "#8FA0FF",
+            "#8FA0FF",
+            "#8FA0FF"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#262540",
+          "text": [
+            "#F3EEE2",
+            "#BDB7A8",
+            "#F3EEE2",
+            "#BDB7A8"
+          ],
+          "ui": [
+            "#8FA0FF",
+            "#8FA0FF"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#8FA0FF",
+          "text": [
+            "#14161F"
+          ],
+          "ui": [
+            "#1D2019"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#1D2019",
+        "ground2": "#262540",
+        "ink": "#F3EEE2",
+        "ink2": "#BDB7A8",
+        "rule": "#7C8094",
+        "link": "#F3EEE2",
+        "band": "#8FA0FF",
+        "visited": "#BDB7A8",
+        "accent": "#8FA0FF",
+        "onAccent": "#14161F",
+        "focus": "#8FA0FF",
+        "focus_on_accent": "#1D2019"
+      }
+    }
+  }
+}
