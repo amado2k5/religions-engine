@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, o) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : o; };
 const stage = arg('--stage', ''), local = arg('--local', ''), wait = Number(arg('--wait', '0')) * 1000;
 if (!Object.hasOwn(PREFIX, stage)) { console.error('--stage production'); process.exit(2); }
-const { version, sums } = JSON.parse(readFileSync(join(root, 'src', 'files.generated.json'), 'utf8'));
+const { version, sums, built, media, redirects } = JSON.parse(readFileSync(join(root, 'src', 'files.generated.json'), 'utf8'));
 const hostOf = (m) => `${PREFIX[stage]}${m}.islam.museum`;
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
@@ -62,13 +62,19 @@ for (const m of MUSEUMS) {
     });
   }
   const own = new Set(Object.keys(sums[m]));
-  for (const other of MUSEUMS.filter((o) => o !== m)) for (const path of Object.keys(sums[other]).filter((p) => !own.has(p))) jobs.push(async () => {
+  // Of a large museum, a part spread over the whole list: each address belongs to one list, and the list alone decides.
+  const spread = (list, most) => (list.length <= most ? list : list.filter((_, i) => i % Math.ceil(list.length / most) === 0));
+  const gone = redirects[m] ?? {};
+  for (const other of MUSEUMS.filter((o) => o !== m)) for (const path of spread(Object.keys(sums[other]).filter((p) => !own.has(p) && !Object.hasOwn(gone, p.replace(/index\.html$/, ''))), 400)) jobs.push(async () => {
     const r = await patient(host, path.replace(/index\.html$/, '')); asked++;
     if (r.status !== 404) faults.push(`${host} answers ${r.status} for ${path} of ${other}`);
   });
   for (const other of MUSEUMS.filter((o) => o !== m)) jobs.push(async () => { const r = await patient(host, `/${other}/index.html`); asked++; if (r.status !== 404) faults.push(`${host}/${other}/index.html: ${r.status}`); });
   jobs.push(async () => { const r = await patient(host, '/no-such-page/'); asked++; if (r.status !== 404 || !r.body.toString().includes('<title>')) faults.push(`${host}: the page "not found" is missing`); });
-  jobs.push(async () => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
+  if (!built.includes(m)) jobs.push(async () => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
+  for (const [from, to] of spread(Object.entries(gone), 400)) jobs.push(async () => { const r = await patient(host, from); asked++; if (r.status !== 301 || r.headers.location !== to) faults.push(`${host}${from}: ${r.status} to ${r.headers.location}, not to ${to}`); });
+  // The pictures stand in the bucket, which this run did not fill. Here, without a network, there is no bucket to ask.
+  if (!local) for (const path of spread(media[m] ?? [], 1000)) jobs.push(async () => { const r = await patient(host, path, { range: 'bytes=0-15' }); asked++; if (r.status !== 206) faults.push(`${host}${path}: ${r.status}. Were the pictures uploaded?`); });
   const sound = Object.keys(sums[m]).find((p) => p.endsWith('.ogg'));
   if (sound) jobs.push(async () => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
 }

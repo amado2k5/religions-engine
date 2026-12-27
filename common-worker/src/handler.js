@@ -4,6 +4,12 @@
 // file only when it stands in the list of the museum of this host (files.generated.js, written by tools/build.mjs).
 // It keeps no cache of its own. An unknown host gets nothing.
 
+//
+// A museum is served in one of two ways (common-worker/sites.json). "prototype": the first hand-made pages, with pictures in the version. "dist": the pages
+// that the engine built from the records. Those come with their own robots.txt, sitemap and table of former addresses, and with the strict policy of the engine
+// (no script inside a page). Their pictures stand in our own bucket, under <museum>/media/, and are only read here.
+import { contentType, parseRange, redirectFor, safeSegments, securityHeaders, IMMUTABLE } from '../../workers/site/src/route.js';
+
 export const MUSEUMS = Object.freeze(['christianity', 'judaism', 'hinduism', 'buddhism']);
 /** Only the real addresses (the founder, 27 December 2026: a deploy goes to production and nowhere else). */
 export const PREFIX = Object.freeze({ production: '' });
@@ -15,12 +21,8 @@ export function museumOf(host, stage) {
   return MUSEUMS.find((m) => host === `${PREFIX[stage]}${m}.islam.museum`) ?? null;
 }
 
-const TYPES = {
-  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
-  mjs: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2',
-  txt: 'text/plain; charset=utf-8', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', ogg: 'audio/ogg', mp3: 'audio/mpeg',
-};
-export const typeOf = (path) => TYPES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
+/** The type comes from the name alone, by the table of the engine. */
+export const typeOf = contentType;
 const LONG = /\.(woff2|jpg|png|webp|ogg|mp3)$/;
 
 function headersFor(type, scriptHashes, open = true) {
@@ -40,8 +42,9 @@ function headersFor(type, scriptHashes, open = true) {
   };
 }
 
-export function makeHandler({ files, version, scriptHashes }) {
+export function makeHandler({ files, version, scriptHashes, built = [], redirects = {} }) {
   const lists = new Map(MUSEUMS.map((m) => [m, new Set(files[m] ?? [])]));
+  const former = new Map(MUSEUMS.map((m) => [m, new Map(Object.entries(redirects[m] ?? {}))]));
 
   return async function handle(request, env) {
     const url = new URL(request.url);
@@ -53,9 +56,11 @@ export function makeHandler({ files, version, scriptHashes }) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return plain(405, 'Only reading is possible here\n', { allow: 'GET, HEAD' });
     if (url.protocol === 'http:' && env.LOCAL !== 'yes') return plain(301, '', { location: `https://${url.host}${url.pathname}${url.search}` });
 
-    if (url.pathname === '/robots.txt') return plain(200, `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ${CONTENT_SIGNAL}\n\nSitemap: https://${url.host}/sitemap.xml\n`);
+    const own = built.includes(museum);
+    if (own && url.pathname.startsWith('/media/')) return picture(request, env, museum, url.pathname, plain);
+    if (!own && url.pathname === '/robots.txt') return plain(200, `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ${CONTENT_SIGNAL}\n\nSitemap: https://${url.host}/sitemap.xml\n`);
     // Made from the list of the files of this museum, so it names every page and nothing else.
-    if (url.pathname === '/sitemap.xml') {
+    if (!own && url.pathname === '/sitemap.xml') {
       const pages = (files[museum] ?? []).filter((f) => f.endsWith('/index.html')).map((f) => `<url><loc>https://${url.host}${f.slice(0, -'index.html'.length)}</loc></url>`);
       return plain(200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`, { 'content-type': 'application/xml; charset=utf-8' });
     }
@@ -69,7 +74,8 @@ export function makeHandler({ files, version, scriptHashes }) {
       const ask = new Headers();
       if (status === 200) for (const h of ['if-none-match', 'accept-encoding']) if (request.headers.has(h)) ask.set(h, request.headers.get(h));
       const got = await env.ASSETS.fetch(new Request(`https://files.invalid/${museum}${path}`, { headers: ask }));
-      const headers = new Headers(headersFor(typeOf(path), scriptHashes, status === 200));
+      const type = typeOf(path);
+      const headers = new Headers(own ? { 'content-type': type, vary: 'Accept-Encoding', ...securityHeaders({ open: status === 200, html: path.endsWith('.html') }) } : headersFor(type, scriptHashes, status === 200));
       headers.set('cache-control', status !== 200 ? 'no-store' : LONG.test(path) ? 'public, max-age=86400' : 'public, max-age=0, must-revalidate');
       for (const h of ['etag', 'content-encoding']) if (got.headers.has(h)) headers.set(h, got.headers.get(h));
       if (got.status === 304) return new Response(null, { status: 304, headers });
@@ -94,6 +100,36 @@ export function makeHandler({ files, version, scriptHashes }) {
     if (path.endsWith('/') && list.has(`${path}index.html`)) return file(`${path}index.html`, 200);
     if (list.has(`${path}/index.html`)) return plain(301, '', { location: `${path}/${url.search}` });
     if (list.has(path) && path !== '/404.html') return file(path, 200);
+    const to = own ? redirectFor(former.get(museum), path) : null;
+    if (to) return plain(301, '', { location: `${to}${url.search}` });
     return list.has('/404.html') ? file('/404.html', 404) : plain(404, 'Not found\n');
   };
+}
+
+/** A picture of a museum from our bucket: one read, below the folder of this museum, and nothing else. */
+async function picture(request, env, museum, pathname, plain) {
+  if (!safeSegments(pathname) || pathname.endsWith('/') || !env.MEDIA) return plain(404, 'Not found\n');
+  const key = `${museum}${pathname}`;
+  const head = { 'content-type': typeOf(pathname), 'cache-control': IMMUTABLE, 'accept-ranges': 'bytes', ...securityHeaders({ open: true }) };
+  let got;
+  try {
+    const range = request.headers.get('range');
+    if (range) {
+      const about = await env.MEDIA.head(key);
+      if (!about) return plain(404, 'Not found\n');
+      const part = parseRange(range, about.size);
+      if (part === 'invalid') return plain(416, '', { 'content-range': `bytes */${about.size}` });
+      if (part) {
+        got = await env.MEDIA.get(key, { range: part });
+        if (!got) return plain(404, 'Not found\n');
+        return new Response(request.method === 'HEAD' ? null : got.body, { status: 206, headers: { ...head, etag: got.httpEtag, 'content-length': String(part.length), 'content-range': `bytes ${part.offset}-${part.offset + part.length - 1}/${about.size}` } });
+      }
+    }
+    got = request.method === 'HEAD' ? await env.MEDIA.head(key) : await env.MEDIA.get(key, { onlyIf: request.headers });
+  } catch { return plain(503, 'This picture cannot be read just now\n', { 'retry-after': '60' }); }
+  if (!got) return plain(404, 'Not found\n');
+  const headers = { ...head, etag: got.httpEtag };
+  // The bucket gives no body when the visitor has these bytes already.
+  if (request.method !== 'HEAD' && !got.body) return new Response(null, { status: 304, headers });
+  return new Response(request.method === 'HEAD' ? null : got.body, { headers });
 }

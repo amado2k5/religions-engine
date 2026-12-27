@@ -33,5 +33,6 @@ test('no workflow that runs here deploys by itself, and none is one of the parke
     assert.match(text, /\non:\n {2}workflow_dispatch:/, `${f} deploys and must be started by hand`);
     assert.doesNotMatch(text, /\n {2}(push|pull_request|schedule|workflow_run|repository_dispatch):/, f);
   }
-  for (const parked of ['deploy-countries.yml', 'deploy.yml', 'deploy-uat.yml', 'media.yml', 'neo4j-sync.yml', 'keep-awake.yml']) assert.ok(!files.includes(parked), `${parked} is parked under docs/upstream/workflows`);
+  // media.yml and neo4j-sync.yml came back, adapted, with order R-13 (S68); workflows.test.js holds their protections.
+  for (const parked of ['deploy-countries.yml', 'deploy.yml', 'deploy-uat.yml', 'keep-awake.yml']) assert.ok(!files.includes(parked), `${parked} is parked under docs/upstream/workflows`);
 });

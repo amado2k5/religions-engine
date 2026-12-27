@@ -2,7 +2,8 @@
 # (.github/workflows/deploy-museums.yml); no agent does.
 #
 # The files of the museums travel inside each version of the Worker. So a version is one whole: going back to the one
-# before takes back the code and all pages together. No bucket is read or written.
+# before takes back the code and all pages together. The pictures of the built sites are read from our own bucket, below the
+# folder of the museum that is asked, and nothing is written.
 # There is no environment at the top level on purpose: a deploy without --env has no address and is refused by the workflow.
 name = "religion-museums-none"
 main = "src/index.js"
@@ -29,5 +30,8 @@ binding = "ASSETS"
 run_worker_first = true
 html_handling = "none"
 not_found_handling = "none"
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "religion-museums"
 [env.production.observability]
 enabled = false

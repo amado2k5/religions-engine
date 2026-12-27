@@ -14,7 +14,7 @@
 //   registry          every shared subject of which this museum is the home, or that names it in "also", has its record
 //   second-reader     every page under an editorial frame and every tension card has been read by a second reader, so that the build holds it
 //   own-voice         no label of a record of the museum's own waits for a decision on a word that carries a judgment
-//   protected-folder  islam.museum's cleanup of the shared buckets spares the folder of the museum (it asks GitHub)
+//   protected-folder  islam.museum's cleanup spares the folder of the museum, where the buckets are shared with it (ours are our own, and nothing is asked)
 import { flagsLockCheck } from '../safety/pictures/flags-lock.ts';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -83,9 +83,11 @@ export function coverageFaults(c: Coverage, floors: Record<string, number> | und
   const floor = (name: string, meaning: string): number | undefined => {
     try { return floorNumber(name, meaning, floors); } catch (e) { out.push((e as Error).message); return undefined; }
   };
-  const words = floor('chapter_words', 'the least number of words of the account of a chapter');
-  const citations = floor('chapter_citations', 'the least number of citations of the account of a chapter');
-  const pages = floor('chapter_pages', 'the least number of record pages of a chapter, so that no age stands empty beside a full one');
+  // A museum without chapters has no floor of a chapter to state.
+  const some = Object.keys(c.chapters).length > 0;
+  const words = !some ? undefined : floor('chapter_words', 'the least number of words of the account of a chapter');
+  const citations = !some ? undefined : floor('chapter_citations', 'the least number of citations of the account of a chapter');
+  const pages = !some ? undefined : floor('chapter_pages', 'the least number of record pages of a chapter, so that no age stands empty beside a full one');
   for (const [id, x] of Object.entries(c.chapters)) {
     if (words !== undefined && x.words < words) out.push(`the account of ${label(id)} has ${x.words} words; the floor is ${words}`);
     if (citations !== undefined && x.citations < citations) out.push(`the account of ${label(id)} has ${x.citations} citations; the floor is ${citations}`);
@@ -138,6 +140,8 @@ export const placesCheck: Check = {
   about: 'every unit of the administrative list has a page, its names, a position and a line for every chapter',
   run() {
     const file = 'schema/admin.json';
+    // A museum of a religion is no country: it has no chapters and no list of units, and nothing is asked. A list without chapters, or chapters without a list, is a fault.
+    if (!existsSync(join(ROOT, file)) && !load().chapters.length) { placesCheck.note = 'no chapters and no administrative list: this museum is not of a country'; return []; }
     const admin = adminList();
     if (!admin.unit_key || !admin.units?.length) return [{ file, message: 'the administrative list is not there: "units" must hold every unit of the country as { unit, kind, name }, and "unit_key" the key of `x` that names it on a place' }];
     const store = load();
