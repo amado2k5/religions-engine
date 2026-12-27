@@ -16,6 +16,6 @@ Written by whoever takes or ends an order, in the same pull request. States: ope
 | R-10 Hard pages | | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) |
 | R-11 Search | done 27 Dec | taken | taken | taken | taken |
 | R-12 Robots and pages | open | open | open | open | open |
-| R-13 Going live | open | open | open | open | open |
+| R-13 Going live | steps 1, 2, 5, 6 done 27 Dec; floors after the content | open | open | open | open |
 | R-14 Doors | waits: all four live | | | | |
 | R-15 Upstream | taken (religions-build, 27 Dec) | | | | |

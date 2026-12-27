@@ -36,6 +36,12 @@ test('a floor that the museum does not state is a fault, and never a default of 
   assert.equal(wayFaults({ stories: 9, guides: 9, start_people: 9, typed_queries: 9 }, {}).length, 4);
 });
 
+test('a museum without chapters is asked for no floor of a chapter', () => {
+  const { chapter_words: _w, chapter_citations: _c, chapter_pages: _p, ...rest } = FLOORS as Record<string, number>;
+  assert.deepEqual(coverageFaults(coverage({ chapters: {} }), rest), []);
+  assert.equal(coverageFaults(coverage(), rest).length, 3);
+});
+
 test('the coverage of the test museum counts each record once in its class, and media and sources in none', () => {
   const store = load();
   const c = coverageOf(store);

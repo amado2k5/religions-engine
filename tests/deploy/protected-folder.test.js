@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { LAUNCH } from '../../tools/check/launch.ts';
-import { CLEANUP, assertProtected, main, protectedFolderCheck, protectedFolders } from '../../tools/deploy/protected-folder.mjs';
+import { CLEANUP, assertProtected, main, protectedFolderCheck, protectedFolders, sharesBuckets } from '../../tools/deploy/protected-folder.mjs';
 
 const read = (name) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8');
 const WITH = read('r2-cleanup-with.txt');
@@ -40,4 +40,9 @@ test('the command refuses a museum that is not the one of the folder, and the la
   const none = serve(WITH);
   assert.deepEqual(await protectedFolderCheck.run(none), []);
   assert.equal(none.asked.length, 0);
+});
+
+test('our museums lie in our own buckets, so the cleanup of islam.museum is not asked about them', async () => {
+  assert.equal(sharesBuckets(), false);
+  assert.equal(sharesBuckets(['religion-museums', 'another-bucket']), true);
 });
