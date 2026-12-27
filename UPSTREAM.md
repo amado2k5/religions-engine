@@ -29,6 +29,7 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `schema/`, `tools/ingest/lib/{types,pictures}.ts`, `tools/check/records.ts` | classes from the schema; four classes, six relations, `calendars.json`, `dated` and `basis` are new |
 | `workers/graph/`, `tools/graph/project.ts`, `tests/graph/` | the relations of ours, and `basis` on a relation |
 | `site/kit/views.ts`, `site/reference/` | dates in the source's calendar, the basis of a connection, no Hijri year unless a museum asks |
+| `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 
 A repair that we carry over goes into the same file there and here, by hand.
