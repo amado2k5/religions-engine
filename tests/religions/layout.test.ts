@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { at, facing, tongue, type Version } from '../../site/design/blocks.ts';
-import { findForm } from '../../site/design/layout.ts';
+import { findForm, museumOf } from '../../site/design/layout.ts';
 import { placeNames } from '../../site/design/map.ts';
+import { letterOf } from '../../site/kit/views.ts';
+import { load } from '../../site/lib/store.ts';
 import { partsOfSign } from '../../tools/fonts/ranges.ts';
 import { undeclaredColours, type Design } from '../../tools/check/contrast.ts';
 
@@ -49,3 +51,12 @@ test('a vowel sign that is drawn on both sides of its letter brings its two part
 });
 
 test('a version in Latin letters says so', () => { assert.equal(tongue({ lang: 'pi-Latn' }), 'Pali, in Latin letters'); assert.equal(tongue({ lang: 'he' }), 'Hebrew'); });
+
+test('a record without a page of its own has its row under its letter in the list of all names', () => {
+  const none = () => { throw new Error('no page is written here'); };
+  const { rowOf } = museumOf({ site: import.meta.dirname, sheet: [], firstFonts: [], themeColour: { dark: '#000', light: '#fff' }, lists: {}, names: { base: '/names/', title: 'Names', lede: '' }, nav: [], shell: none, record: none, list: none, namesPage: none, home: none });
+  const store = load();
+  const r = store.byClass.get('person')![0]!;
+  r.low = true;
+  assert.match(rowOf!(store, r), new RegExp(`^/names/${letterOf(r)}/`));
+});

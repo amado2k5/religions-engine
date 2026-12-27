@@ -66,6 +66,36 @@ One reader, `tools/ingest/lib/manifest.ts`, is used by every importer. No import
 10. Every run writes `ingest/reports/manifest.md`: the lines, those that cannot be read by their reason, what waits, what is
    not copied by its class, and what a person must decide, each with its count and at most ten examples.
 
+## 3a. What an import remembers of a slow disk
+
+Rule 5 of section 3 asks the disk for the size of every harvested file: 100,047 for Turkey, in 2,215 folders. The disk of the harvest
+answers one question in about 15 thousandths of a second while others use it, so one plan took more than 13 minutes with 7 seconds of
+work, and an order makes three. `tools/ingest/lib/states-memory.ts` remembers the answers. **It is off unless `MUSEUM_STATES` names a
+folder**; without the variable an import does what it always did.
+
+- **Only "finished" is remembered**, with the path, the size that was seen and the time of the question. A file that is missing, has
+  another size or leads out of the raw folder is asked again in every run. So is a link, and what lies behind a linked folder.
+- **An answer is used** when the line gives the size that was seen, the raw folder is the same one (its true path and the time when it
+  was made), and the answer is younger than 24 hours. `MUSEUM_STATES_HOURS` sets another limit. A use does not make an answer younger.
+  The folder of the file is still asked, once in a run: a folder that went, or became a link, is found out at once.
+- **What this can miss:** a file that vanished or changed its size within the limit counts as finished until the limit has passed. Its
+  bytes cannot slip through: `readChecked` hashes every file that is read, as before, and refuses a wrong one. A step that needs the
+  line alone and never opens the file does not notice. For a true look now, leave the variable out;
+  `node tools/ingest/manifest.ts` never uses the memory.
+- **The file:** one for each raw folder, named by a hash. It holds paths of the harvest, so it stays on this machine, readable by its
+  owner alone, and nobody prints or quotes it. A folder in a repository, in the raw folder or below `/Volumes/` is refused: the build
+  images lie on the slow disk too. A broken file counts as none.
+- **Two runs at once** do no harm: a run reads the file again before it writes, keeps the later answer for each path, writes under a
+  name of its own and renames. At worst some answers are lost and asked again. During a long look the file is written every minute.
+- **The screen says it:** one line gives how many sizes were remembered and how many were asked. The report
+  `ingest/reports/manifest.md` does not, because it is a file of the museum and a second import must change none.
+
+**Measured** on one real folder of Turkey, 2,467 files, one reader: the first look took 18.2 seconds, the second 0.07. A whole import with the memory was not measured.
+
+**One listing in place of single questions is no gain** (measured 27 December 2026, one folder of 2,467 pictures and as many side
+files of macOS, on the busy disk): the names alone came in 0.3 seconds, single questions for all sizes took 37.6 seconds, and `ls -ln`
+of the folder had not ended after 45 seconds. So the first look asks file by file, 32 at a time, as before.
+
 ## 4. The ledger
 
 Each museum keeps, in its own repository, what it has imported: `ingest/ledger/<source>.jsonl`, one line for each

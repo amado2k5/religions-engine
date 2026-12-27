@@ -46,6 +46,10 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `site/lib/{api-address,api,openapi,meta}.ts`, `site/build.ts`, `site/kit/head.ts`, `tools/check/api.ts`, `workers/site/src/{handler,common}.js`, `tools/deploy/{smoke,wrangler-config}.mjs` | the open API only where the registry says `"api": true` (S71); no `opening` in it |
 | `workers/graph/src/{statements,handlers,records,mcp}.js`, `site/lib/openapi.ts` | `basis` stands beside the other doubts of a tie (S72) |
 | `tools/ingest/lib/words-of.ts` | `said` and `dated` are read too (S72) |
+| `tools/ingest/lib/{compact,names-in,wd}.ts`, `tools/ingest/wikidata-compact.ts`, `tests/wikidata-compact.test.ts` | carried over from `665d1b6` with their tests, order R-08. Ours: folders `entities-low`, `entities-low2`; the properties of saints, feasts, orders and dioceses, the qualifiers that name a church, and a mark for a statement with a source; `name_languages` also in `ingest/wikidata.json` |
+| `tools/ingest/{wikidata,wikidata-choose}.ts`, `tools/ingest/lib/wikidata-{build,pick}.ts`, `tests/wikidata.test.ts` | ours: the importer of chosen items (`contracts/wikidata.md`, section 0) |
+| `tools/ingest/lib/fixes.ts` | a name that is left out goes from every language of an item |
+| `tools/ingest/lib/gate.ts` | no search in the files for a number that leads to the record itself (a repair that upstream could use too: it made an import of 800 records from 111 files endless) |
 
 A repair that we carry over goes into the same file there and here, by hand.
 
@@ -73,9 +77,9 @@ deploy guard or the Worker stops our next deploy. If we find a fault that the co
 | `551bff6` | 27 Dec 2026 | the importer of museum objects | taken: `not_the_picture` (a licence line that clears the text and not the photograph clears no picture), repairs of `object-date.ts` and `object-kind.ts`, with tests. Not needed: the importer. **Open for R-07:** `schema/no-pictures-from.json`, the hosts whose pictures may not be copied, has no reader without the importer: it must be carried over before the first picture is copied from a collection |
 | `df422fc` | 27 Dec 2026 | an unclear licence is a closed one; `x.facts_only` is proved | taken in full, with its tests |
 | `d0d1207` | 27 Dec 2026 | an open API and an MCP server for every museum | taken, and switched off (S71). **Open:** what a museum needs before it is switched on, below. In use at once: `cert` and `note` of a tie in the graph and in its answers |
-| `836e436` | 27 Dec 2026 | an import may remember which files were finished (`MUSEUM_STATES`) | with order R-08, which carries it over |
+| `836e436` | 27 Dec 2026 | an import may remember which files were finished (`MUSEUM_STATES`) | taken with order R-08, with its test; the shared folder of our harvest has a memory of its own |
 | `add8358`, v0.1.8 | 27 Dec 2026 | the number of the version | not needed |
-| `665d1b6` | 27 Dec 2026 | the importer of places | not taken here: `names-in.ts`, `compact.ts` and the Wikidata readers are with order R-08; the importer itself is left out. The words `caught` of `gate.ts` (names that the hard block left out, in a report) have no caller without it; what the hard block refuses is unchanged |
+| `665d1b6` | 27 Dec 2026 | the importer of places | not taken here: `names-in.ts`, `compact.ts` and the Wikidata readers came with order R-08; the importer itself is left out. The words `caught` of `gate.ts` (names that the hard block left out, in a report) have no caller without it; what the hard block refuses is unchanged |
 | `6ee46ff` | 27 Dec 2026 | repairs of the open API, the terms and the graph | taken: a record on a source of unknown licence stops the build, credit for the words of islam.museum, the precision and the note of a date on a tie; the parts of the API with the API |
 | `51af532` | 27 Dec 2026 | the land, the locator and the shapes of maps; the notice of Copernicus and the maps of the Perry-Castañeda Library in the licence reader | not needed: maps. The two additions to the licence reader only open something more; without them such a file stays closed |
 

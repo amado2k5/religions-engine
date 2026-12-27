@@ -90,8 +90,9 @@ function pager(p: ListPage): Raw | '' {
 export function museumOf(d: Design): Museum {
   const soundsFile = join(d.site, 'sounds.json');
   const sounds = existsSync(soundsFile) ? JSON.parse(readFileSync(soundsFile, 'utf8')) as Sound[] : [];
-  const pages = (store: Store, cls: string) => (store.byClass.get(cls) ?? []).filter((r) => hasPage(store, r));
-  const filled = (store: Store, cls: string) => pages(store, cls).length > 0;
+  /** What the lists show: a record without a page (the floor) has its row there, without a link. */
+  const listed = (store: Store, cls: string) => (store.byClass.get(cls) ?? []).filter((r) => r.low || hasPage(store, r));
+  const filled = (store: Store, cls: string) => listed(store, cls).length > 0;
   const word = (l: OwnList) => l.word ?? l.title;
   /** Where the list of each class stands. A class without a record has no list, so its address leads to the page of all names (`settle`). */
   const index: Record<string, string> = { ...Object.fromEntries([...CLASSES, 'period', 'area', 'story'].map((c) => [c, d.names.base])), ...(d.stories ? { story: d.stories[0] } : {}), ...Object.fromEntries(Object.entries(d.lists).map(([c, l]) => [c, l.base])) };
@@ -151,7 +152,7 @@ ${['/ui/boot.js', '/assets/site.js', ...(o.scripts ?? [])].map((s) => h`<script 
   function writeLists(ctx: Ctx): void {
     const { store } = ctx;
     for (const [cls, list] of Object.entries(d.lists)) {
-      const items = pages(store, cls).slice().sort(byName);
+      const items = listed(store, cls).sort(byName);
       if (!items.length) continue;
       const kinds = new Set(items.map((r) => r.kind));
       for (const page of listView(store, { base: list.base, items })) {
@@ -161,10 +162,23 @@ ${['/ui/boot.js', '/assets/site.js', ...(o.scripts ?? [])].map((s) => h`<script 
       }
     }
   }
+  /**
+   * All names. The sources and the museums that hold an object are found by name here too: they have no list of their own.
+   * The address of a record without a page leads to its row here.
+   */
+  const nameItems = (store: Store): R[] => CLASSES.flatMap((c) => listed(store, c)).concat(tells(store) ? listed(store, 'story') : []);
+  const rowPages = new WeakMap<Store, Map<string, string>>();
+  const rowOf = (store: Store, r: R): string => {
+    let at = rowPages.get(store);
+    if (!at) {
+      at = new Map(azView(store, { base: d.names.base, items: nameItems(store), featured: [] }).letters.flatMap((l) => l.pages.flatMap((p) => p.rows.map((x): [string, string] => [x.r.id, p.url]))));
+      rowPages.set(store, at);
+    }
+    return at.get(r.id) ?? d.names.base;
+  };
   function writeNames(ctx: Ctx): void {
     const { store } = ctx;
-    // The sources and the museums that hold an object are found by name here too: they have no list of their own.
-    const items = CLASSES.flatMap((c) => pages(store, c)).concat(tells(store) ? pages(store, 'story') : []);
+    const items = nameItems(store);
     const az = azView(store, { base: d.names.base, items, featured: [] });
     const letters = h`<nav class="letters" aria-label="${t('list.letters')}"><ul>${az.letters.map((l) => h`<li><a href="${l.url}">${l.letter.toUpperCase()} <span class="count">${num(l.count)}</span></a></li>`)}</ul></nav>`;
     // The kind says what a row is, because the list holds every class.
@@ -186,7 +200,7 @@ ${['/ui/boot.js', '/assets/site.js', ...(o.scripts ?? [])].map((s) => h`<script 
   return {
     styles: { sheet: d.sheet }, firstFonts: d.firstFonts, themeColour: d.themeColour,
     engineScripts: ['search-keys.js', 'search-text.js', 'search-lines.js', 'theme.js', 'fold.js'],
-    sharedScripts: join(ENGINE, 'site', 'reference', 'scripts'), site: d.site, classIndex: index,
+    sharedScripts: join(ENGINE, 'site', 'reference', 'scripts'), site: d.site, classIndex: index, rowOf,
     standsFor: Object.fromEntries(Object.entries(d.lists).map(([cls, l]) => [cls, (r: R) => `${l.base}${r.id.slice(cls.length + 1)}/`])),
     pages(ctx: Ctx) {
       const { store } = ctx;

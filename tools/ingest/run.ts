@@ -37,7 +37,7 @@ export type Importer = {
   says?(reading: Reading, step: Step): string[];
   run(run: ImportRun, step: Step): StepResult[] | Promise<StepResult[]>;
 };
-const ENGINE_IMPORTERS: Record<string, string> = { base: 'base.ts', selected: 'selected.ts' };
+const ENGINE_IMPORTERS: Record<string, string> = { base: 'base.ts', selected: 'selected.ts', wikidata: 'wikidata.ts' };
 
 export const ORDER = 'ingest/order.json';
 /** The steps of an order, or a stop that names every mistake. Pure. */
@@ -107,6 +107,7 @@ export async function ingest({ on, plan = false, quick = false, blockedReport, o
   const old = new Map((existsSync(STAMPS) ? (JSON.parse(readFileSync(STAMPS, 'utf8')) as { steps: Stamp[] }).steps : []).map((s) => [s.name, s]));
   // What the manifests say is about the harvest, so a plan writes it too.
   await run.reportManifests(!quick);
+  run.harvest.keepStates();
   const stamps: Stamp[] = [];
   const rules = rulesOfToday(run.privateHash);
   let after = '';
@@ -146,6 +147,7 @@ export async function ingest({ on, plan = false, quick = false, blockedReport, o
   if (run.blockedCount) print(`the content-safety rule held back ${run.blockedCount} line(s) or record(s)${blockedReport ? `; the numbers of the entries are in ${blockedReport}` : `; the numbers of the entries are in ${BLOCKED_FILE}`}`);
   if (run.privateCount) print(`the private lists held back ${run.privateCount} record(s), in all steps and all lists together`);
   if (run.touchedCount) print(`${run.touchedCount} record(s) lost a connection to one of them: a person reads their titles and texts for the name${plan ? '' : ` ("look" in ${blockedReport ?? BLOCKED_FILE})`}`);
+  for (const line of run.harvest.keepStates()) print(line);
   const open = run.open();
   if (run.quietCount) print(`${run.quietCount} row(s) are left out of the reports and of this screen, because they hold a number, an id or a name that a private list holds, also where somebody else bears the name: a person reads them${plan ? '; an import writes them outside the repository' : ` ("quiet" in ${blockedReport ?? BLOCKED_FILE})`}`);
   if (plan) { for (const row of open) print(`  waits  ${row}`); for (const row of own.faults) print(`  fault  ${row}`); print('This was a plan: nothing was written but ingest/reports/manifest.md.'); return 0; }

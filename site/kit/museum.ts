@@ -25,6 +25,8 @@ export type Museum = {
   site?: string;
   /** The address of the A–Z list of each class. The redirects, the way on from a record and llms.txt use it. */
   classIndex?: Readonly<Record<string, string>>;
+  /** The page on which a record without a page of its own (the floor) has its row, when that is not a letter of the A–Z list of its class. */
+  rowOf?: (store: Store, r: R) => string;
   /**
    * The classes that the museum shows through a structure of its own: the id of the class, and a function that gives the
    * own address of a record ("/island/java/"). The record has its one page there, every link leads there, and

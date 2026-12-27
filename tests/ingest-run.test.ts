@@ -271,8 +271,8 @@ test('an identifier needs its own name beside it in the file', () => {
 
 test('no tool of the import has a way to the shard writer but the gate', async () => {
   const dir = join(ENGINE, 'tools', 'ingest');
-  // The gate with its parts, the runner that keeps the stamps, and the tools that a person runs by hand on files that are no records of an import (passages.ts writes texts/, which the check `safety` reads like every file).
-  const own = ['content-ids.ts', 'former.ts', 'honorifics.ts', 'lib/gate.ts', 'lib/jsonl.ts', 'lib/ledger.ts', 'lib/manifest.ts', 'lib/reports.ts', 'lib/shards.ts', 'lib/ways.ts', 'passages.ts', 'quran-grams.ts', 'retidy.ts', 'run.ts'];
+  // The gate with its parts, the runner that keeps the stamps, and the tools that a person runs by hand on files that are no records of an import (passages.ts writes texts/, which the check `safety` reads like every file; the compact file of Wikidata goes into the work folder; the chooser writes the list that the importer reads). The memory of the file sizes has its one file outside every repository (states-memory.test.ts).
+  const own = ['content-ids.ts', 'former.ts', 'honorifics.ts', 'lib/gate.ts', 'lib/jsonl.ts', 'lib/ledger.ts', 'lib/manifest.ts', 'lib/reports.ts', 'lib/shards.ts', 'lib/states-memory.ts', 'lib/ways.ts', 'passages.ts', 'quran-grams.ts', 'retidy.ts', 'run.ts', 'wikidata-choose.ts', 'wikidata-compact.ts'];
   const found = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts') && waysIn(readFileSync(join(dir, f), 'utf8')).length).sort();
   assert.deepEqual(found, own);
   for (const text of ["import { writeShards } from 'x'", "const { takeShardKey: k } = m", "import * as fs from 'node:fs'", "import fs from 'fs'", "import { writeFileSync as w } from 'node:fs'", "import { rm } from 'node:fs/promises'", "await import('node:fs')", 'await import(name)', "await import('a' + b)",
