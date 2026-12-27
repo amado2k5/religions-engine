@@ -19,13 +19,16 @@ import { aboutPages, notFound, searchPage, storyPages } from '../reference/pages
 import { crumbs, useLook, type FrameOpts } from '../reference/shell.ts';
 import { partsOf, type Parts } from './blocks.ts';
 
+/** registry/support.json: the gift shop of islam.museum (the founder's wish, order R-12). */
+const SHOP = (JSON.parse(readFileSync(join(ENGINE, 'registry', 'support.json'), 'utf8')) as { shop: { url: string } }).shop.url;
+
 export type Link = readonly [href: string, words: string];
 /** The list of a class at an address of the museum's own. */
 export type OwnList = { base: string; title: string; lede: string; /** The words of the header and of the way back; the title stands in for them. */ word?: string };
 export type Foot = {
   /** The sentence that no person has checked the pages. The check `unchecked` looks for it on every page. */
   unchecked: string; terms: Raw;
-  about: Link[]; names: Link; sounds?: Link; support?: Link; email?: string; code: Link; parent: { name: string; url: string }; /** The other museums of the family by the alphabet. One without an address is not open yet: it is named and not linked. */ sisters: { name: string; url?: string }[];
+  about: Link[]; names: Link; sounds?: Link; support?: Link; /** The gift shop of the parent museum, an address outside. */ shop?: Link; email?: string; code: Link; parent: { name: string; url: string }; /** The other museums of the family by the alphabet. One without an address is not open yet: it is named and not linked. */ sisters: { name: string; url?: string }[];
   /** The lists that the header does not name. */
   lists: Link[];
 };
@@ -107,8 +110,8 @@ export function museumOf(d: Design): Museum {
     const named = new Set(nav.map(([href]) => href));
     return {
       unchecked: t('site.unchecked'), terms: h`${t('foot.line', textLicence(), dataTermsLine(store))}`,
-      about: [['/about/', t('about.title')], ...['method', 'sources', 'licences', 'privacy'].map((k): Link => [`/about/${k}/`, t(`about.${k}.title`)])],
-      names: [d.names.base, d.names.title], ...(sounds.length ? { sounds: ['/sounds/', 'Sounds library'] as Link } : {}), ...(support ? { support: ['/about/support/', t('about.support.title')] as Link } : {}),
+      about: [['/about/', t('about.title')], ...['method', 'sources', 'licences', 'privacy', ...(support ? ['volunteer'] : [])].map((k): Link => [`/about/${k}/`, t(`about.${k}.title`)])],
+      names: [d.names.base, d.names.title], ...(sounds.length ? { sounds: ['/sounds/', 'Sounds library'] as Link } : {}), ...(support ? { support: ['/about/support/', t('about.support.title')] as Link, shop: [SHOP, t('about.shop')] as Link } : {}),
       ...(email ? { email: String(email) } : {}), code: [repositoryUrl(), t('foot.code')], parent, sisters: [...sisters.map(({ name, url }) => ({ name, url })), ...closed.map(({ name }) => ({ name }))].sort((a, b) => (a.name < b.name ? -1 : 1)), lists: all(store).filter(([href]) => !named.has(href)),
     };
   };

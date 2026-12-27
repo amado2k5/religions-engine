@@ -130,7 +130,7 @@ test('a record without a file is counted, and its reason is asked for', (t) => {
 /** A shared folder with one file beside the texts, and one of its own. */
 function shared(t: { after(f: () => void): void }) {
   const dir = mkdtempSync(join(tmpdir(), 'shared-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   const put = (manifest: string, path: string, words: string) => {
     for (const f of [manifest, path]) mkdirSync(dirname(join(dir, f)), { recursive: true });
     writeFileSync(join(dir, path), words);
@@ -166,7 +166,7 @@ test('a shared folder that is away changes nothing', (t) => {
 
 test('the words of a passage follow the same rule', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'texts-file-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   const root = join(dir, 'museum'), raw = join(dir, 'raw');
   cpSync(join(ENGINE, 'fixture/ingest/texts.json'), join(root, 'ingest/texts.json'), { recursive: true });
   cpSync(join(ENGINE, 'tests/fixtures/harvest'), raw, { recursive: true });
