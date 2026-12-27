@@ -1,0 +1,147 @@
+{
+ "about": "The holders whose pictures the importers never copy: a line whose `source` is here, or whose `source_url` is on one of the hosts, gives no picture, also when its file is in the harvest and its licence is open (contracts/objects.md, section 7). A host covers its subdomains; a host that begins with `www.` covers itself alone. A museum has no file of this name and cannot change it.",
+ "no_pictures_from": [
+  {
+   "source": "rijksmuseum",
+   "hosts": [
+    "rijksmuseum.nl",
+    "iiif.micr.io"
+   ],
+   "why": "sources-raw/decisions.md: Iraq 21"
+  },
+  {
+   "source": "smithsonian",
+   "hosts": [
+    "ids.si.edu"
+   ],
+   "why": "sources-raw/decisions.md: Turkey 25, Iraq 21"
+  },
+  {
+   "source": "ans",
+   "hosts": [
+    "numismatics.org"
+   ],
+   "why": "sources-raw/decisions.md: Turkey 24, Iraq 22, Syria 10"
+  },
+  {
+   "source": "british-museum",
+   "hosts": [
+    "britishmuseum.org"
+   ],
+   "why": "sources-raw/decisions.md: Iraq 21, Syria 7 and 18"
+  },
+  {
+   "source": "louvre",
+   "hosts": [
+    "louvre.fr"
+   ],
+   "why": "sources-raw/decisions.md: Iraq 21"
+  },
+  {
+   "source": "vhmml",
+   "hosts": [
+    "vhmml.org"
+   ],
+   "why": "sources-raw/decisions.md: Iraq 18, Syria 18"
+  },
+  {
+   "source": "wereldmuseum",
+   "hosts": [
+    "collectie.wereldmuseum.nl",
+    "collectie.wereldculturen.nl"
+   ],
+   "why": "sources-raw/decisions.md: Indonesia 1"
+  },
+  {
+   "source": "nationaal-archief",
+   "hosts": [
+    "nationaalarchief.nl"
+   ],
+   "why": "sources-raw/decisions.md: Indonesia 1"
+  },
+  {
+   "source": "kitlv",
+   "hosts": [
+    "digitalcollections.universiteitleiden.nl"
+   ],
+   "why": "sources-raw/decisions.md: Indonesia 1 and 2"
+  },
+  {
+   "source": "paris-musees",
+   "hosts": [
+    "parismuseescollections.paris.fr"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "edinburgh-datashare",
+   "hosts": [
+    "datashare.ed.ac.uk"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "ucl-discovery",
+   "hosts": [
+    "discovery.ucl.ac.uk"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "dpla",
+   "hosts": [
+    "dp.la"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "unesco",
+   "hosts": [
+    "whc.unesco.org"
+   ],
+   "why": "sources-raw/decisions.md: Syria 7 and 18"
+  },
+  {
+   "source": "medihal",
+   "hosts": [
+    "medihal.archives-ouvertes.fr"
+   ],
+   "why": "sources-raw/decisions.md: Syria 7"
+  },
+  {
+   "source": "persee",
+   "hosts": [
+    "persee.fr"
+   ],
+   "why": "sources-raw/decisions.md: Syria 7 and 18"
+  },
+  {
+   "source": "e-manuscripta",
+   "hosts": [
+    "e-manuscripta.ch"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "e-rara",
+   "hosts": [
+    "e-rara.ch"
+   ],
+   "why": "sources-raw/decisions.md: Syria 18"
+  },
+  {
+   "source": "aleppo-codex",
+   "hosts": [
+    "aleppocodex.org"
+   ],
+   "why": "sources-raw/decisions.md: Syria 7 and 18"
+  },
+  {
+   "hosts": [
+    "www.penn.museum",
+    "www.smb.museum"
+   ],
+   "why": "sources-raw/decisions.md: Iraq 23, Syria 7"
+  }
+ ]
+}
