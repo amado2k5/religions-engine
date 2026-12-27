@@ -18,3 +18,30 @@ One dated entry for each set of work. Newest last.
 - The guard pull requests were merged in all five repositories after their checks passed.
 - Hello sent to `religions-ground-work` with seven needs (sample texts, a base map, looked-at pictures, sound, calendars).
 - Three helpers started on mechanical work: a typeface lab and two scouts of the material on the drive.
+
+## 26 December 2026: sets 2 to 6, the four prototypes
+
+- Typefaces were measured for every letter that the harvested names and texts use. Colours were computed against the ten designs that exist.
+- 114 pages in four prototypes, plain HTML, readable without scripts, no request to another host. Helpers built the record pages from a written brief; the first
+  screens, looks, readers and the hard frames were made by the session itself.
+- A helper opened the sources behind the concepts. Eight claims were wrong and were corrected (`00-four-concepts.md`, section 6). The gravest: the first screen of the
+  Buddhism museum drew one line from Pali to Chinese. The Chinese was made from another original, so the thread now forks.
+- Two translations under a licence that forbids commercial use stood on the page about the divine name. They were removed, and the build now stops if that happens again.
+
+## 26 December 2026: sets 7 and 8, shared parts and tests
+
+- `ui/`: ten modules, 26,179 bytes. New on this day: when a search finds nothing, it offers names that are close.
+- `prototype-kit/try.mjs` opens every page at eight sizes, in both themes, by keyboard, without scripts and with wider text; `weigh.mjs` weighs them and tries a slow line.
+- The outside drive stalled for minutes at a time. Work, tests and commits moved to copies on the Mac. A test run of a museum went from minutes to about ten seconds.
+
+## 26 December 2026: set 9, three fresh readings and a second look for all four
+
+- Three helpers that had no part in the designs read everything: one compared the looks, one read as a member of smaller branches, one read for names and care.
+- The first said what the session had not seen: the first screens were four, but the inner pages were one template in four tints. So each museum got its own skeleton.
+  Buddhism: leaves tied by cords in place of a line with circles. Hinduism: a band as a threshold, heavy titles, a map of dots; the drawn kolam is gone. Judaism: the
+  name on the axis, the week only where time is the subject. Christianity: search and all six parts open on a phone, English as the second column.
+- Three judgments had been built into layouts, not into words. A trunk made Pali look like the source. "One view" stood over people who had been harmed. Record text was larger than a
+  community's own place. All three are gone; "Witness" is a kind of its own.
+- 611 gaps now say only what is missing. The reasons stand once at the end of a page, and in `docs/engineering/07-placeholders.md` of each museum.
+- Colours have one home, the stylesheet; `colours.py` carries them into `design.json` and measures.
+- 33 points on facts, names and care were looked up one by one, each in an opened source, or became a marked gap.

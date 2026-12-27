@@ -2,7 +2,7 @@
 
 # The plan of `religions-build`
 
-I am the session `religions-build` (Claude Fable 5.2). The founder's brief is
+I am the session `religions-build` (Claude Opus 5.6 since the founder changed the model on 26 December 2026; Claude Fable 5.2 before). The founder's brief is
 `/Volumes/LaCie/religion-museums/fable-religions-prompt.md`. Read it again after every compaction, with
 `/Volumes/LaCie/religion-museums/PLAN.md` and `HARVEST-STATUS.md` beside it.
 
@@ -29,6 +29,7 @@ founder's words.
 | A read-only copy of `museum-engine` | `/Volumes/religions-build/_ref/museum-engine` (to read the ten designs already taken; never copied from) |
 | Pictures and fonts in work, scratch of helpers | `/Volumes/religions-build/_work/` (not in git) |
 | The material (read-only) | `/Volumes/LaCie/<religion>-museum-raw/`, `/Volumes/LaCie/religion-museums/` |
+| Fast work copies and clones on the Mac's own disk | in the session's scratch folder, `w/` and `g/`; the drive often stalls, so builds, tests and commits run there and the drive follows |
 | The mailbox | `python3 /Volumes/LaCie/country-museums/messages/mail.py … religions-build` |
 
 ## Every turn
@@ -62,15 +63,15 @@ founder's words.
 |---:|---|---|
 | 0 | The ground: build image, clones, this plan, `validate.yml` in five repositories, hello by mail | done 26 Dec |
 | 1 | Four concepts side by side, in `docs/engineering/00-four-concepts.md`; shown to the founder; go on | done 26 Dec |
-| 2 | The typeface lab (measured coverage) and the colour check against the ten designs taken | in work: helpers in `_work/fontlab`, `_work/scout-*` |
-| 3 | Christianity: seven documents, `site/design.json`, prototype | |
-| 4 | Judaism: the same | |
-| 5 | Hinduism: the same | |
-| 6 | Buddhism: the same | |
-| 7 | The shared parts: `ui/`, `01-shared-parts.md`, `02-what-the-designs-ask.md` | |
-| 8 | Tests of the four prototypes: access, sizes, themes, no scripts, slow connection | |
-| 9 | The fresh look by two helpers with no part in the work; findings dealt with | |
-| 10 | `03-four-designs-compared.md`, the report, the mail: **STOP 1** | |
+| 2 | The typeface lab and the colour check against the ten designs taken | done 26 Dec |
+| 3 | Christianity: seven documents, `site/design.json`, prototype | done 26 Dec |
+| 4 | Judaism: the same | done 26 Dec |
+| 5 | Hinduism: the same | done 26 Dec |
+| 6 | Buddhism: the same | done 26 Dec |
+| 7 | The shared parts: `ui/`, `01-shared-parts.md`, `02-what-the-designs-ask.md` | done 26 Dec |
+| 8 | Tests of the four prototypes: access, sizes, themes, no scripts, slow connection | done 26 Dec, results in `03-four-designs-compared.md` |
+| 9 | The fresh look by helpers with no part in the work; findings dealt with | done 26 Dec |
+| 10 | The report, the mail: **STOP 1** | |
 
 ## What I wait for from `religions-ground-work`
 

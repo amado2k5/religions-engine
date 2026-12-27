@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// Bytes of each page as a visitor first meets it, and when its words can be read on a slow line (400 kbit/s, 400 ms delay).
+//   TOOLS=/path/to/node_modules BROWSER=/path node prototype-kit/weigh.mjs http://localhost:4101 [/a/page/ …for the slow line]
+import { createRequire } from 'node:module'; const { chromium } = createRequire(process.env.TOOLS + '/x.js')('playwright-core');
+const base = process.argv[2].replace(/\/$/, ''), slow = process.argv.slice(3).length ? process.argv.slice(3) : ['/'];
+const b = await chromium.launch(process.env.BROWSER ? { executablePath: process.env.BROWSER } : {});
+const seen = new Set(['/']), todo = ['/'], rows = []; const p0 = await (await b.newContext()).newPage();
+while (todo.length) { const u = todo.shift(); await p0.goto(base + u, { waitUntil: 'domcontentloaded' }); for (const h of await p0.$$eval('a[href^="/"]', (A) => A.map((a) => a.getAttribute('href').split(/[#?]/)[0]))) if (h && !seen.has(h) && !/\.\w+$/.test(h)) { seen.add(h); todo.push(h); } }
+const q = [...seen]; await Promise.all([0, 1, 2].map(async () => { while (q.length) { const u = q.shift(); const c = await b.newContext({ viewport: { width: 360, height: 740 } }); const p = await c.newPage(); const n = { document: 0, stylesheet: 0, script: 0, font: 0, image: 0, other: 0 }; const wait = [];
+  p.on('response', (r) => wait.push(r.body().then((x) => { const t = r.request().resourceType(); n[t in n ? t : 'other'] += x.length; }, () => {}))); await p.goto(base + u, { waitUntil: 'networkidle' }); await Promise.all(wait); rows.push([u, Object.values(n).reduce((a, x) => a + x, 0), n]); await c.close(); } }));
+rows.sort((a, x) => x[1] - a[1]); const kb = (x) => Math.round(x / 1000); const noPic = rows.map(([u, t, n]) => [u, t - n.image]).sort((a, x) => x[1] - a[1]);
+console.log(`${base}: ${rows.length} pages, not compressed, in kB. First page ${kb(rows.find((r) => r[0] === '/')[1])}. Heaviest: ${rows.slice(0, 3).map(([u, t, n]) => `${u} ${kb(t)} (pictures ${kb(n.image)}, fonts ${kb(n.font)})`).join('; ')}. Middle page ${kb(rows[rows.length >> 1][1])}. Heaviest without pictures: ${noPic[0][0]} ${kb(noPic[0][1])}`);
+await Promise.all(slow.map(async (u) => { const c = await b.newContext({ viewport: { width: 360, height: 740 } }); const p = await c.newPage(); const s = await c.newCDPSession(p); await s.send('Network.enable'); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50000, uploadThroughput: 25000 });
+  const t0 = Date.now(); await p.goto(base + u, { waitUntil: 'load', timeout: 60000 }); const load = Date.now() - t0; const f = await p.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime); console.log(`  slow line ${u}: words after ${(f / 1000).toFixed(1)} s, everything after ${(load / 1000).toFixed(1)} s`); await c.close(); })); await b.close();

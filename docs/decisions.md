@@ -16,7 +16,12 @@ One line for each decision, with its reason. The decisions of one museum are in 
 | S10 | 2026-12-26 | Rubik became Reddit Sans (Judaism) and Atkinson Hyperlegible became Ysabeau (Buddhism) | Coverage of the transliteration letters was measured, and the first choices lacked some |
 | S11 | 2026-12-26 | Chinese, Japanese and Korean use the reader's own system faces | A web face for each weighs megabytes; the text is still real text |
 | S12 | 2026-12-26 | Names for search come from the content files, never typed | Two names had been typed from memory and were taken out again |
-| S13 | 2026-12-26 | Wikipedia sentences are allowed in the prototypes only as quoted, dated leads that say so | No community's own words are harvested yet; the page shows the gap in place of hiding it |
+| S13 | 2026-12-26 | Wikipedia sentences are allowed in the prototypes only as quoted, dated leads that say so | No community's own words are collected yet; the page shows the gap in place of hiding it |
 | S14 | 2026-12-26 | A text under a non-commercial licence is told in our own words, never quoted, although a short quotation may be lawful | One rule for all four is easier to keep than a judgment each time |
 | S15 | 2026-12-26 | The address `/year/` (Egypt, Morocco) and the header word "Lands" (Algeria) are given up | The fingerprint check found them taken |
 | S16 | 2026-12-26 | Ids and names on the private hold lists are counted against the prototypes before each commit; the lists are never opened to print, quoted or committed | The hard block |
+| S17 | 2026-12-26 | A gap says only what is missing; the reasons stand once, at the end of the page | A fresh reader met a wall of boxes: the frame around the gap was louder than the words beside it |
+| S18 | 2026-12-26 | "Not checked by a person" stands once on each page, at its foot, and no longer beside each source | Said forty times on a page, nobody reads it |
+| S19 | 2026-12-26 | A person who lived through something has a kind of sentence of their own | "One view" beside the words of a victim would make a crime look like an opinion |
+| S20 | 2026-12-26 | The stylesheet is the only home of a museum's colours; `prototype-kit/colours.py` writes them into `site/design.json` and measures the contrast | Two lists that must be equal will differ one day |
+| S21 | 2026-12-26 | Names of private givers and dealers are left out of all pages and content files | They may be living, and their names teach a visitor nothing |
