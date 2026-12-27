@@ -9,7 +9,7 @@ import { country } from '../lib/config.mjs';
 import { museumSchema } from '../lib/schema.ts';
 import type { Rec, Src } from './lib/types.ts';
 
-const PROV = { by: 'ingest/base', v: 1 };
+const PROV = { by: 'ingest/base', v: 2 };
 /** The record of the museum itself, for what is its own choice. schema/sources.json must hold it. */
 const OWN = `source/${country().slug}-museum`;
 
