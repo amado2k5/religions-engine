@@ -1,10 +1,13 @@
 {
- "about": "The guard of names, with one made-up word as a hash (the word is zzinsult).",
+ "about": "The guard of names, with one made-up word of each kind as a hash (zzinsult, zzhostile).",
  "salt": "testland",
  "insults": [
   "5b4045bec3cf310e"
  ],
  "slurs": [],
+ "hostile": [
+  "93a7e42585de3db9"
+ ],
  "reviewed": {},
  "wrong": {}
 }

@@ -12,11 +12,14 @@ import { museumSchema } from '../../lib/schema.ts';
 
 type Name = { t: string; lang?: string; type?: string };
 /** `salt` stands before each word when its hash is made; the file states it, because the hashes are worth nothing without it. */
-export type Guard = { salt: string; insults: string[]; slurs: string[]; reviewed: Record<string, string[]>; wrong: Record<string, string[]> };
+/** `hostile`: names that opponents or outsiders gave to a community. They count for traditions, groups, persons and holders only, because an old title of an object can hold one. */
+export type Guard = { salt: string; insults: string[]; slurs: string[]; hostile?: string[]; reviewed: Record<string, string[]>; wrong: Record<string, string[]> };
 const guard = museumSchema<Guard>('names-guard');
 if (!guard.salt) throw new Error('schema/names-guard.json must state "salt", the text that stands before each word when its hash is made');
 const INSULTS = new Set(guard.insults);
 const SLURS = new Set(guard.slurs);
+const HOSTILE = new Set(guard.hostile ?? []);
+const OF_PEOPLE = new Set(['tradition', 'group', 'person', 'holder']);
 
 const ARABIC = /\p{Script=Arabic}/u;
 /** Arabic without vowel marks and with one form of each letter that is written in more than one way. */
@@ -28,11 +31,21 @@ const arabicKeys = (w: string): string => w.replace(/ی/g, 'ي').replace(/ک/g, 
 const bare = (w: string): string => w.replace(/^ال/, '');
 export const wordHash = (w: string): string => createHash('sha256').update(`${guard.salt}:${plain(w)}`).digest('hex').slice(0, 16);
 /** True when a word of the name, or two words that stand side by side, is an insult; for a person of modern times also a milder word ("thief"), which can be the title of a film. */
-export function holdsInsult(name: string, modern = false): boolean {
+export const holdsInsult = (name: string, modern = false): boolean => holdsWord(name, (h) => INSULTS.has(h) || (modern && SLURS.has(h)));
+function holdsWord(name: string, listed: (hash: string) => boolean): boolean {
   const w = words(name);
-  const bad = (x: string) => { const h = wordHash(x); return INSULTS.has(h) || (modern && SLURS.has(h)); };
+  const bad = (x: string) => listed(wordHash(x));
   const either = (x: string) => bad(x) || (arabicKeys(x) !== x && bad(arabicKeys(x)));
   return w.some((x, i) => either(x) || (i > 0 && either(`${w[i - 1]} ${x}`)));
+}
+
+/**
+ * True when a record of this class does not carry the name: it holds an insult, or a name that opponents gave to a community. A name that a reader approved for this
+ * record (`reviewed`) stays: a church can bear such a word itself, and a page can have to explain one.
+ */
+export function refusedName(id: string, name: string, modern = false, lists: Pick<Guard, 'reviewed'> = guard): boolean {
+  if (lists.reviewed[id]?.includes(name)) return false;
+  return holdsInsult(name, modern) || (OF_PEOPLE.has(id.slice(0, id.indexOf('/'))) && holdsWord(name, (h) => HOSTILE.has(h)));
 }
 
 const SOUND: Record<string, string> = { ب: 'B', پ: 'B', ف: 'F', ڤ: 'F', ت: 'T', ط: 'T', ث: 'S', د: 'D', ض: 'D', ذ: 'S', ز: 'S', ظ: 'S', س: 'S', ص: 'S', ش: 'S', چ: 'G', ج: 'G', غ: 'G', گ: 'G', ق: 'K', ك: 'K', ک: 'K', خ: 'K', ح: 'H', ه: 'H', ر: 'R', ل: 'L', م: 'M', ن: 'N',
@@ -79,7 +92,7 @@ export function guardNames(rec: Record<string, unknown>, lists: Pick<Guard, 'rev
   const reviewed = new Set(lists.reviewed[id] ?? []);
   const year = (rec.start as { y?: number } | undefined)?.y;
   const modern = wikidata && ['person', 'group', 'holder'].includes(cls) && (year === undefined || year >= MODERN);
-  let names = (rec.names as Name[]).filter((n) => typeof n?.t !== 'string' || (!wrong.has(n.t) && !holdsInsult(n.t, modern)));
+  let names = (rec.names as Name[]).filter((n) => typeof n?.t !== 'string' || (!wrong.has(n.t) && !refusedName(id, n.t, modern, lists)));
   if (wikidata) names = names.filter((n) => typeof n?.t !== 'string' || !NO_NAME.test(n.t));
   if (wikidata) names = names.map((n) => (typeof n?.t === 'string' ? { ...n, t: withoutNotes(n.t) } : n));
   if (modern) {

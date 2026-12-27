@@ -41,7 +41,7 @@ import { forbiddenTies } from './living.ts';
 import { manifestRows } from './manifest-report.ts';
 import { pathKey, readFileOf, type ManifestLine } from './manifest.ts';
 import { MediaReview } from './media-review.ts';
-import { guardNames, holdsInsult } from './names-guard.ts';
+import { guardNames, refusedName } from './names-guard.ts';
 import { imMarks, imFlags, loadMarks, NO_DEPICTION } from './no-depiction.ts';
 import { oddFact, outsideLife } from './odd-facts.ts';
 import { dressed, FRAMES, missingRows, ofList, openWords, readOwnWords, undressed, type OwnWords } from './own-words.ts';
@@ -640,7 +640,7 @@ export class Gate {
     const hits = entriesOf(rec);
     if (hits.length) { block(this.run, this.step, rec.id, hits); return false; }
     const what = `\`${rec.id}\``;
-    if (holdsInsult(rec.label)) { this.hold(what, 'not written: its label holds a word of schema/names-guard.json'); return false; }
+    if (refusedName(rec.id, rec.label)) { this.hold(what, 'not written: its label holds a word of schema/names-guard.json'); return false; }
     const why = this.run.review.dropped(rec.id);
     if (why) { this.hold(what, `not written: the picture review list drops it (${why})`); return false; }
     const shard = inner(this.run).shards.shardOf(rec.id);
