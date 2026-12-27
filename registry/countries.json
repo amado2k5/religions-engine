@@ -1,0 +1,37 @@
+{
+  "about": "The museums that this engine serves, and the sisters that it does not. A tool or a Worker accepts a country only if its slug is in `museums`. Everything about the hosting of a museum is computed from its slug (tools/lib/config.mjs): the host <slug>.islam.museum, the UAT host uat-<slug>.islam.museum, the folder <slug>/ in the two shared buckets, the Worker names and the repository amado2k5/<slug>-museum. The Wikidata id and the ISO code of each country were read back from Wikidata with their English labels on 26 December 2026. `closed` lists the bucket folders that no tool of this engine may read or write: the two sisters with engines of their own, and the folders of islam.museum itself. `live` says whether the museum is public: a museum links only to sisters that are live, so no page leads to a host that does not answer yet. The runbook changes the value when a museum goes live.",
+  "zone": "islam.museum",
+  "owner": "amado2k5",
+  "buckets": {
+    "production": "islam-museum-search",
+    "uat": "islam-museum-uat"
+  },
+  "parent": {
+    "name": "islam.museum",
+    "url": "https://islam.museum/"
+  },
+  "museums": [
+    {"slug": "turkey", "name": "Turkey", "wikidata": "Q43", "iso": "TR", "order": 3, "live": false},
+    {"slug": "iraq", "name": "Iraq", "wikidata": "Q796", "iso": "IQ", "order": 4, "live": false},
+    {"slug": "syria", "name": "Syria", "wikidata": "Q858", "iso": "SY", "order": 5, "live": false},
+    {"slug": "indonesia", "name": "Indonesia", "wikidata": "Q252", "iso": "ID", "order": 6, "live": false},
+    {"slug": "pakistan", "name": "Pakistan", "wikidata": "Q843", "iso": "PK", "order": 7, "live": false},
+    {"slug": "yemen", "name": "Yemen", "wikidata": "Q805", "iso": "YE", "order": 8, "live": false},
+    {"slug": "sudan", "name": "Sudan", "wikidata": "Q1049", "iso": "SD", "order": 9, "live": false},
+    {"slug": "algeria", "name": "Algeria", "wikidata": "Q262", "iso": "DZ", "order": 10, "live": false}
+  ],
+  "sisters": [
+    {"slug": "egypt", "name": "Egypt", "url": "https://egypt.islam.museum/", "order": 1, "live": true},
+    {"slug": "morocco", "name": "Morocco", "url": "https://morocco.islam.museum/", "order": 2, "live": false}
+  ],
+  "test_museum": {
+    "slug": "testland",
+    "name": "Testland",
+    "wikidata": "Q0",
+    "iso": "ZZ"
+  },
+  "closed": [
+    "egypt/",
+    "morocco/"
+  ]
+}

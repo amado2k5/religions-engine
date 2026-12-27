@@ -1,0 +1,113 @@
+# Reusable: checks that the Cloudflare, R2 and IndexNow secrets of a repository work. Every call is a read.
+#
+# What the founder's token can and cannot do (26 December 2026): it has the "Edit Cloudflare Workers"
+# permissions with its zone limited to islam.museum. It cannot purge the cache and cannot edit DNS records.
+# The R2 keys read and write objects in islam-museum-search and islam-museum-uat only. This check asks for
+# nothing beyond that, and the engine's deploy tools must not either.
+#
+# It prints no secret: only "set" or "MISSING", a status word and counts.
+name: cloudflare-check
+
+on:
+  workflow_call:
+    inputs:
+      museum:
+        description: The museum's slug, for example turkey
+        required: true
+        type: string
+      indexnow_secret:
+        description: The name of the museum's IndexNow secret, for example TURKEY_INDEXNOW_KEY
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      museum:
+        description: The museum's slug (the engine repository holds every museum's IndexNow secret)
+        required: true
+        type: string
+        default: turkey
+      indexnow_secret:
+        description: The name of that museum's IndexNow secret
+        required: true
+        type: string
+        default: TURKEY_INDEXNOW_KEY
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Cloudflare, R2 and IndexNow secrets (${{ inputs.museum }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          path: .engine
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .engine/.nvmrc
+      # The name was typed by a person. Only a museum of the registry goes on, with the name of its own IndexNow secret.
+      # The steps below read the name from this step, never from the input.
+      - name: Only a museum of the registry, with its own secret
+        id: museum
+        env:
+          MUSEUM: ${{ inputs.museum }}
+          INDEXNOW_SECRET: ${{ inputs.indexnow_secret }}
+        run: node .engine/tools/deploy/countries.mjs --country "$MUSEUM" --indexnow-secret "$INDEXNOW_SECRET"
+      - name: All secrets present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          INDEXNOW: ${{ secrets[inputs.indexnow_secret] }}
+        run: |
+          set -euo pipefail
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY INDEXNOW; do
+            if [ -n "${!v}" ]; then echo "$v: set"; else echo "$v: MISSING"; exit 1; fi
+          done
+          # An IndexNow key is 8 to 128 characters of a-z, A-Z, 0-9 and "-". Say only whether it fits.
+          if printf '%s' "$INDEXNOW" | grep -Eq '^[A-Za-z0-9-]{8,128}$'; then echo "IndexNow key: well formed"; else echo "IndexNow key: not well formed"; exit 1; fi
+      # A command line can be read by every process of the machine. So curl gets its address and its header as a
+      # configuration on standard input, written by printf, which is a part of the shell and no process of its own.
+      - name: The API token is active
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          s=$(printf 'url = "https://api.cloudflare.com/client/v4/user/tokens/verify"\nheader = "Authorization: Bearer %s"\n' "$CLOUDFLARE_API_TOKEN" | curl -s --config - | jq -r '.result.status // "invalid"')
+          echo "token status: $s"; [ "$s" = active ]
+      - name: The API token reaches the account (Workers, R2 buckets)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api() { printf 'url = "https://api.cloudflare.com/client/v4/accounts/%s/%s"\nheader = "Authorization: Bearer %s"\n' "$CLOUDFLARE_ACCOUNT_ID" "$1" "$CLOUDFLARE_API_TOKEN" | curl -s --config -; }
+          w=$(api workers/scripts | jq -r 'if .success then (.result|length|tostring) else "error" end'); echo "Workers scripts visible: $w"
+          b=$(api r2/buckets | jq -r 'if .success then ([.result.buckets[].name] | map(select(. == "islam-museum-search" or . == "islam-museum-uat")) | length | tostring) else "error" end'); echo "Of the two museum buckets, visible: $b"
+          case "$w$b" in *error*) exit 1;; esac
+          [ "$b" = 2 ]
+      # The address of the buckets holds the account id, so it goes to the aws command through the environment. What the
+      # command says on a failure can hold that address: only a sentence of our own is printed.
+      - name: The R2 keys can list the museum's own folder in both buckets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          MUSEUM: ${{ steps.museum.outputs.country }}
+        run: |
+          set -euo pipefail
+          export AWS_ENDPOINT_URL="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for b in islam-museum-search islam-museum-uat; do
+            if ! n=$(aws s3api list-objects-v2 --bucket "$b" --prefix "$MUSEUM/" --max-keys 1 --query 'KeyCount' --output text 2>/dev/null); then
+              echo "::error::$b: the R2 keys could not list the folder $MUSEUM/"; exit 1
+            fi
+            echo "$b, folder $MUSEUM/: listed (objects on the first page of one: $n)"
+          done

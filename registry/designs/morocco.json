@@ -1,0 +1,286 @@
+{
+  "about": "The design of the museum of Morocco, read from its repository, so that the eight are compared with it. It is a reference: nobody copies it from here into that museum. Every value stands in the files that \"from\" names, at that commit; \"read\" says how a value was read where the museum states it in another form.",
+  "from": {
+    "repository": "https://github.com/amado2k5/morocco-museum",
+    "commit": "f00275f5092793147724398fbc62ae3ad47d8c13",
+    "files": {
+      "themes, faces, type, motion": [
+        "site/styles/tokens.css"
+      ],
+      "type.leading, movement of a link": [
+        "site/styles/base.css"
+      ],
+      "radius": [
+        "site/styles/shell.css",
+        "site/styles/base.css",
+        "site/styles/parts.css",
+        "site/styles/pages.css"
+      ],
+      "header, name, own": [
+        "site/config/site.json",
+        "site/strings/en.json",
+        "site/templates/shell.ts"
+      ],
+      "moves, field, words": [
+        "site/strings/en.json",
+        "site/templates/shell.ts",
+        "schema/predicates.json"
+      ],
+      "lists, graph, own": [
+        "site/templates/record.ts",
+        "site/templates/calendar.ts",
+        "site/lib/calendar.ts",
+        "site/templates/connections.ts"
+      ]
+    }
+  },
+  "read": {
+    "type": "--t-0 is clamp(1.0625rem, 1.03rem + .16vw, 1.1875rem): 17 px on a phone and 19 px from about 1600 px up. The steps --t-0 to --t-5 have a mean ratio of 1.196 on a phone. --measure is 36em; the number here is 36em in characters of the reading face, by the average width of English text.",
+    "moves": "the steps beside a page, and the two words (Where, When) of the instrument that stands on every page",
+    "ground2, ground3": "--bg-raised (header, boxes) and --bg-sunken (footer): both are second grounds",
+    "lists": "every hall has its lists from A to Z below its own address; the halls stand under \"own\"",
+    "words.kept": "the label of the fact held_by; a card shows the name of the holder alone",
+    "focus_on_accent": "no surface has an accent as its ground: the one ring of the theme (--focus) is named"
+  },
+  "museum": "morocco",
+  "name": "Morocco: the whole story",
+  "title": "<page> · Morocco: the whole story",
+  "header": [
+    "Time",
+    "Land",
+    "Doors",
+    "People",
+    "Collection",
+    "Library",
+    "Stories",
+    "Search"
+  ],
+  "moves": [
+    "Earlier",
+    "Later",
+    "Door before",
+    "Next door",
+    "When",
+    "Where"
+  ],
+  "own": [
+    "/time/",
+    "/land/",
+    "/doors/",
+    "/people/",
+    "/collection/",
+    "/library/",
+    "/stories/",
+    "/at/<land>/<period>/",
+    "/century/<n>/",
+    "/year/<n>/",
+    "/day/<month>-<day>/",
+    "/surprise/",
+    "/door/<slug>/"
+  ],
+  "lists": "/people/all/",
+  "graph": "/connections/",
+  "field": [
+    "Town, person or object",
+    "Quick search of the museum",
+    "Quick search",
+    "Find a place",
+    "Find your town, village or quarter",
+    "Name of a place"
+  ],
+  "words": {
+    "kept": "Held by <holder>",
+    "footer": [
+      "The museum",
+      "Legal",
+      "Open data",
+      "About this museum",
+      "How it was made",
+      "Sources policy",
+      "How to cite",
+      "Changelog",
+      "For the press",
+      "Help the museum",
+      "Privacy",
+      "Disclaimer",
+      "Licences and credits",
+      "Accessibility",
+      "Report an error or ask for a takedown",
+      "Download the data",
+      "Source code",
+      "The family of museums"
+    ],
+    "other": [
+      "Today",
+      "Surprise me",
+      "Room mode"
+    ]
+  },
+  "faces": {
+    "reading": "Source Serif 4",
+    "interface": "Source Sans 3",
+    "arabic": [
+      "Noto Naskh Arabic"
+    ]
+  },
+  "type": {
+    "base": 17,
+    "scale": 1.2,
+    "measure": 81,
+    "leading": 1.6,
+    "steps": {
+      "1600": 19,
+      "1920": 19,
+      "2560": 19,
+      "3840": 19
+    }
+  },
+  "radius": {
+    "control": 0,
+    "panel": 0,
+    "figure": 0
+  },
+  "layout": {
+    "kind": "line of where and when",
+    "what": "one column with a box of facts on the right; one line with the land, the chapter, earlier and later stands on every page"
+  },
+  "motion": {
+    "d1": {
+      "ms": 120,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "the colour of a link under the pointer"
+    },
+    "d2": {
+      "ms": 200,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "a token that no style uses yet"
+    },
+    "d3": {
+      "ms": 360,
+      "easing": "cubic-bezier(.2,.7,.2,1)",
+      "what": "a token that no style uses yet"
+    }
+  },
+  "themes": {
+    "light": {
+      "ground": "#F7F3EA",
+      "link": "#1A4E8A",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#F7F3EA",
+          "text": [
+            "#1D1B18",
+            "#5A544A",
+            "#14263D",
+            "#1A4E8A"
+          ],
+          "ui": [
+            "#7A705D",
+            "#B0531F"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#FFFDF8",
+          "text": [
+            "#1D1B18",
+            "#5A544A",
+            "#14263D",
+            "#1A4E8A"
+          ],
+          "ui": [
+            "#7A705D",
+            "#B0531F"
+          ]
+        },
+        {
+          "name": "ground3",
+          "ground": "#ECE5D6",
+          "text": [
+            "#1D1B18",
+            "#5A544A",
+            "#14263D",
+            "#1A4E8A"
+          ],
+          "ui": [
+            "#7A705D",
+            "#B0531F"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#F7F3EA",
+        "ground2": "#FFFDF8",
+        "ground3": "#ECE5D6",
+        "ink": "#1D1B18",
+        "ink2": "#5A544A",
+        "heading": "#14263D",
+        "link": "#1A4E8A",
+        "rule": "#7A705D",
+        "focus": "#B0531F",
+        "focus_on_accent": "#B0531F"
+      }
+    },
+    "dark": {
+      "ground": "#0F1420",
+      "link": "#8FB8F0",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#0F1420",
+          "text": [
+            "#ECE6D8",
+            "#A9A595",
+            "#F4EFE2",
+            "#8FB8F0"
+          ],
+          "ui": [
+            "#6F7A94",
+            "#FFB454"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#171D2C",
+          "text": [
+            "#ECE6D8",
+            "#A9A595",
+            "#F4EFE2",
+            "#8FB8F0"
+          ],
+          "ui": [
+            "#6F7A94",
+            "#FFB454"
+          ]
+        },
+        {
+          "name": "ground3",
+          "ground": "#0A0E17",
+          "text": [
+            "#ECE6D8",
+            "#A9A595",
+            "#F4EFE2",
+            "#8FB8F0"
+          ],
+          "ui": [
+            "#6F7A94",
+            "#FFB454"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#0F1420",
+        "ground2": "#171D2C",
+        "ground3": "#0A0E17",
+        "ink": "#ECE6D8",
+        "ink2": "#A9A595",
+        "heading": "#F4EFE2",
+        "link": "#8FB8F0",
+        "rule": "#6F7A94",
+        "focus": "#FFB454",
+        "focus_on_accent": "#FFB454"
+      }
+    }
+  }
+}

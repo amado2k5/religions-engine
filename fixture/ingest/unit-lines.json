@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "lines": {
+  "tn": {
+   "period/test-chapter-one": {
+    "line": "A made-up line on the north in the first chapter.",
+    "src": "source/test-book",
+    "at": "p. 5"
+   },
+   "period/test-chapter-two": {
+    "line": "A made-up line on the north in the second chapter.",
+    "src": "source/test-book",
+    "at": "p. 6"
+   }
+  }
+ }
+}

@@ -1,0 +1,2 @@
+{"id":"group/test-order","kind":"order","label":"Test Order","start":{"y":950},"rel":[["founded_in","place/test-town-alpha"]],"src":[{"id":"source/test-dataset","loc":"test-order"}],"prov":{"by":"tests/fixture","v":1}}
+{"id":"group/test-people","kind":"people","label":"Test People","rel":[["lived_in","place/test-village-gamma"],["in_period","period/test-chapter-one"],["related_to","group/test-order"]],"src":[{"id":"source/test-dataset","loc":"test-people"}],"prov":{"by":"tests/fixture","v":1}}

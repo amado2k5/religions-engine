@@ -1,0 +1,14 @@
+{
+  "about": "What of a record goes into the graph database (docs/engineering/05-graph.md). `limits` are those of AuraDB Free; the projection loads at most `share` of each. `never` names the classes that make no node: every other class of schema/classes.json does. `properties` names the predicates that every record, or thousands of records, would share a target in: each is a property of the node, and `list` says that it may hold more than one id. Every other predicate of schema/predicates.json makes a relationship, whose type is the predicate in capitals. `node`, `relationship` and `meta` are the properties that the sync writes; a question of the graph Worker may name these and no others. A museum's own schema/graph.json states `steps`, the order in which its records are loaded, most important first, and may add to `never`. The engine has no order of its own.",
+  "limits": { "nodes": 200000, "relationships": 400000, "share": 0.85 },
+  "never": ["media", "source"],
+  "properties": {
+    "in_period": { "name": "period" },
+    "in_area": { "name": "area" },
+    "made_of": { "name": "material", "list": true },
+    "example_of": { "name": "example_of", "list": true }
+  },
+  "node": ["id", "cls", "kind", "label", "key", "imp", "start", "end", "lat", "lon", "own", "period", "area", "material", "example_of", "h"],
+  "relationship": ["from", "to", "role", "h"],
+  "meta": ["id", "stamp", "engine", "commit", "rev", "at", "nodes", "rels", "loading"]
+}

@@ -1,0 +1,47 @@
+{
+ "about": "One address of every page family of the test museum, and the parts of its pages that a script fills (tools/check/check-pages.ts).",
+ "families": {
+  "home": "/",
+  "record": "/place/test-town-alpha/",
+  "axis": "/chapters/",
+  "chapter": "/period/test-chapter-one/",
+  "area": "/shire/test-north/",
+  "crossing": "/at/test-north/test-chapter-two/",
+  "timeline": "/time/",
+  "index": "/all/place/",
+  "letter": "/all/place/t/",
+  "kind": "/all/place/kind/town/",
+  "stories": "/stories/",
+  "story": "/story/test-walk/",
+  "tensions": "/tensions/",
+  "about": "/about/",
+  "method": "/about/method/",
+  "search": "/search/"
+ },
+ "also": [
+  "/object/test-remains/",
+  "/object/test-manuscript/",
+  "/object/test-tablet/",
+  "/monument/test-temple/",
+  "/event/test-expulsion/",
+  "/person/test-ruler-one/"
+ ],
+ "scripted": [
+  {
+   "fills": "search",
+   "page": "/search/#q=test+town",
+   "service": "search",
+   "ready": "[data-answered]",
+   "region": "#results",
+   "empty": "/search/#q=zzzz+qqqq"
+  },
+  {
+   "fills": "search",
+   "page": "/search/#q=ruler+made-up",
+   "service": "texts",
+   "ready": "[data-answered]",
+   "region": "#results",
+   "empty": "/search/#q=zzzz+qqqq"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "about": "The rulers of Testland: two made-up houses, and the word of rule of their members.",
+ "offices": [],
+ "office_facts": [],
+ "generic_offices": [],
+ "ruler_of": [
+  "place/test-country"
+ ],
+ "words": [
+  "test ruler"
+ ],
+ "consort": [],
+ "houses": [
+  "state/test-dynasty-one",
+  "state/test-dynasty-two"
+ ],
+ "doubt": [],
+ "exclude": [],
+ "jurisdictions": [],
+ "about_dates": {
+  "qualifier": "",
+  "values": []
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "about": "The sources of the test museum.",
+ "sources": [
+  {
+   "id": "source/testland-museum",
+   "kind": "reference",
+   "label": "The Museum of Testland",
+   "desc": "The choices of the test museum itself",
+   "lic": "cc0",
+   "url": "https://testland.example/",
+   "publisher": "Test Publisher"
+  },
+  {
+   "id": "source/test-dataset",
+   "kind": "dataset",
+   "label": "Test Dataset",
+   "desc": "A made-up set of data",
+   "lic": "cc0",
+   "url": "https://data.example/",
+   "publisher": "Test Publisher"
+  },
+  {
+   "id": "source/test-collection",
+   "kind": "museum-collection",
+   "label": "Test Collection Data",
+   "desc": "The made-up data of a test holder",
+   "lic": "cc-by",
+   "url": "https://collection.example/",
+   "publisher": "Test Publisher"
+  },
+  {
+   "id": "source/test-book",
+   "kind": "book",
+   "label": "Test Book",
+   "desc": "A made-up book with pages",
+   "lic": "pd",
+   "url": "https://book.example/",
+   "publisher": "Test Publisher"
+  }
+ ]
+}

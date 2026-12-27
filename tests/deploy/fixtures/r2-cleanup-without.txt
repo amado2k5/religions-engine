@@ -1,0 +1,9 @@
+// A short copy of the form of islam.museum's scripts/r2-cleanup.mjs, for tests/deploy/protected-folder.test.js.
+import { appendFileSync } from 'node:fs';
+const MANIFEST_KEY = '_r2-sync/manifest.json';
+// Folders of publishers that do not register their files in the museum manifest: never deleted here.
+const SEPARATE = new Set(['_r2-sync', 'games', // a comment, 'sudan'
+  'iraq', 'syria']);
+const LANGS = ['ar', 'turkey']; // 'turkey' in another list protects nothing
+const OWN = [...LANGS, 'media'];
+const API = `https://api.example.org/buckets`;

@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "cites": [
+  {
+   "s": "source/test-book",
+   "loc": "p.12",
+   "hash": "4212a4a8f91644c8",
+   "status": "verified",
+   "leaf": "https://book.example/page/12",
+   "offset": 0
+  },
+  {
+   "s": "source/test-book",
+   "loc": "p.13",
+   "hash": "c8e6a410b06770f1",
+   "status": "verified",
+   "leaf": "https://book.example/page/13",
+   "offset": 0
+  },
+  {
+   "s": "source/test-dataset",
+   "loc": "ruler-one",
+   "hash": "8716891b0ca14587",
+   "status": "verified"
+  }
+ ]
+}

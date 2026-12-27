@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "about": "What Testland promises its visitors, for the smoke test. It has no atlas and no graph database, and its media index names files that do not exist.",
+  "families": { "place": "/place/", "person": "/person/", "event": "/event/", "object": "/object/", "period": "/period/", "story": "/story/" },
+  "search": ["/search/index.json", "/search/guides.json"],
+  "atlas": false,
+  "media": false,
+  "texts": { "index": "/search/text/index.json", "word": "walk" },
+  "graph": false
+}

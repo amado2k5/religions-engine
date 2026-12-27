@@ -1,0 +1,222 @@
+{
+  "museum": "pakistan",
+  "name": "Naqsh",
+  "title": "<page> · Naqsh",
+  "header": [
+    "Places",
+    "Ages",
+    "People",
+    "Things",
+    "Tongues"
+  ],
+  "headerLater": {
+    "word": "Verse",
+    "when": "the first import shows poems whose texts and translations are free to use"
+  },
+  "moves": [
+    "Open the note"
+  ],
+  "own": [
+    "/age/<slug>/",
+    "/tongue/<slug>/"
+  ],
+  "standsFor": {
+    "period": "/age/<slug>/",
+    "topic:language": "/tongue/<slug>/"
+  },
+  "lists": "/names/",
+  "graph": "/between/",
+  "field": "Type a name",
+  "words": {
+    "kept": "Kept at <holder>, <city>",
+    "footer": [
+      "About Naqsh",
+      "Sources and licences",
+      "Open data"
+    ],
+    "made": [
+      "How the pages are written",
+      "/about/method/"
+    ]
+  },
+  "map": {
+    "borders": "none until the map data is in"
+  },
+  "faces": {
+    "reading": "Merriweather",
+    "interface": "Merriweather",
+    "arabic": [
+      "Noto Nastaliq Urdu",
+      "Lateef"
+    ]
+  },
+  "type": {
+    "base": 17,
+    "scale": 1.2,
+    "measure": 60,
+    "leading": 1.65,
+    "interfaceSize": 14,
+    "headingWeight": 700,
+    "nastaliqLeading": 2.2,
+    "nastaliqScale": 1.25,
+    "steps": {
+      "1600": 18,
+      "1920": 19,
+      "2560": 26,
+      "3840": 37
+    }
+  },
+  "radius": {
+    "control": 0,
+    "panel": 0,
+    "figure": 0
+  },
+  "layout": {
+    "kind": "text and margin",
+    "column": 38,
+    "margin": "commentary on both sides from 1280 px up, on one side from 768 px, under its paragraph on phones; the notes are closed at every width until the visitor opens them"
+  },
+  "texture": [
+    "a double rule around the text block: 1 px, a 3 px gap, 1 px"
+  ],
+  "motion": {
+    "openNote": {
+      "ms": 180,
+      "easing": "ease-out",
+      "what": "a note unfolds under or beside its paragraph"
+    }
+  },
+  "reducedMotion": "every movement is replaced by an immediate change",
+  "themes": {
+    "light": {
+      "ground": "#E4DEC2",
+      "link": "#981B33",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#E4DEC2",
+          "text": [
+            "#151413",
+            "#4B4740",
+            "#981B33",
+            "#6A2A5A"
+          ],
+          "ui": [
+            "#7D7662",
+            "#2C3B8F",
+            "#C2261C",
+            "#1E7A3C",
+            "#1D56B3",
+            "#B85A00",
+            "#2C3B8F"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#D9D3B8",
+          "text": [
+            "#151413",
+            "#4B4740",
+            "#981B33",
+            "#6A2A5A"
+          ],
+          "ui": [
+            "#2C3B8F"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#2C3B8F",
+          "text": [
+            "#FFFFFF"
+          ],
+          "ui": [
+            "#E4DEC2"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#E4DEC2",
+        "ground2": "#D9D3B8",
+        "ink": "#151413",
+        "ink2": "#4B4740",
+        "rule": "#7D7662",
+        "link": "#981B33",
+        "visited": "#6A2A5A",
+        "accent": "#2C3B8F",
+        "onAccent": "#FFFFFF",
+        "focus": "#2C3B8F",
+        "truckRed": "#C2261C",
+        "truckGreen": "#1E7A3C",
+        "truckBlue": "#1D56B3",
+        "truckOrange": "#B85A00",
+        "focus_on_accent": "#E4DEC2"
+      }
+    },
+    "dark": {
+      "ground": "#1D1B18",
+      "link": "#F0909F",
+      "surfaces": [
+        {
+          "name": "ground",
+          "ground": "#1D1B18",
+          "text": [
+            "#EDE6D0",
+            "#B9B29D",
+            "#F0909F",
+            "#D8A6CC"
+          ],
+          "ui": [
+            "#7F7866",
+            "#A3B2FF",
+            "#FF7A6B",
+            "#5FD08A",
+            "#7FB0FF",
+            "#FFC247",
+            "#A3B2FF"
+          ]
+        },
+        {
+          "name": "ground2",
+          "ground": "#2A1E20",
+          "text": [
+            "#EDE6D0",
+            "#B9B29D",
+            "#F0909F",
+            "#D8A6CC"
+          ],
+          "ui": [
+            "#A3B2FF"
+          ]
+        },
+        {
+          "name": "accent",
+          "ground": "#A3B2FF",
+          "text": [
+            "#161514"
+          ],
+          "ui": [
+            "#1D1B18"
+          ]
+        }
+      ],
+      "tokens": {
+        "ground": "#1D1B18",
+        "ground2": "#2A1E20",
+        "ink": "#EDE6D0",
+        "ink2": "#B9B29D",
+        "rule": "#7F7866",
+        "link": "#F0909F",
+        "visited": "#D8A6CC",
+        "accent": "#A3B2FF",
+        "onAccent": "#161514",
+        "focus": "#A3B2FF",
+        "truckRed": "#FF7A6B",
+        "truckGreen": "#5FD08A",
+        "truckBlue": "#7FB0FF",
+        "truckOrange": "#FFC247",
+        "focus_on_accent": "#1D1B18"
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# The packages of requirements.txt for the CI of the engine (.github/workflows/engine-ci.yml): the same versions, each with the SHA-256 of the
+# wheels that PyPI serves: pip refuses every other file (--require-hashes). To change a version, change it in both files, and its hashes with it.
+fonttools==4.69.1 --hash=sha256:20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835
+brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61 --hash=sha256:264fd5b200f6f6170cb551a4b9fcaabf8aa846ddaefe72db4d5f49f9d3743df9 --hash=sha256:a998857af4fcd19920bdf5f30f0f1a23f38472a703d33e49168cd4fd32438377

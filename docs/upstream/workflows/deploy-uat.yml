@@ -1,0 +1,378 @@
+name: Deploy UAT
+
+# Builds a museum from the chosen branch and makes it live at https://uat-<slug>.islam.museum,
+# the test copy that search engines may not index.
+# Called by the workflow of the same name in a museum's repository, and by deploy-countries.yml of the engine.
+# It is started by hand only, by the owner or an admin. It uploads only the files that changed.
+# How it works, the guards and the roll-back are in docs/engineering/04-hosting-and-deploy.md.
+#
+# It does not upload media and does not load the graph database: those are "Media" and "Neo4j sync".
+# A run that is started in the engine's repository deploys the files and the site Worker only. The graph Worker
+# and its connection are deployed from the museum's own repository, which alone holds the connection. The first
+# deploy of a museum therefore starts there: the site Worker cannot be bound to a graph Worker that does not exist.
+#
+# UAT has no IndexNow key and is never announced to a search engine.
+
+on:
+  workflow_call:
+    inputs:
+      country:
+        description: "The slug of the museum. Empty: the one of its museum.json"
+        type: string
+        default: ""
+      repository:
+        description: "The repository of the museum. Empty: the repository that calls"
+        type: string
+        default: ""
+      ref:
+        description: "The branch or commit of the museum. Empty: the commit of the run, or main of another repository"
+        type: string
+        default: ""
+      plan_only:
+        description: "Plan only: print what a run would write, and change nothing"
+        type: boolean
+        default: false
+      max_writes:
+        description: "Stop if the run needs more R2 Class A operations than this. Empty: floors.max_writes of museum.json"
+        type: string
+        default: ""
+      allow_deletes:
+        description: "Allow the publish to delete more than 2% of the live files"
+        type: boolean
+        default: false
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        description: "the id of the Cloudflare account"
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        description: "the token that deploys the Workers"
+        required: false
+      R2_ACCESS_KEY_ID:
+        description: "the key that reads and writes the two buckets"
+        required: false
+      R2_SECRET_ACCESS_KEY:
+        description: "the secret of that key"
+        required: false
+      NEO4J_URI:
+        description: "the address of the graph database of this museum"
+        required: false
+      NEO4J_USERNAME:
+        description: "its user"
+        required: false
+      NEO4J_PASSWORD:
+        description: "its password"
+        required: false
+      NEO4J_DATABASE:
+        description: "the name of the database"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.country || github.event.repository.name }}-uat
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  deploy:
+    name: Build, publish and deploy UAT
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      # github.actor is who started the run; github.triggering_actor is who started this attempt
+      # (it differs when another person re-runs the run). Both must be allowed. In a called workflow both are
+      # those of the caller's run, and so is github.repository.
+      - name: Only the repository owner or an admin may start this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+          MUSEUM_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          allowed() {
+            if [ "$1" = "$OWNER" ]; then return 0; fi
+            perm=$(gh api "repos/$GH_REPO/collaborators/$1/permission" --jq .permission 2>/dev/null || echo unknown)
+            [ "$perm" = "admin" ]
+          }
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            if ! allowed "$who"; then
+              echo "::error::$who may not start this workflow: only the repository owner or an admin may."
+              exit 1
+            fi
+          done
+          echo "Started by $TRIGGERING_ACTOR from $REF for $MUSEUM_REPOSITORY."
+
+      # A missing secret stops the run here, by its name. No value is ever printed.
+      - name: Check that the secrets are set
+        env:
+          GH_REPO: ${{ github.repository }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$GH_REPO: the secret $name is not set"; missing=1; fi
+          done
+          exit "$missing"
+
+      # The connection to a graph database is a secret of the museum's own repository, and of no other. A run that is
+      # started in the engine's repository never has it: such a run leaves the graph Worker as it is.
+      - name: Check that the secrets of the graph database are set
+        if: ${{ github.repository != 'amado2k5/museum-engine' }}
+        env:
+          GH_REPO: ${{ github.repository }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE; do
+            if [ -z "${!name}" ]; then echo "::error::$GH_REPO: the secret $name is not set"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: Check out the museum
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref || (inputs.repository && inputs.repository != github.repository && 'main') || '' }}
+
+      # The museum names the version of the engine that it was checked with. The commit wins over the name of the tag.
+      - name: Read which engine the museum is pinned to
+        id: pin
+        run: |
+          set -euo pipefail
+          pin=$(jq -r '.engine | if (.sha // "") != "" then .sha else (.ref // "") end' museum.json)
+          if ! printf '%s' "$pin" | grep -qE '^([0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+)$'; then
+            echo "::error::museum.json: engine.sha must be a full commit, or engine.ref a version like v1.2.3."
+            exit 1
+          fi
+          echo "ref=$pin" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: amado2k5/museum-engine
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .engine
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .engine/.nvmrc
+          cache: npm
+          cache-dependency-path: .engine/package-lock.json
+
+      - name: Install the dependencies of the engine
+        working-directory: .engine
+        run: npm ci --no-audit --no-fund
+
+      # Which museum this is: museum.json, the input `country` and the repository must all say the same.
+      - name: Read the facts of the museum
+        id: museum
+        env:
+          COUNTRY: ${{ inputs.country }}
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+        run: |
+          set -euo pipefail
+          args=(--repository "$MUSEUM_REPOSITORY")
+          if [ -n "$COUNTRY" ]; then args+=(--country "$COUNTRY"); fi
+          node .engine/tools/deploy/facts.mjs "${args[@]}"
+
+      # islam.museum cleans the same buckets. Its script must spare the folder of this museum, or the files would be deleted
+      # some weeks later. When its list cannot be read, the run stops.
+      - name: Check that the cleanup of islam.museum spares the folder of the museum
+        run: node .engine/tools/deploy/protected-folder.mjs
+
+      # The connection must be the one of this museum. The database is asked for the stamp of its last sync, and the answer
+      # is yes or no: no address and no name is printed. An empty or paused database cannot say, and does not stop a deploy.
+      - name: Check that the graph database belongs to this museum
+        if: ${{ github.repository != 'amado2k5/museum-engine' }}
+        env:
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+        run: node .engine/tools/deploy/graph-stamp.mjs
+
+      # The smoke test at the end reads the promises of the museum, the list of the tile archives and the index of the
+      # media from the commit. Without one of them it fails after everything is published. So the run stops here. In a
+      # plan-only run the missing file is reported and the plan is still printed.
+      - name: Check that the commit holds the files that the smoke test reads
+        continue-on-error: ${{ inputs.plan_only }}
+        run: node .engine/tools/deploy/smoke.mjs --files-only --media-index derived/media
+
+      # The check `addresses` compares the records with the published version: no address may be lost.
+      - name: Fetch the published version
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
+      - name: Run the checks of the records and the sources
+        run: node .engine/bin/museum.ts check
+
+      # The tests of the engine ran when this version of it was made. These are the museum's own.
+      - name: Run the tests of the museum
+        run: |
+          set -euo pipefail
+          if [ -d tests ]; then node --test "tests/**/*.test.{js,mjs,ts}"; else echo "The museum has no tests of its own."; fi
+
+      - name: Build the site
+        run: node .engine/bin/museum.ts build
+
+      - name: Run the checks of the built site
+        run: node .engine/bin/museum.ts check:built
+
+      # Not a check of this workflow: the list says how far the museum is from its launch. The deploy of the public host
+      # runs the same check and does not publish while a point is open.
+      - name: List what stands between the museum and its launch
+        run: |
+          {
+            echo '### Open points before the launch'
+            echo
+            node .engine/bin/museum.ts check:launch --list
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Pages name media by address. A page must not go live before its pictures are in the bucket.
+      # In a plan-only run a missing file is reported and the plan is still printed.
+      - name: Check that every media file of the index is in the bucket
+        continue-on-error: ${{ inputs.plan_only }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node .engine/tools/deploy/publish-media.mjs --environment uat --require-complete
+
+      # The atlas reads its land from tile archives. Without them its places stand on an empty ground.
+      - name: Check that the land under the atlas is in the bucket
+        continue-on-error: ${{ inputs.plan_only }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node .engine/tools/deploy/publish-tiles.mjs --environment uat --require-complete
+
+      # A picture that was taken off the pages is still in the bucket. This names it; a person deletes it.
+      - name: List the media that no page names any more
+        continue-on-error: ${{ inputs.plan_only }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node .engine/tools/deploy/hidden-media.mjs --environment uat --dist dist
+
+      # Both Workers are configured and bundled here, before anything is published: a mistake in one of them stops the run
+      # while the host still shows the old version. A dry run asks Cloudflare nothing.
+      - name: Write the configuration of both Workers, and bundle them without a deploy
+        run: |
+          set -euo pipefail
+          for worker in graph site; do
+            node .engine/tools/deploy/wrangler-config.mjs --environment uat --worker "$worker" --out "$RUNNER_TEMP/$worker.toml"
+            .engine/node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/bundle-$worker" --config "$RUNNER_TEMP/$worker.toml"
+          done
+
+      - name: Publish the changed files to R2 (or print the plan)
+        id: publish
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          PLAN_ONLY: ${{ inputs.plan_only }}
+          MAX_WRITES: ${{ inputs.max_writes }}
+          ALLOW_DELETES: ${{ inputs.allow_deletes }}
+        run: |
+          set -euo pipefail
+          args=(--environment uat --dist dist)
+          args+=(--commit "$(git rev-parse HEAD)" --time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --run "$GITHUB_RUN_ID")
+          args+=(--changed-out "$RUNNER_TEMP/changed-pages.txt")
+          if [ -n "$MAX_WRITES" ]; then args+=(--max-writes "$MAX_WRITES"); fi
+          if [ "$PLAN_ONLY" = "true" ]; then args+=(--plan-only); fi
+          if [ "$ALLOW_DELETES" = "true" ]; then args+=(--allow-deletes); fi
+          node .engine/tools/deploy/publish.mjs "${args[@]}"
+
+      - name: Say that the graph Worker is left as it is
+        if: ${{ !inputs.plan_only && github.repository == 'amado2k5/museum-engine' }}
+        env:
+          MUSEUM_REPOSITORY: ${{ inputs.repository || github.repository }}
+        run: echo "::notice::The graph Worker and its connection were not touched. They are deployed from $MUSEUM_REPOSITORY, which alone holds the connection."
+
+      # The four values go to Wrangler as JSON on standard input: never on a command line, never in a file.
+      # They are set before the deploy, so that no version of the Worker ever runs without them. For a Worker that does not
+      # exist yet, `wrangler secret bulk` makes an empty one first: outside a terminal its question is answered with yes.
+      - name: Set the graph Worker's secrets (the Neo4j connection)
+        if: ${{ !inputs.plan_only && github.repository != 'amado2k5/museum-engine' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEO4J_URI: ${{ secrets.NEO4J_URI }}
+          NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+          NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+          NEO4J_DATABASE: ${{ secrets.NEO4J_DATABASE }}
+        run: |
+          set -euo pipefail
+          node -e 'process.stdout.write(JSON.stringify({ NEO4J_URI: process.env.NEO4J_URI, NEO4J_USERNAME: process.env.NEO4J_USERNAME, NEO4J_PASSWORD: process.env.NEO4J_PASSWORD, NEO4J_DATABASE: process.env.NEO4J_DATABASE }))' \
+            | .engine/node_modules/.bin/wrangler secret bulk --config "$RUNNER_TEMP/graph.toml"
+
+      # The graph Worker comes before the site Worker, which binds it by name: a binding to a Worker that
+      # does not exist makes the deploy of the site Worker fail. It has no address of its own.
+      - name: Deploy the graph Worker
+        if: ${{ !inputs.plan_only && github.repository != 'amado2k5/museum-engine' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .engine/node_modules/.bin/wrangler deploy --config "$RUNNER_TEMP/graph.toml"
+
+      # The Custom Domain is in the configuration, so the first deploy creates the DNS record and the certificate of
+      # the host. Nobody adds a record by hand.
+      - name: Deploy the site Worker
+        if: ${{ !inputs.plan_only }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .engine/node_modules/.bin/wrangler deploy --config "$RUNNER_TEMP/site.toml"
+
+      # It asks again for up to ten minutes: a new Custom Domain needs a few minutes for its certificate, and the edge
+      # may answer with a copy of a page for five minutes. A missing part of the museum makes the run red. An empty or
+      # paused graph database is a warning in the run summary.
+      - name: Smoke test the live site
+        if: ${{ !inputs.plan_only }}
+        run: |
+          set -euo pipefail
+          args=(--environment uat --dist dist --wait-seconds 600)
+          args+=(--changed "$RUNNER_TEMP/changed-pages.txt" --media-index derived/media)
+          node .engine/tools/deploy/smoke.mjs "${args[@]}"
+
+      - name: Write the deploy record to the run summary
+        if: ${{ !inputs.plan_only }}
+        env:
+          MUSEUM: ${{ steps.museum.outputs.country }}
+          ORIGIN: ${{ steps.museum.outputs.uat_origin }}
+          ENGINE: ${{ steps.pin.outputs.ref }}
+          DEPLOY_ID: ${{ steps.publish.outputs.deploy_id }}
+          WRITES: ${{ steps.publish.outputs.writes }}
+          DELETES: ${{ steps.publish.outputs.deletes }}
+          CHANGED_PAGES: ${{ steps.publish.outputs.changed_pages }}
+        run: |
+          {
+            echo "### Deploy record"
+            echo
+            echo "- Museum: $MUSEUM"
+            echo "- Environment: uat ($ORIGIN)"
+            echo "- Deploy: \`$DEPLOY_ID\` (in the bucket: \`$MUSEUM/_meta/deploys/$DEPLOY_ID.json\`)"
+            echo "- Commit: \`$(git rev-parse HEAD)\`. Engine: \`$ENGINE\`"
+            echo "- Files written: $WRITES. Files deleted: $DELETES. Page addresses changed: $CHANGED_PAGES."
+            echo "- Smoke test: passed"
+          } >> "$GITHUB_STEP_SUMMARY"

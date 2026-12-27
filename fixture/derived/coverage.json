@@ -1,0 +1,127 @@
+{
+ "about": "Written by \"museum check:launch\": how many records have a page, an account of their own and an open picture, by class, by importance and by chapter, with the length of the account of each chapter.",
+ "classes": {
+  "area": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "event": {
+   "records": 4,
+   "pages": 3,
+   "accounts": 1,
+   "pictures": 0
+  },
+  "group": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "holder": {
+   "records": 1,
+   "pages": 1,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "monument": {
+   "records": 3,
+   "pages": 3,
+   "accounts": 0,
+   "pictures": 1
+  },
+  "object": {
+   "records": 8,
+   "pages": 7,
+   "accounts": 0,
+   "pictures": 3
+  },
+  "period": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 2,
+   "pictures": 0
+  },
+  "person": {
+   "records": 7,
+   "pages": 7,
+   "accounts": 1,
+   "pictures": 1
+  },
+  "place": {
+   "records": 10,
+   "pages": 10,
+   "accounts": 0,
+   "pictures": 2
+  },
+  "route": {
+   "records": 1,
+   "pages": 1,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "state": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "story": {
+   "records": 1,
+   "pages": 1,
+   "accounts": 1,
+   "pictures": 1
+  },
+  "topic": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "work": {
+   "records": 2,
+   "pages": 2,
+   "accounts": 0,
+   "pictures": 0
+  }
+ },
+ "importance": {
+  "1": {
+   "records": 9,
+   "pages": 9,
+   "accounts": 1,
+   "pictures": 3
+  },
+  "2": {
+   "records": 0,
+   "pages": 0,
+   "accounts": 0,
+   "pictures": 0
+  },
+  "3": {
+   "records": 32,
+   "pages": 30,
+   "accounts": 1,
+   "pictures": 4
+  }
+ },
+ "chapters": {
+  "period/test-chapter-one": {
+   "records": 16,
+   "pages": 14,
+   "accounts": 1,
+   "pictures": 5,
+   "words": 13,
+   "citations": 1
+  },
+  "period/test-chapter-two": {
+   "records": 14,
+   "pages": 14,
+   "accounts": 1,
+   "pictures": 0,
+   "words": 16,
+   "citations": 1
+  }
+ }
+}

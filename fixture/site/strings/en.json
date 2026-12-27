@@ -1,0 +1,10 @@
+{
+ "kind.event.conquest": "change of rule",
+ "kind.event.conquest.plural": "changes of rule",
+ "kind.event.massacre": "killing of many people",
+ "kind.event.massacre.plural": "killings of many people",
+ "kind.event.occupation": "rule by an army from abroad",
+ "kind.event.occupation.plural": "times of rule by an army from abroad",
+ "kind.event.revolution": "change of government",
+ "kind.event.revolution.plural": "changes of government"
+}

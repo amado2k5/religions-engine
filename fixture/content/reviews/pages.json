@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "reviewed": [
+  {
+   "id": "event/test-expulsion",
+   "reader": "Test Reader One, reader A",
+   "date": "2026-12-26",
+   "saw": "6f9bca5a602dace177121bcc06358381637b7a7c9610a214fca9e11bcb772d82",
+   "answers": {
+    "left_out": "nothing-serious",
+    "labels": "right-and-in-order",
+    "own_voice": "none",
+    "hard_block": "no-organisation",
+    "pictures": "no-picture"
+   },
+   "note": "The reader opened the made-up test book at every page that is cited, and the test dataset.",
+   "second": {
+    "reader": "Test Reader Two, reader B",
+    "date": "2026-12-26"
+   }
+  },
+  {
+   "id": "tension/test-first-building",
+   "reader": "Test Reader One, reader A",
+   "date": "2026-12-26",
+   "saw": "c70dadb0bb092753df8002b0b1e9f5e307c100664472a0067c00df79d0f453a3",
+   "answers": {
+    "left_out": "nothing-serious",
+    "labels": "right-and-in-order",
+    "own_voice": "none",
+    "hard_block": "no-organisation",
+    "pictures": "no-picture"
+   },
+   "note": "The reader opened the made-up test book at every page that is cited, and the test dataset.",
+   "second": {
+    "reader": "Test Reader Two, reader B",
+    "date": "2026-12-26"
+   }
+  }
+ ]
+}

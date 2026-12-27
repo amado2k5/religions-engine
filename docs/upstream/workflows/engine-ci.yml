@@ -1,0 +1,107 @@
+name: Engine CI
+
+# The checks, the tests and the build of the engine over its own test museum (fixture/), on every pull request and on
+# every push to main. It needs no secret and deploys nothing.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Checks, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse files that macOS adds
+        run: |
+          if git ls-files | grep -E '(^|/)\._|(^|/)\.DS_Store$'; then
+            echo "::error::A file that macOS adds is tracked."
+            exit 1
+          fi
+
+      # The image is named by its digest: what runs here is what was looked at.
+      - name: Check the workflows
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
+        with:
+          args: -color
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install the dependencies
+        run: npm ci --no-audit --no-fund
+
+      # The tests that cut a typeface need them, in exactly these versions; without them those tests are skipped.
+      - name: Install the Python packages that cut typefaces
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fonts"
+          "$RUNNER_TEMP/fonts/bin/pip" install --quiet --require-hashes --only-binary :all: -r tools/fonts/ci-requirements.txt
+          echo "MUSEUM_PYTHON=$RUNNER_TEMP/fonts/bin/python" >> "$GITHUB_ENV"
+
+      # The check `addresses` compares the records with the published version: no address may be lost.
+      - name: Fetch the published version
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
+      - name: Run the types, the tests, the checks and the build
+        run: npm run ci
+
+      # A version exists in a copy of the repository alone: a museum that is pinned to it fetches it, installs it and builds.
+      - name: Run a museum that is pinned to a version
+        run: node tests/deploy/from-a-tag.mjs
+
+  browser:
+    name: Accessibility and every screen size
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install the dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install the test browser
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_GC: "1"
+        run: npx playwright install --with-deps chromium
+
+      # The other job has no browser, and these tests are skipped there.
+      - name: Run the tests of the browser check
+        env:
+          MUSEUM_ROOT: fixture
+        run: node --test tests/browser.test.ts
+
+      - name: Build the test museum
+        env:
+          MUSEUM_ROOT: fixture
+        run: node bin/museum.ts build
+
+      - name: Check accessibility and the layouts at every screen size
+        env:
+          MUSEUM_ROOT: fixture
+        run: node bin/museum.ts check:browser

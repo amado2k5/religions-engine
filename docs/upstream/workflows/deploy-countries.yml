@@ -1,0 +1,304 @@
+name: Deploy countries
+
+# Deploys the files and the site Worker of several museums in one run, from main of each museum's repository, two at
+# a time. One museum that fails does not stop the others.
+# Started by hand only, by the owner or an admin, and only from main of the engine.
+#
+# It holds no connection to a graph database, and without the input `graph` it does not touch the graph. The graph
+# Worker and its connection are deployed from the museum's own repository, and the keep-awake run is started there.
+# So the first deploy of a museum is started there too (docs/runbook.md). Do not start a deploy here while one runs in
+# the museum's own repository: a queue of GitHub is one repository wide, and the two runs would not wait for each other.
+#
+# The graph sync is the museum's own workflow too. With the input `graph`, a production run starts that workflow in
+# the repository of each museum of the list, when every deploy of the list has succeeded, and waits for its end. The
+# sync runs there, with the secrets of the museum. The start needs the secret MUSEUMS_ACTIONS_TOKEN: a token that
+# reaches the workflow runs of the eight museums and nothing else. Without the input, no sync is started. Without
+# the secret, the job says so and fails, and no sync is started. A UAT run never starts a sync.
+
+on:
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: "The museums, by slug, with commas between them: turkey,iraq"
+        type: string
+        required: true
+      environment:
+        description: "Where to deploy"
+        type: choice
+        options:
+          - uat
+          - production
+        default: uat
+      media:
+        description: "Upload the missing media of each museum first"
+        type: boolean
+        default: false
+      plan_only:
+        description: "Plan only: build, print what a deploy would write and delete, and change nothing"
+        type: boolean
+        default: true
+      max_writes:
+        description: "Stop a museum that needs more R2 Class A operations than this. Empty: floors.max_writes of its museum.json"
+        type: string
+        default: ""
+      allow_deletes:
+        description: "Allow a publish to delete more than 2% of the live files"
+        type: boolean
+        default: false
+      announce_all:
+        description: "Production only: tell IndexNow of every page. For the deploy after one whose smoke test failed"
+        type: boolean
+        default: false
+      graph:
+        description: "Production only: also start each museum's own graph sync when its deploy has ended. Needs the secret MUSEUMS_ACTIONS_TOKEN"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-countries-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  countries:
+    name: Read the list of museums
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      # github.actor is who started the run; github.triggering_actor is who started this attempt
+      # (it differs when another person re-runs the run). Both must be allowed. In a called workflow both are
+      # those of the caller's run, and so is github.repository.
+      - name: Only the repository owner or an admin may start this workflow, and only from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          allowed() {
+            if [ "$1" = "$OWNER" ]; then return 0; fi
+            perm=$(gh api "repos/$GH_REPO/collaborators/$1/permission" --jq .permission 2>/dev/null || echo unknown)
+            [ "$perm" = "admin" ]
+          }
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            if ! allowed "$who"; then
+              echo "::error::$who may not start this workflow: only the repository owner or an admin may."
+              exit 1
+            fi
+          done
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Museums are deployed from here only from main, not from $REF."
+            exit 1
+          fi
+          echo "Started by $TRIGGERING_ACTOR from $REF."
+
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Every slug must be a museum of registry/countries.json; one wrong name stops the whole run.
+      - name: Check every museum of the list
+        id: list
+        env:
+          COUNTRIES: ${{ inputs.countries }}
+        run: node tools/deploy/countries.mjs --countries "$COUNTRIES"
+
+  media:
+    name: Media of ${{ matrix.country }}
+    needs: countries
+    if: ${{ inputs.media }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.countries.outputs.matrix) }}
+    uses: ./.github/workflows/media.yml
+    with:
+      country: ${{ matrix.country }}
+      repository: ${{ matrix.repository }}
+      ref: main
+      environment: ${{ inputs.environment }}
+      plan_only: ${{ inputs.plan_only }}
+      max_writes: ${{ inputs.max_writes }}
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+  uat:
+    name: UAT of ${{ matrix.country }}
+    needs: [countries, media]
+    if: ${{ !cancelled() && needs.countries.result == 'success' && (needs.media.result == 'success' || needs.media.result == 'skipped') && inputs.environment == 'uat' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.countries.outputs.matrix) }}
+    uses: ./.github/workflows/deploy-uat.yml
+    with:
+      country: ${{ matrix.country }}
+      repository: ${{ matrix.repository }}
+      ref: main
+      plan_only: ${{ inputs.plan_only }}
+      max_writes: ${{ inputs.max_writes }}
+      allow_deletes: ${{ inputs.allow_deletes }}
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+  production:
+    name: Production of ${{ matrix.country }}
+    needs: [countries, media]
+    if: ${{ !cancelled() && needs.countries.result == 'success' && (needs.media.result == 'success' || needs.media.result == 'skipped') && inputs.environment == 'production' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.countries.outputs.matrix) }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      country: ${{ matrix.country }}
+      repository: ${{ matrix.repository }}
+      ref: main
+      plan_only: ${{ inputs.plan_only }}
+      max_writes: ${{ inputs.max_writes }}
+      allow_deletes: ${{ inputs.allow_deletes }}
+      announce_all: ${{ inputs.announce_all }}
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      INDEXNOW_KEY: ${{ secrets[format('{0}_INDEXNOW_KEY', matrix.upper)] }}
+
+  # Starts the graph sync of each museum of the list, in the museum's own repository, and waits for its end.
+  #
+  # Only with the input `graph`, and only in a production run: a museum has one graph database, not one for each
+  # environment, so a UAT run never starts a sync.
+  #
+  # Only when every deploy of the list has succeeded. The deploys are one matrix job, and a later job can read only
+  # the result of the whole matrix, not that of one museum. So one museum that fails keeps the sync of all from
+  # starting: start the workflow of the others by hand, or start the list again without that museum.
+  #
+  # The token is in the environment of the two steps that need it. It is never printed, never written to a file and
+  # never an argument: gh reads it from GH_TOKEN. No expression stands inside a script, so no input can become a
+  # command. The slug comes from the matrix that the job `countries` checked against the registry, and each script
+  # checks its form again before it names the repository. The workflow file and the branch are fixed.
+  # The job has the permissions of the whole workflow, `contents: read`, and no block of its own that could add one.
+  graph:
+    name: "Graph sync of ${{ matrix.country }} (production only: a UAT run never starts it)"
+    needs: [countries, production]
+    if: ${{ !cancelled() && inputs.graph && inputs.environment == 'production' && needs.countries.result == 'success' && needs.production.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.countries.outputs.matrix) }}
+    steps:
+      # A run that was asked for the graph and cannot start it must not end green. Only whether the secret is set is
+      # asked, and no value is printed.
+      - name: Check that the token for the museums is set
+        env:
+          GH_TOKEN: ${{ secrets.MUSEUMS_ACTIONS_TOKEN }}
+          SLUG: ${{ matrix.country }}
+        run: |
+          set -euo pipefail
+          # In the C locale, a-z is the 26 small letters and no other.
+          LC_ALL=C
+          if ! [[ "$SLUG" =~ ^[a-z]+$ ]]; then
+            echo "::error::The slug of a museum is small letters only. No graph sync was started."
+            exit 1
+          fi
+          repo="amado2k5/${SLUG}-museum"
+          if [ -z "$GH_TOKEN" ]; then
+            say="The secret MUSEUMS_ACTIONS_TOKEN is not set. The graph sync of $SLUG was not started: start neo4j-sync.yml in $repo by hand."
+            echo "::error::$say"
+            echo "$say" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "The secret is set."
+
+      # A plan-only run starts a dry run of the sync, which asks no database. The two other fields of the sync keep
+      # their defaults. The run that was started is the newest one that was not there just before the start. Do not
+      # start a sync of the same museum by hand while this step runs: the step could wait for the wrong run.
+      - name: Start the graph sync of the museum and wait for its end
+        env:
+          GH_TOKEN: ${{ secrets.MUSEUMS_ACTIONS_TOKEN }}
+          SLUG: ${{ matrix.country }}
+          PLAN_ONLY: ${{ inputs.plan_only }}
+        run: |
+          set -euo pipefail
+          # In the C locale, a-z is the 26 small letters and no other.
+          LC_ALL=C
+          if ! [[ "$SLUG" =~ ^[a-z]+$ ]]; then
+            echo "::error::The slug of a museum is small letters only. No graph sync was started."
+            exit 1
+          fi
+          case "$PLAN_ONLY" in
+            true) kind="a dry run" ;;
+            false) kind="a run that writes" ;;
+            *) echo "::error::The field plan_only is neither true nor false. No graph sync was started."; exit 1 ;;
+          esac
+          repo="amado2k5/${SLUG}-museum"
+          workflow=neo4j-sync.yml
+          ref=main
+          newest="repos/$repo/actions/workflows/$workflow/runs?event=workflow_dispatch&branch=$ref&per_page=1"
+          # The newest run before the start. The answer holds one list, the runs, newest first; without a run the
+          # number is 0. The clock of this machine is not asked: it can differ from GitHub's.
+          if ! before=$(gh api "$newest" --jq '.[] | arrays | .[0].id // 0') || ! [[ "$before" =~ ^[0-9]+$ ]]; then
+            echo "::error::$repo did not answer about $workflow. The token may have expired, or it does not reach this repository. The graph sync of $SLUG was not started."
+            exit 1
+          fi
+          if ! gh api --method POST "repos/$repo/actions/workflows/$workflow/dispatches" -f "ref=$ref" -f "inputs[dry_run]=$PLAN_ONLY" --silent; then
+            echo "::error::$repo refused the start of $workflow. The token needs Actions: read and write on this repository. The graph sync of $SLUG was not started."
+            exit 1
+          fi
+          echo "Started $workflow in $repo on $ref, as $kind."
+          # GitHub lists the new run some seconds after the start.
+          run=""
+          for _ in $(seq 1 24); do
+            sleep 5
+            found=$(gh api "$newest" --jq '.[] | arrays | .[0].id // 0') || continue
+            if [[ "$found" =~ ^[0-9]+$ ]] && [ "$found" -gt "$before" ]; then run="$found"; break; fi
+          done
+          if [ -z "$run" ]; then
+            echo "::error::The graph sync of $SLUG was started, and its run was not found in two minutes. Look for it: https://github.com/$repo/actions/workflows/$workflow"
+            exit 1
+          fi
+          address="https://github.com/$repo/actions/runs/$run"
+          echo "The graph sync of $SLUG is $kind: $address"
+          echo "The graph sync of $SLUG, $kind: $address" >> "$GITHUB_STEP_SUMMARY"
+          # Every 20 seconds, 60 minutes at most. An answer that does not come is asked for again.
+          conclusion=""
+          for _ in $(seq 1 180); do
+            state=$(gh api "repos/$repo/actions/runs/$run" --jq '.status + " " + (.conclusion // "none")') || state="unknown none"
+            if [ "${state%% *}" = "completed" ]; then conclusion="${state#* }"; break; fi
+            sleep 20
+          done
+          if [ -z "$conclusion" ]; then
+            echo "::error::The graph sync of $SLUG did not end in 60 minutes. It can still be at work: $address"
+            exit 1
+          fi
+          if [ "$conclusion" != "success" ]; then
+            if ! [[ "$conclusion" =~ ^[a-z_]+$ ]]; then conclusion="unknown"; fi
+            echo "::error::The graph sync of $SLUG ended as $conclusion, not as success: $address"
+            exit 1
+          fi
+          echo "The graph sync of $SLUG ended as success."

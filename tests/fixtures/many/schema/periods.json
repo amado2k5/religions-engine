@@ -1,0 +1,322 @@
+{
+ "about": "Sixteen made-up chapters.",
+ "first_sure_year": 700,
+ "first_dated_year": -200,
+ "public_life_from": 641,
+ "first_days": {
+  "1912": [
+   3,
+   30
+  ],
+  "1956": [
+   3,
+   2
+  ],
+  "1999": [
+   7,
+   23
+  ]
+ },
+ "chapters": [
+  {
+   "n": 1,
+   "id": "period/deep-one",
+   "label": "Deep One",
+   "long": "The chapter Deep One of a test museum",
+   "start": -300000,
+   "end": -6000,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   },
+   "deep": true
+  },
+  {
+   "n": 2,
+   "id": "period/deep-two",
+   "label": "Deep Two",
+   "long": "The chapter Deep Two of a test museum",
+   "start": -6000,
+   "end": -800,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   },
+   "deep": true
+  },
+  {
+   "n": 3,
+   "id": "period/old-kingdom",
+   "label": "Old Kingdom",
+   "long": "The chapter Old Kingdom of a test museum",
+   "start": -800,
+   "end": 40,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "id": "period/province",
+   "label": "Province",
+   "long": "The chapter Province of a test museum",
+   "start": 40,
+   "end": 700,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "id": "period/first-houses",
+   "label": "First Houses",
+   "long": "The chapter First Houses of a test museum",
+   "start": 700,
+   "end": 1050,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "id": "period/house-one",
+   "label": "House One",
+   "long": "The chapter House One of a test museum",
+   "start": 1050,
+   "end": 1147,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "id": "period/house-two",
+   "label": "House Two",
+   "long": "The chapter House Two of a test museum",
+   "start": 1121,
+   "end": 1269,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "id": "period/house-three",
+   "label": "House Three",
+   "long": "The chapter House Three of a test museum",
+   "start": 1244,
+   "end": 1465,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "id": "period/coast-wars",
+   "label": "Coast Wars",
+   "long": "The chapter Coast Wars of a test museum",
+   "start": 1415,
+   "end": 1554,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 10,
+   "id": "period/house-four",
+   "label": "House Four",
+   "long": "The chapter House Four of a test museum",
+   "start": 1510,
+   "end": 1659,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 11,
+   "id": "period/house-five",
+   "label": "House Five",
+   "long": "The chapter House Five of a test museum",
+   "start": 1610,
+   "end": 1757,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 12,
+   "id": "period/long-peace",
+   "label": "Long Peace",
+   "long": "The chapter Long Peace of a test museum",
+   "start": 1757,
+   "end": 1844,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 13,
+   "id": "period/crises",
+   "label": "Crises",
+   "long": "The chapter Crises of a test museum",
+   "start": 1844,
+   "end": 1912,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 14,
+   "id": "period/under-others",
+   "label": "Under Others",
+   "long": "The chapter Under Others of a test museum",
+   "start": 1912,
+   "end": 1956,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 15,
+   "id": "period/free-again",
+   "label": "Free Again",
+   "long": "The chapter Free Again of a test museum",
+   "start": 1956,
+   "end": 1999,
+   "src": {
+    "start": {
+     "label": "made up"
+    },
+    "end": {
+     "label": "made up"
+    }
+   }
+  },
+  {
+   "n": 16,
+   "id": "period/today",
+   "label": "Today",
+   "long": "The chapter Today of a test museum",
+   "start": 1999,
+   "end": null,
+   "src": {
+    "start": {
+     "label": "made up"
+    }
+   }
+  }
+ ],
+ "words": [
+  [
+   "house one",
+   "period/house-one"
+  ],
+  [
+   "house two",
+   "period/house-two"
+  ],
+  [
+   "house three",
+   "period/house-three"
+  ],
+  [
+   "house four",
+   "period/house-four"
+  ],
+  [
+   "stone age",
+   "period/deep-two"
+  ],
+  [
+   "\\bprovince",
+   "period/province"
+  ],
+  [
+   "old kingdom",
+   "period/old-kingdom"
+  ],
+  [
+   "last house",
+   "period/house-five",
+   "period/long-peace",
+   "period/crises",
+   "period/under-others",
+   "period/free-again",
+   "period/today"
+  ]
+ ],
+ "later_languages": [
+  [
+   "Arabic",
+   640
+  ]
+ ]
+}

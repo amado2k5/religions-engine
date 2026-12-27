@@ -1,0 +1,21 @@
+{
+  "about": "The classes of records, the same in every museum. `page` says whether each record has a page of its own. The id of a class is the first part of every record id and never changes. A museum's own schema/classes.json may give a class a `label` and a `plural` in its own words. The first part of the page address is the id of the class (or its `path` in this file) and is the same in every museum: the check `class-paths` holds it. A class that a museum adds may have a `path` of its own. The classes mean what they mean at islam.museum; monument is its `building`, state its `polity`, topic its `concept`, story its `exhibit`. An area is one part of the country in the museum's own division of the land (docs/engineering/02-architecture.md, section 5a).",
+  "classes": {
+    "period": {"label": "chapter", "plural": "chapters", "page": true},
+    "state": {"label": "state or dynasty", "plural": "states and dynasties", "page": true},
+    "event": {"label": "event", "plural": "events", "page": true},
+    "area": {"label": "area", "plural": "areas", "page": true},
+    "place": {"label": "place", "plural": "places", "page": true},
+    "route": {"label": "road or crossing", "plural": "roads and crossings", "page": true},
+    "monument": {"label": "monument or site", "plural": "monuments and sites", "page": true},
+    "person": {"label": "person", "plural": "people", "page": true},
+    "group": {"label": "people, group or institution", "plural": "peoples, groups and institutions", "page": true},
+    "object": {"label": "object", "plural": "objects", "page": true},
+    "holder": {"label": "museum or library", "plural": "museums and libraries", "page": true},
+    "media": {"label": "picture, sound or film", "plural": "pictures, sounds and films", "page": false},
+    "work": {"label": "work", "plural": "works", "page": true},
+    "source": {"label": "source", "plural": "sources", "page": true},
+    "topic": {"label": "subject", "plural": "subjects", "page": true},
+    "story": {"label": "story", "plural": "stories", "page": true}
+  }
+}

@@ -1,0 +1,6 @@
+# One remark is let through in one file: `A && B || C` in the first step of the Cloudflare check, where B is an echo.
+# Every other file has every rule. Take these lines away when that script says it with `if`.
+paths:
+  .github/workflows/cloudflare-check.yml:
+    ignore:
+      - 'SC2015:info'

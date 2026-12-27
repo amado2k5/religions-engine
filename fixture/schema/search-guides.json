@@ -1,0 +1,36 @@
+{
+ "about": "One guide, one famous name and one typed query of the test museum.",
+ "guides": [
+  {
+   "words": [
+    "test walk"
+   ],
+   "title": "The test walk",
+   "to": [
+    "story/test-walk",
+    "place/test-town-alpha"
+   ]
+  }
+ ],
+ "first": [
+  {
+   "words": [
+    "ruler one"
+   ],
+   "to": [
+    "person/test-ruler-one"
+   ]
+  }
+ ],
+ "start": {
+  "people": {
+   "person/test-ruler-one": 250
+  }
+ },
+ "typed": [
+  [
+   "Test Town Alpha",
+   "/place/test-town-alpha/"
+  ]
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "about": "Written by \"museum graph:plan\": what of the records goes into the graph database, in the order of schema/graph.json, and what is left out (docs/engineering/05-graph.md).",
+ "museum": "testland",
+ "rev": "5762ed88ddecdd2d",
+ "limits": {
+  "nodes": 200000,
+  "relationships": 400000,
+  "share": 0.85
+ },
+ "budget": {
+  "nodes": 170000,
+  "relationships": 340000
+ },
+ "records": 62,
+ "nodes": 46,
+ "relationships": 69,
+ "used_percent": {
+  "nodes": 0.02,
+  "relationships": 0.02
+ },
+ "labels": {
+  "Area": 2,
+  "Event": 4,
+  "Group": 2,
+  "Holder": 1,
+  "Monument": 3,
+  "Object": 8,
+  "Period": 2,
+  "Person": 7,
+  "Place": 10,
+  "Route": 1,
+  "State": 2,
+  "Topic": 2,
+  "Work": 2
+ },
+ "types": {
+  "ABOUT": 2,
+  "BORN_IN": 4,
+  "COMMISSIONED_BY": 2,
+  "COMPOSED_BY": 1,
+  "DIED_IN": 1,
+  "FOLLOWS": 2,
+  "FOUNDED_IN": 1,
+  "FOUND_AT": 5,
+  "HAD_PARTICIPANT": 1,
+  "HELD_BY": 8,
+  "IN_REIGN_OF": 2,
+  "LIVED_IN": 2,
+  "LOCATED_IN": 12,
+  "MADE_IN": 1,
+  "MEMBER_OF": 4,
+  "NEAR": 1,
+  "OCCURRED_AT": 3,
+  "RELATED_TO": 7,
+  "RULER_OF": 1,
+  "SEAT_AT": 2,
+  "SIGNED_AT": 1,
+  "SUCCESSOR_OF": 2,
+  "TRAVELLED_TO": 2,
+  "WORKED_IN": 1,
+  "WRITTEN_BY": 1
+ },
+ "steps": [
+  {
+   "name": "first rank",
+   "records": 14,
+   "loaded": 14,
+   "left_out": 0
+  },
+  {
+   "name": "people, states, events",
+   "records": 17,
+   "loaded": 17,
+   "left_out": 0
+  },
+  {
+   "name": "objects with a find-spot",
+   "records": 5,
+   "loaded": 5,
+   "left_out": 0
+  },
+  {
+   "name": "towns",
+   "records": 1,
+   "loaded": 1,
+   "left_out": 0
+  },
+  {
+   "name": "other objects",
+   "records": 3,
+   "loaded": 3,
+   "left_out": 0
+  },
+  {
+   "name": "villages",
+   "records": 5,
+   "loaded": 5,
+   "left_out": 0
+  },
+  {
+   "name": "roads",
+   "records": 1,
+   "loaded": 1,
+   "left_out": 0
+  }
+ ],
+ "left_out": {
+  "never": {
+   "media": 9,
+   "source": 7
+  },
+  "no_step": 0,
+  "cut": 0,
+  "cut_by": null,
+  "relationships": 0
+ },
+ "properties": {
+  "in_period": 2
+ }
+}

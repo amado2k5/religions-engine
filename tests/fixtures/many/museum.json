@@ -1,0 +1,70 @@
+{
+ "about": "A second test museum, for the rules that need many chapters: chapters that overlap, two of deep time, days on which a chapter began. It has no records and is never built. Nothing here is a statement about the world.",
+ "country": {
+  "slug": "testland",
+  "name": "Testland",
+  "wikidata": "Q0",
+  "iso": "ZZ"
+ },
+ "engine": {
+  "ref": "v0.0.0-test"
+ },
+ "lang": "en",
+ "title": "The Museum of Testland",
+ "short_title": "Testland",
+ "tagline": "A test museum with made-up records.",
+ "themes": {
+  "dark": "Test Dark",
+  "light": "Test Light"
+ },
+ "scripts": [
+  {
+   "id": "arab",
+   "lang": "ar"
+  },
+  {
+   "id": "hebr",
+   "lang": "he"
+  },
+  {
+   "id": "syrc",
+   "lang": "syc"
+  },
+  {
+   "id": "xsux",
+   "lang": "akk"
+  }
+ ],
+ "map": {
+  "frame": [
+   0,
+   0,
+   10,
+   10
+  ],
+  "known": {
+   "north_of": [
+    "place/test-town-alpha",
+    "place/test-town-beta"
+   ],
+   "east_of": [
+    "place/test-town-beta",
+    "place/test-town-alpha"
+   ]
+  }
+ },
+ "floors": {
+  "connections": 2,
+  "same_point": 1,
+  "chapter_words": 10,
+  "chapter_citations": 1,
+  "chapter_pages": 3,
+  "cornerstone_accounts": 0.1,
+  "major_accounts": 0,
+  "stories": 1,
+  "guides": 1,
+  "start_people": 1,
+  "typed_queries": 1,
+  "min_nodes": 40
+ }
+}

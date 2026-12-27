@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "about": "What the small museum of the deploy tests promises. The files are made by tests/deploy/helpers.js.",
+  "families": { "place": "/place/", "person": "/person/", "story": "/story/" },
+  "search": ["/data/search/al.json"],
+  "atlas": false,
+  "media": false,
+  "texts": false,
+  "graph": false
+}

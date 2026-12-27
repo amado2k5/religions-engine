@@ -1,0 +1,51 @@
+/* The reference theme: system typefaces, two themes, no decoration. */
+:root { color-scheme: light; --bg: #ffffff; --text: #1a1a1a; --muted: #555555; --link: #0b4f9e; --line: #767676; --panel: #f2f2f2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #16181c; --text: #ececec; --muted: #b4b4b4; --link: #9cc8ff; --line: #8c8c8c; --panel: #24272d; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #16181c; --text: #ececec; --muted: #b4b4b4; --link: #9cc8ff; --line: #8c8c8c; --panel: #24272d; }
+* { box-sizing: border-box; }
+html { font: 100%/1.6 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0 auto; max-width: 60rem; padding: 0 1rem; overflow-wrap: break-word; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+main:focus { outline: none; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; }
+h1, h2, h3 { line-height: 1.25; }
+img, video { max-width: 100%; height: auto; }
+audio { max-width: 100%; }
+.site-head, .site-foot { padding: 1rem 0; border-color: var(--line); }
+.site-head { border-bottom: 1px solid var(--line); }
+.site-foot { border-top: 1px solid var(--line); margin-top: 3rem; }
+.site-foot h2 { font-size: 1rem; }
+.home { font-weight: bold; }
+.site-head ul, .letters ul, .pager ul, .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; margin: .5rem 0; }
+.site-head a, .site-foot a, .letters a, .pager a, .crumbs a, nav a { display: inline-block; min-height: 1.5rem; min-width: 1.5rem; }
+.rows { padding: 0; list-style: none; }
+.rows li { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.m-thumb { display: block; width: 6rem; }
+.meta, .desc, .count, .m-derived, .m-written, .m-credit { color: var(--muted); }
+.meta, .desc { display: block; }
+.m-credit { display: block; }
+.facts div { padding: .25rem 0; }
+.facts dt { font-weight: bold; }
+.facts dd { margin: 0; }
+.m-fig { margin: 1rem 0; }
+.m-veil-img { filter: blur(6px); }
+.m-notice, .m-veil details { background: var(--panel); padding: 1rem; }
+.m-table { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { text-align: start; padding: .25rem .75rem .25rem 0; border-bottom: 1px solid var(--line); }
+.m-cite { line-height: 0; }
+.m-cite a { padding: 0 .2em; }
+input, button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: .4rem .6rem; max-width: 100%; }
+[role="search"] { display: flex; flex-wrap: wrap; align-items: center; }
+[role="search"] label { margin-inline-end: .5rem; }
+/* The field and its button touch. The one with the focus lies on top, or its neighbour covers a side of the ring (Egypt, pull request 43). */
+[role="search"] :focus-visible, a:focus-visible, button:focus-visible { position: relative; z-index: 1; }
+@media (max-height: 30rem) { .site-head { padding: .25rem 0; } .site-head nav, .site-head ul, .home { display: inline-flex; margin: 0; } .crumbs ol { margin: 0; } h1 { margin: .25rem 0; } }
+/* The switch keeps its room until its script shows it, so that the header does not move. */
+.switch[hidden] { display: inline-block; visibility: hidden; }
+mark { background: none; color: inherit; font-weight: bold; }
+.status { min-height: 1.6em; }
+/* The page keeps the room for the answer of the search, so that nothing moves when it comes; also when it is empty. */
+[data-js][data-asked]:not([data-broken]) #results { min-height: 100vh; }

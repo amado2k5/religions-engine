@@ -1,0 +1,2 @@
+{"id":"area/test-north","kind":"area","label":"Test North","desc":"The northern area of the test museum","x":{"order":1,"units":["tn"]},"src":[{"id":"source/testland-museum","note":"The areas and their edges are a choice of the museum."}],"prov":{"by":"ingest/base","v":1},"imp":1}
+{"id":"area/test-south","kind":"area","label":"Test South","desc":"The southern area of the test museum","x":{"order":2,"units":["ts"]},"src":[{"id":"source/testland-museum","note":"The areas and their edges are a choice of the museum."}],"prov":{"by":"ingest/base","v":1},"imp":1}
