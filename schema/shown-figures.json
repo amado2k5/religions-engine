@@ -1,0 +1,9 @@
+{
+  "about": "Figures of schema/never-shown-names.json who are neither Muhammad nor of his household nor Companions: the prophets of the Bible and the people of their stories. A museum whose settings say \"never_shown\": \"muhammad-and-companions\" may show them (tools/safety/figures.ts, decision S57). Everybody else of that list stays closed there too. The ids are the ones of the list, at islam.museum. A row that is missing here costs a picture; it never opens one, so a doubtful row is left out: Khidr, Hud, Salih, Dhu al-Qarnayn, Luqman and others of the Quran alone are not here.",
+  "shown": [
+    "person/adam", "person/hawwa", "person/habil", "person/qabil", "person/idris", "person/nuh", "person/ibrahim", "person/sara", "person/lut", "person/ismail", "person/ishaq",
+    "person/yaqub", "person/yusuf", "person/ayyub", "person/musa", "person/umm-musa", "person/harun", "person/qarun", "person/firawn", "person/haman", "person/talut",
+    "person/dawud", "person/sulayman", "person/bilqis", "person/ilyas", "person/al-yasa", "person/yunus", "person/zakariyya", "person/yahya", "person/isa-ibn-maryam",
+    "person/maryam", "person/mikail", "person/iblis"
+  ]
+}

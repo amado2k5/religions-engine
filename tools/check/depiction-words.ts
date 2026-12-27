@@ -6,6 +6,7 @@
 // their Arabic forms and in the forms of the Bible and of the languages of the museums. No text of the Qur'an is here.
 //
 // Texts are compared in the normal form of tools/safety/normalise.ts: no accents, no vowel marks, one form of each letter.
+import { withoutOpened } from '../safety/figures.ts';
 import { normalise, type Normal } from '../safety/normalise.ts';
 
 const fold = (s: string) => normalise(s, { join: true }).text;
@@ -309,7 +310,12 @@ const RASULIDS: ReadonlySet<string> = new Set([
  * - `picture`, the words of a picture: always. Muhammad alone, and the names of the household, are read as in `text`: every
  *   second name has them. The types of picture (`TYPES`) count here only.
  */
-export function holyWords(source: string, reading: Reading, known: Known = {}): string | undefined {
+export function holyWords(text: string, reading: Reading, known: Known = {}): string | undefined {
+  // Whom this museum may show is taken out first (tools/safety/figures.ts); in the wide rule nothing is.
+  const source = withoutOpened(text);
+  return wordsLeft(source, reading, known);
+}
+function wordsLeft(source: string, reading: Reading, known: Known): string | undefined {
   const king = Boolean(known.later && known.office);
   // Both readings of an apostrophe: "Shu'ayb" is one word, "l'épouse" is two.
   for (const whole of [normalise(source, { join: true }), normalise(source)]) {

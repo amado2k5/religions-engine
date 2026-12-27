@@ -29,6 +29,7 @@
 // The table of tests/picture-nets.test.ts holds the cases of the fresh reader of 26 December 2026 and the harmless titles that the narrow net must let pass.
 import { BUILDING, FIGURATIVE_KINDS, figurativeWord, holyWords, KHIDR, PROPHETS, standsAlone, withoutBuildings, type Known, type Reading } from '../../check/depiction-words.ts';
 import type { Rec } from '../../ingest/lib/types.ts';
+import { islamicWorld, onlyMuhammad, withoutOpened } from '../figures.ts';
 import { normalise } from '../normalise.ts';
 import { listedIn, nameKey, wordsOfName, type NameIndex } from '../never-shown/names.ts';
 import { respelledGiven, respelledIn } from '../never-shown/spellings.ts';
@@ -130,7 +131,9 @@ export function narrowNet(m: Worded, of: readonly Worded[], index: NameIndex, ch
   };
   let why = find(texts);
   for (const x of why ? [] : of) {
-    const hit = SPEAKS.test(x.id) || drawn ? find(textsOf(x).filter((t) => t.name)) : undefined;
+    // The narrow rule lets an icon without a name pass, so there every word of the object is read, not its names alone.
+    const all = onlyMuhammad() && /^(?:object|work)\//.test(x.id);
+    const hit = SPEAKS.test(x.id) || drawn ? find(textsOf(x).filter((t) => t.name || all)) : undefined;
     if (hit) { why = `${hit}, the name of ${x.id}, which it illustrates`; break; }
   }
   // An event, an object, a topic that a painting or a film shows is what its picture shows. The names of a person and of a place are left to the wide net:
@@ -139,6 +142,9 @@ export function narrowNet(m: Worded, of: readonly Worded[], index: NameIndex, ch
     const hit = SPEAKS.test(r.id) || drawn ? find(textsOf(r).filter((t) => t.name)) : undefined;
     if (hit) { why = `${hit}, the name of ${r.id}, which ${by} shows`; break; }
   }
+  // In the narrow rule a picture of a figurative kind is held where its words lead into the Islamic world, and is open elsewhere (tools/safety/figures.ts).
+  const world = drawn && onlyMuhammad() ? islamicWorld([...texts, ...of.flatMap((x) => textsOf(x))].map((t) => t.text)) : undefined;
+  if (!why && drawn && onlyMuhammad()) return world ? `it is or shows a picture of a figurative kind ("${drawn}") from the Islamic world ("${world}"), and no title says for certain whom such a picture shows` : undefined;
   return why ?? (drawn ? `it is or shows a picture of a figurative kind ("${drawn}"), and no title says for certain whom such a picture shows` : undefined);
 }
 export const COMPANION_FIELD = /^(?:occupation|office|title|role|tags?|class)$/i;
@@ -200,7 +206,8 @@ export function anyListedName(text: string, index: NameIndex): string | undefine
   const letters = text.match(/\p{Script=Latin}/gu) ?? [];
   const caseless = !letters.some((c) => c !== c.toLowerCase()) || !letters.some((c) => c !== c.toUpperCase());
   const named = (cased: string, at: number) => caseless || !/\p{Script=Latin}/u.test(cased[at] ?? '') || cased[at] !== cased[at]!.toLowerCase();
-  for (const n of [normalise(text, { join: true }), normalise(text)]) for (const m of n.text.matchAll(ANY_NAMES)) {
+  const left = withoutOpened(text);
+  for (const n of [normalise(left, { join: true }), normalise(left)]) for (const m of n.text.matchAll(ANY_NAMES)) {
     const at = m.index + (m[0].length - m[0].trimStart().length);
     if (named(n.cased, at)) return m[0].trim();
   }
@@ -209,9 +216,11 @@ export function anyListedName(text: string, index: NameIndex): string | undefine
   const words = wordsOfName(text);
   for (let i = 0; i < words.length; i++) for (let k = Math.min(index.longest, words.length - i); k >= 1; k--) {
     const key = words.slice(i, i + k).map((x) => x.w).join(' ');
-    if ((index.byName.has(key) || (k <= 2 && given.has(key))) && (k > 1 || named(whole.cased, words[i]!.from))) return key;
+    // A given name alone counts where it is no name of the Bible that this museum may show: "Maria" is also Maria al-Qibtiyya.
+    if ((index.byName.has(key) || (k <= 2 && given.has(key))) && (k > 1 || withoutOpened(key).trim() === key) && (k > 1 || named(whole.cased, words[i]!.from))) return key;
   }
-  return respelledIn(text, index) ?? respelledGiven(text, given, (from) => named(whole.cased, from));
+  const rest = normalise(left, { join: true });
+  return respelledIn(text, index) ?? respelledGiven(left, given, (from) => named(rest.cased, from));
 }
 
 /**

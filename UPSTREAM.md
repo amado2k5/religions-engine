@@ -40,6 +40,7 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `site/design/`, `site/reference/{shell,lists,pages}.ts`, `site/kit/views.ts` | the layouts of our museums: a record in parts, the pages, the map; `theLook().frame` lets a museum's own shell take the place of the plain one |
 | `tools/check/contrast.ts` | `decor`: colours of lines without a meaning |
 | `tools/fonts/{ranges,subset}.ts`, `tools/check/fonts.ts` | a sign that is drawn on both sides of its letter brings its parts into the cut font (a repair that upstream could use too: it breaks Bengali, Malayalam and Tamil names) |
+| `tools/safety/figures.ts`, `schema/shown-figures.json`, `tools/safety/pictures/{nets,word-flags,rule}.ts`, `tools/safety/never-shown/names.ts`, `tools/ingest/lib/{flags,no-depiction}.ts`, `tools/check/depiction-words.ts` | the narrow rule of the pictures (S64); without the setting everything reads as before |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 

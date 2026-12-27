@@ -129,9 +129,12 @@ export function checkConfig(raw) {
   // of "pictures" that the rule of the pictures does not read (tools/safety/pictures/rule.ts).
   if (raw.pictures !== undefined) {
     if (!raw.pictures || typeof raw.pictures !== 'object' || Array.isArray(raw.pictures)) fail('"pictures" must be an object: { "human_remains": "behind-notice" | "none" }');
-    for (const k of Object.keys(raw.pictures)) if (k !== 'human_remains') fail(`"pictures.${k}" is no setting that a tool reads. The one setting is "human_remains"`);
+    for (const k of Object.keys(raw.pictures)) if (k !== 'human_remains' && k !== 'never_shown') fail(`"pictures.${k}" is no setting that a tool reads. The settings are "human_remains" and "never_shown"`);
     const how = raw.pictures.human_remains;
     if (how !== undefined && how !== 'behind-notice' && how !== 'none') fail(`"pictures.human_remains" must be "behind-notice" or "none", not ${JSON.stringify(how)}`);
+    // Whom the museum never shows (tools/safety/figures.ts). Without the key: every prophet of Islam.
+    const who = raw.pictures.never_shown;
+    if (who !== undefined && who !== 'prophets' && who !== 'muhammad-and-companions') fail(`"pictures.never_shown" must be "prophets" or "muhammad-and-companions", not ${JSON.stringify(who)}`);
   }
   // The address on the page about the museum: the founder's rule is <slug>@islam.museum, so another one is a slip.
   if (raw.email !== undefined && raw.email !== `${c.slug}@islam.museum`) fail(`"email" must be "${c.slug}@islam.museum"`);

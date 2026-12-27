@@ -181,8 +181,8 @@ const beforeModernPeriod = (r: Pick<One, 'id' | 'start' | 'end'>): boolean => {
 
 /** The flags of a record or a picture that no preview card shows. */
 export const CAUTION_FLAGS: readonly string[] = ['prophet-depiction', 'no-depiction', 'human-remains', 'image-withheld', 'contested', 'modern-dead'];
-/** True for a record or a picture under a caution: a protective flag, a picture behind a notice, or an editorial frame (`x.frame`). No preview card shows it. */
-export const underCaution = (rec: Pick<One, 'flags' | 'x'>): boolean => Boolean((rec.x as { frame?: unknown } | undefined)?.frame) || Boolean(rec.flags?.some((f) => CAUTION_FLAGS.includes(f)));
+/** True for a record or a picture under a caution: a protective flag, a picture behind a notice, an editorial frame (`x.frame`), or the word of a reader that the picture is for its own page only (`x.no_preview`: a holy figure, a relic, violence). No preview card shows it. */
+export const underCaution = (rec: Pick<One, 'flags' | 'x'>): boolean => Boolean((rec.x as { frame?: unknown } | undefined)?.frame) || (rec.x as { no_preview?: unknown } | undefined)?.no_preview === true || Boolean(rec.flags?.some((f) => CAUTION_FLAGS.includes(f)));
 
 const baseOf = (m: Pick<One, 'file' | 'x'>): string | undefined => m.file?.base ?? (typeof (m.x as { base?: unknown } | undefined)?.base === 'string' ? (m.x as { base: string }).base : undefined);
 const marked = (r: Pick<One, 'x'>): boolean => { const k = (r.x as { reviewed?: { by?: string; at?: string } } | undefined)?.reviewed; return Boolean(k?.by && k.at); };
