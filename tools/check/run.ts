@@ -37,7 +37,7 @@ import { quranCheck } from './quran.ts';
 import { idsCheck, safetyCheck, schemaCheck, sourcesCheck } from './records.ts';
 import { scriptsCheck } from './scripts.ts';
 import { secondReaderCheck } from './second-reader.ts';
-import { searchCheck, textCheck } from './search.ts';
+import { lineCheck, searchCheck, textCheck } from './search.ts';
 import { rawCheck, valuesCheck } from './words.ts';
 import { writtenBuiltCheck, writtenCheck } from './written.ts';
 import { redacted, runList } from './runner.ts';
@@ -49,7 +49,7 @@ export const CHECKS: Record<CheckSet, Check[]> = {
     schemaCheck, sourcesCheck, valuesCheck, rawCheck, livesCheck, licences, originalsCheck, depictionCheck, flagsCheck, reviewed, cites, accounts, writtenCheck, textlinks, doclinks,
     contrastCheck, fingerprintCheck, scriptsCheck, positionsCheck, floorCheck, ledesCheck, claimsCheck, classPathsCheck, registryCheck, ownVoiceCheck,
     framesCheck, secondReaderCheck, passagesCheck, feastDaysCheck, saidCheck, graphCheck],
-  built: [...BUILT, insideCheck, uncheckedCheck, writtenBuiltCheck, paintedCheck, fontsCheck, searchCheck, textCheck],
+  built: [...BUILT, insideCheck, uncheckedCheck, writtenBuiltCheck, paintedCheck, fontsCheck, searchCheck, textCheck, lineCheck],
   launch: [...LAUNCH, ownLayoutCheck, mustHaveCheck],
 };
 

@@ -85,7 +85,7 @@ function tensionPage(ctx: Ctx): void {
 // The field has no `name`: without scripts the form then sends no words to the host, and leads to the lists on this page.
 export function searchPage(ctx: Ctx): void {
   const { store } = ctx;
-  const words = Object.fromEntries(['title', 'one', 'many', 'none', 'noneHelp', 'inUnit', 'untitled', 'short', 'failed', 'more', 'moreLetters', 'similar', 'similarOnly', 'similarHelp', 'texts', 'textsHelp', 'textsSome', 'textsOnly', 'scope', 'scopeAll', 'scopeNone', 'scopeMany', 'scopeOne'].flatMap((k) => {
+  const words = Object.fromEntries(['title', 'one', 'many', 'none', 'noneHelp', 'inUnit', 'untitled', 'short', 'failed', 'more', 'moreLetters', 'similar', 'similarOnly', 'similarHelp', 'texts', 'textsHelp', 'textsSome', 'textsOnly', 'lines', 'linesOne', 'linesOnly', 'linesAsk', 'linesHelp', 'linesNone', 'linesFailed', 'linesMore', 'scope', 'scopeAll', 'scopeNone', 'scopeMany', 'scopeOne'].flatMap((k) => {
     try { return [[k, t(`search.${k}`)]]; } catch { return []; }
   }));
   ctx.page('/search/', frame(store, { url: '/search/', title: t('search.title'), scripts: ['/assets/search.js'] }, h`${crumbs([])}<h1>${t('search.title')}</h1><p class="lede">${t('search.page.lede')}</p>

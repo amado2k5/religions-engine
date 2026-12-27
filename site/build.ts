@@ -19,6 +19,7 @@ import { Out } from './lib/out.ts';
 import { emitIds, emitSearch, nameGroups } from './lib/search.ts';
 import { byImportance, load, type R, type Store } from './lib/store.ts';
 import { longViewFaults, LONG_VIEW } from './lib/story.ts';
+import { emitLines } from './lib/lines.ts';
 import { emitTexts } from './lib/texts.ts';
 
 export type BuildOptions = {
@@ -111,6 +112,8 @@ export async function build(o: BuildOptions = {}): Promise<{ pages: number; file
     console.log(`search by number: ${emitIds(store, out)} identifiers`);
     const tx = emitTexts(store, out);
     console.log(`text index: ${tx.passages} passages of ${tx.pages} pages, ${tx.words} different words, in ${tx.files} files, ${tx.bytes} bytes`);
+    const ln = emitLines(store, out);
+    console.log(`words of the sacred texts: ${ln.lines} lines, ${ln.words} different words, in ${ln.files} files, ${ln.bytes} bytes; the largest has ${ln.largest}`);
     lap('search');
   }
   const pages = [...out.files.keys()].filter((f) => f.endsWith('/index.html') || f === 'index.html').length;
