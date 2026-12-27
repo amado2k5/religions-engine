@@ -52,3 +52,10 @@ One dated entry for each set of work. Newest last.
 - The first question about a recording was asked with a wrong fact. Asked again with the true one, Gemini gave the opposite advice. **A model's advice is only as good as the facts in the question.**
 - Myanmar was an empty page because two sites refuse our programs. A search found that the court had given its judgment on 19 November 2026, and that a news site publishes the document openly.
 - A second agent then compared the new Myanmar page with the judgment. It found two wrong sentences and nine that were too weak, too strong or incomplete, although the writer had read the paragraphs. This is the third check of S24, and it earned its place on the first day.
+
+## 27 December 2026: the green light, and a first deploy made ready
+
+- The founder gave the green light for step 2, and then asked for the designs online first. So the common Worker came before the copy of the engine.
+- `museum-engine` v0.1.3 was tried first: 1,851 tests, 1,844 pass, 7 skipped, 0 fail; all checks pass.
+- The Worker was run in Cloudflare's own runtime on this Mac for both stages: 980 answers each, no fault, nothing of one museum under another's address. 110 pages were
+  opened in Chromium under the live security rules: no fault.
