@@ -51,6 +51,9 @@ export function scriptOfLang(tag: string, langs: Langs): string {
   return /^[a-z]{2,3}(?:-[a-z]{3})*-([a-z]{4})(?:-|$)/.exec(low)?.[1] ?? langs.get(low) ?? langs.get(low.split('-')[0]!) ?? 'latn';
 }
 
+/** The signs of the blocks "CJK Symbols and Punctuation" and "Halfwidth and Fullwidth Forms". */
+const EAST = /[\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/u;
+
 /**
  * Adds the characters of one piece of text. A letter belongs to its own script. A digit, a space, a sign of punctuation or a mark
  * belongs to every script: it goes with the letters around it, and in a piece without letters with the language of the element.
@@ -69,7 +72,9 @@ export function addText(need: Need, text: string, around: string): void {
     put(script, code);
   }
   const home = latin ? 'latn' : own ?? around;
-  for (const code of common) put(home === 'latn' ? scriptOfCode(code)?.id ?? 'latn' : home, code);
+  // The full stops, commas and brackets of Chinese and Japanese belong to Chinese characters in any surroundings: a museum that leaves these to the
+  // device leaves their signs to it too, also in a file of the search that says no language.
+  for (const code of common) put(EAST.test(String.fromCodePoint(code)) ? 'hani' : home === 'latn' ? scriptOfCode(code)?.id ?? 'latn' : home, code);
 }
 
 const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;

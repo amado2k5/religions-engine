@@ -51,7 +51,7 @@ export function wordsOf(rec: Pick<Rec, 'src'> & Partial<Rec>): Words[] {
     const by = at.chapter_lines;
     for (const k of Object.keys(x.chapter_lines)) add(`the line of ${k} (x.chapter_lines)`, by !== null && typeof by === 'object' && !Array.isArray(by) ? (by as Record<string, unknown>)[k] : by);
   }
-  for (const f of rec.facts ?? []) if (typeof f.v !== 'number' && !(FACTS.has(f.k) && few(f.v)) && !measure(f.v)) add(`the fact "${f.k}"`, f.s);
+  for (const f of rec.facts ?? []) if (typeof f.v === 'string' && !(FACTS.has(f.k) && few(f.v)) && !measure(f.v)) add(`the fact "${f.k}"`, f.s);
   // Ours: a sentence that belongs to someone, and a date in the words of its source.
   for (const d of rec.said ?? []) add(`the sentence in "said" (${d.k})`, d.s);
   for (const d of rec.dated ?? []) if (!few(d.t)) add(`the date in "dated" (${d.k})`, d.s);
