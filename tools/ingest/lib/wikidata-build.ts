@@ -28,6 +28,8 @@ export type WikidataSettings = {
   aliases: { en: number; other: number };
   /** The communities of this religion: only their names are printed as what somebody belonged to or who keeps somebody as a saint. */
   communities: Named[];
+  /** Of the communities, the names for many churches at once. One is printed only where a statement of the item names no other community. */
+  wide: Named[];
   /** Its orders of monks, nuns and friars. */
   orders: Named[];
   /** Types that say nothing of the religion: an item with no better type needs a statement that names a community or an order of the lists above. */
@@ -45,6 +47,8 @@ export type WikidataSettings = {
   /** Occupations and offices whose name the harvest may lack, with the word that is printed where it is another one. `schema/values.json` must know the word. */
   occupations: [q: string, label: string, print?: string][];
   offices: [q: string, label: string, print?: string][];
+  /** Work that a church's name can stand before: "Oriental Orthodox bishop" is printed as "bishop". The church of a person needs a statement of its own. */
+  plain_work: string[];
   /** Items that the museum has as a record of another step that gives no Wikidata number of its own. */
   records: [q: string, label: string, id: string][];
 };
@@ -65,7 +69,7 @@ export function settingsFaults(s: Partial<WikidataSettings> | null): string[] {
   if (s?.v !== 1) return ['"v" is 1'];
   const out: string[] = [];
   if (!(Number.isInteger(s.aliases?.en) && Number.isInteger(s.aliases?.other))) out.push('"aliases" is { "en": <number>, "other": <number> }');
-  for (const [key, more] of [['communities', 0], ['orders', 0], ['general', 0], ['faith', 0], ['saint', 0], ['about_dates', 0], ['occupations', 1], ['offices', 1], ['records', 1]] as const) {
+  for (const [key, more] of [['communities', 0], ['wide', 0], ['orders', 0], ['general', 0], ['faith', 0], ['saint', 0], ['about_dates', 0], ['occupations', 1], ['offices', 1], ['records', 1]] as const) {
     const rows = s[key] as unknown;
     if (!Array.isArray(rows)) { out.push(`"${key}" is a list of [<number>, <name>${more ? ', …' : ''}]`); continue; }
     const seen = new Set<string>();
@@ -75,7 +79,7 @@ export function settingsFaults(s: Partial<WikidataSettings> | null): string[] {
       else seen.add(r[0]);
     });
   }
-  if (!Array.isArray(s.own_kinds) || s.own_kinds.some((k) => typeof k !== 'string')) out.push('"own_kinds" is a list of kinds');
+  for (const key of ['own_kinds', 'plain_work'] as const) if (!Array.isArray(s[key]) || s[key].some((k) => typeof k !== 'string' || !k)) out.push(`"${key}" is a list of words`);
   for (const [lang, text] of Object.entries(s.honours ?? { '': 0 })) { try { if (typeof text !== 'string' || new RegExp(`^(?:${text})`, 'iu').test('')) throw new Error(); } catch { out.push(`"honours": ${lang || 'it'} is no pattern of words`); } }
   return out;
 }
@@ -93,13 +97,13 @@ export function listFaults(l: Partial<ChosenList> | null, classes: readonly stri
 /** The settings as the functions below ask them. */
 export type Rules = {
   s: WikidataSettings; keep: KeepRules;
-  communities: Map<string, string>; orders: Map<string, string>; general: Set<string>; faith: Set<string>; bodies: Set<string>; saint: Set<string>; about: Set<string>;
-  occupations: Map<string, string>; offices: Map<string, string>; types: Map<string, string>;
+  communities: Map<string, string>; wide: Set<string>; orders: Map<string, string>; general: Set<string>; faith: Set<string>; bodies: Set<string>; saint: Set<string>; about: Set<string>;
+  occupations: Map<string, string>; offices: Map<string, string>; types: Map<string, { word: string; kind: string }>;
 };
 export const rulesOf = (s: WikidataSettings, keep: KeepRules, types: readonly (readonly string[])[] = []): Rules => {
   const map = (rows: readonly (readonly (string | undefined)[])[]): Map<string, string> => new Map(rows.map((r) => [r[0]!, r[2] ?? r[1]!]));
-  return { s, keep, communities: map(s.communities), orders: map(s.orders), general: new Set(s.general.map((r) => r[0])), faith: new Set(s.faith.map((r) => r[0])), bodies: new Set(s.communities.map((r) => r[1].toLowerCase())), saint: new Set(s.saint.map((r) => r[0])), about: new Set(s.about_dates.map((r) => r[0])),
-    occupations: map(s.occupations), offices: map(s.offices), types: new Map(types.map((r) => [r[0]!, r[1]!])) };
+  return { s, keep, communities: map(s.communities), wide: new Set(s.wide.map((r) => r[0])), orders: map(s.orders), general: new Set(s.general.map((r) => r[0])), faith: new Set(s.faith.map((r) => r[0])), bodies: new Set(s.communities.map((r) => r[1].toLowerCase())), saint: new Set(s.saint.map((r) => r[0])), about: new Set(s.about_dates.map((r) => r[0])),
+    occupations: map(s.occupations), offices: map(s.offices), types: new Map(types.map((r) => [r[0]!, { word: r[1]!, kind: r[3] ?? '' }])) };
 };
 
 const sourced = (x: unknown): boolean => Boolean(x && typeof x === 'object' && (x as { r?: number }).r);
@@ -147,6 +151,8 @@ const OLD = 1850;
 /** A date of an item. "Not before" and "not after" on the statement (P1319, P1326) mean that the year is not sure. */
 export function dated(e: WdEntity, about: Set<string>, ...props: string[]): DateV | undefined {
   const d = dateOf(e, about, ...props);
+  // "Some time in a thousand years" says nothing of a life or a building.
+  if (d?.p === 'millennium') return undefined;
   if (!d || COARSE.has(d.p ?? '')) return d;
   const p = props.find((x) => (e.c[x] ?? []).length);
   const q = p ? quals(best(e, p)[0]) : {};
@@ -186,6 +192,8 @@ export function plainName(t: string, lang: string, honours: Record<string, strin
   for (let i = 0; i < 3; i++) { const next = out.replace(new RegExp(`^(?:${pattern})`, 'iu'), '').trim(); if (next === out || !next) break; out = next; }
   return out;
 }
+
+const within = (t: string, lang: string, honours: Record<string, string>): boolean => { const p = honours[lang]; return p !== undefined && new RegExp(`(?<![\\p{L}])(?:${p})`, 'iu').test(plainName(t, lang, honours)); };
 
 export type Built = { rec: Rec; f: string; raw: string[]; words: FlagText[]; reads: string[] };
 export type Context = {
@@ -228,6 +236,9 @@ const years = (x: unknown): { from?: number; to?: number } => { const q = quals(
 const span = ({ from, to }: { from?: number; to?: number }): string | undefined => (from === undefined && to === undefined ? undefined : `${from ?? ''}/${to ?? ''}`);
 const NUMBER = /(?<![\p{L}\p{N}])Q\d+(?![\p{L}\p{N}])/u;
 
+/** The last word of "Oriental Orthodox bishop", where the settings know it as a work. */
+export const plainWork = (word: string, plain: readonly string[]): string => plain.find((w) => word.toLowerCase().endsWith(` ${w}`)) ?? word;
+
 /** The slugs that an item can have, the best one first. A name that two people bear gets the year of the death, and not a counted number. */
 export function slugsOf(label: string, start?: DateV, end?: DateV): string[] {
   const s = slugify(label), y = (end ?? start)?.y;
@@ -244,12 +255,14 @@ export function namesOf(e: WdEntity, cls: string, last: number | undefined, x: P
   const plain = (t: string, lang: string): string => (cls === 'person' ? plainName(t, lang, s.honours) : t);
   const label = plain(found.label.t, 'en');
   const names: Name[] = [], seen = new Set([label.toLowerCase()]), of = new Map<string, number>();
-  const put = (t: string, lang: string, type?: string): boolean => { const p = plain(t, lang), k = p.toLowerCase(); if (!p || seen.has(k) || /[|<>]|\.$/.test(p) || NUMBER.test(p)) return false; seen.add(k); names.push({ t: p, lang, ...(type ? { type } : {}) }); return true; };
+  const put = (t: string, lang: string, type?: string): boolean => { const p = plain(t, lang), k = p.toLowerCase(); if (!p || seen.has(k) || /[|<>[\]{}]|\.$/.test(p) || NUMBER.test(p)) return false; seen.add(k); names.push({ t: p, lang, ...(type ? { type } : {}) }); return true; };
   for (const n of found.names) put(n.t, n.lang);
   for (const n of found.more) put(n.t, n.lang, 'native');
   // Another name of an event or of a building is often the word of one side for it. It waits for the hand that says whose word it is.
   if (cls === 'person') for (const n of found.aliases) {
     const have = [label, ...names.filter((m) => m.lang === n.lang).map((m) => m.t)];
+    // "Charles, Saint Borromeo" is a line of a catalogue, and an honour inside a name is the claim that the label leaves out.
+    if (/[,،]/.test(n.t) || within(n.t, n.lang, s.honours)) { x.count('other names with a comma or an honour in them'); continue; }
     if (!have.some((h) => related(h, n.t))) { x.count('other names that share no word with the name'); continue; }
     if ((of.get(n.lang) ?? 0) < (n.lang === 'en' ? s.aliases.en : s.aliases.other) && put(n.t, n.lang, 'variant')) of.set(n.lang, (of.get(n.lang) ?? 0) + 1);
   }
@@ -267,11 +280,13 @@ export function buildRecord(e: WdEntity, chosen: { id: string; kind: string; lab
   const alive = cls === 'person' && living(e, r);
 
   // What the building is, in the word of the type: "cathedral" says more than the kind "church".
-  if (cls === 'monument') for (const t of ids(e, 'P31')) { const word = r.types.get(t); if (word && !r.general.has(t) && word !== chosen.kind && !new RegExp(`^${chosen.kind}(?: building)?$`, 'i').test(word)) fact('type', word); }
+  if (cls === 'monument') for (const t of ids(e, 'P31')) { const { word, kind } = r.types.get(t) ?? {}; if (word && kind === chosen.kind && !r.general.has(t) && word !== chosen.kind && !new RegExp(`^${chosen.kind}(?: building)?$`, 'i').test(word)) fact('type', word); }
 
   // The community. For a person only a statement with a source counts, and the count says how many had none.
+  const said = best(e, 'P140').filter((s) => cls !== 'person' || (sourced(s) && !doubted(s))).map((s) => val<string>(s)), narrow = said.some((q) => r.communities.has(q) && !r.wide.has(q));
   if (!alive) for (const s of best(e, 'P140')) {
     const q = val<string>(s), word = r.communities.get(q);
+    if (narrow && r.wide.has(q)) continue;
     if (!word) { if (typeof q === 'string') x.count(`religion or church of a ${cls} that the settings do not name`); continue; }
     if (cls === 'person' && !sourced(s)) { x.count('church of a person without a source on the statement'); continue; }
     if (doubted(s)) { x.count('church with a word of doubt'); continue; }
@@ -296,7 +311,7 @@ for (const [p, k] of [['P411', 'kept as a saint by'], ['P841', 'feast day kept b
   if (cls === 'person') {
     const work = new Set<string>();
     for (const s of best(e, 'P106')) {
-      const q = val<string>(s), raw = r.occupations.get(q) ?? nameOf(q);
+      const q = val<string>(s), full = r.occupations.get(q) ?? nameOf(q), raw = full && plainWork(full, r.s.plain_work);
       if (!raw) { x.count('occupation without a name in the harvest or in the settings'); continue; }
       if (r.occupations.has(q)) nameOf(q);
       const word = x.value('occupation', raw, id);
@@ -324,15 +339,12 @@ for (const [p, k] of [['P411', 'kept as a saint by'], ['P841', 'feast day kept b
     }
   }
 
-  // Where it stands. Two points far from each other are no exact place.
+  // Where it stands. Two points far from each other are no exact place. The point of an event is that of its city: it comes with the places, or twenty councils stand on one dot.
   let geo: [number, number] | undefined, geop: Rec['geop'];
-  if (cls !== 'person') {
+  if (cls === 'monument') {
     const all = best(e, 'P625');
     geo = pointOf(all, () => true);
-    if (geo) {
-      const rough = all.some((s) => { const g = val<[number, number]>(s); return (Array.isArray(g) && distanceKm(g, geo!) > 1) || (s as { pr?: number }).pr !== undefined; });
-      geop = rough || cls === 'event' ? 'approx' : 'exact';
-    }
+    if (geo) geop = all.some((s) => { const g = val<[number, number]>(s); return (Array.isArray(g) && distanceKm(g, geo!) > 1) || (s as { pr?: number }).pr !== undefined; }) ? 'approx' : 'exact';
   }
   const text = (p: string): string | undefined => { const v = val<unknown>(best(e, p)[0]); return typeof v === 'string' && v.trim() ? v.trim() : undefined; };
   const ext: Record<string, string> = { wikidata: e.q };
@@ -348,8 +360,8 @@ for (const [p, k] of [['P411', 'kept as a saint by'], ['P841', 'feast day kept b
     prov: { by: x.by, v: x.v },
     ...(p18 || cat ? { x: { ...(p18 ? { p18: p18.replace(/^File:/, '') } : {}), ...(cat ? { commonscat: cat.replace(/^Category:/, '') } : {}) } } : {}),
   };
-  const said = [rec.label, ...(rec.names ?? []).map((n) => n.t), ...facts.map((y) => String(y.v))];
-  if (said.some((t) => NUMBER.test(t))) throw new Error(`${id}: a number of Wikidata stands in a name or a fact`);
+  const printed = [rec.label, ...(rec.names ?? []).map((n) => n.t), ...facts.map((y) => String(y.v))];
+  if (printed.some((t) => NUMBER.test(t))) throw new Error(`${id}: a number of Wikidata stands in a name or a fact`);
   reads.delete(f);
   return { rec, f, raw: [e.den, e.dar].filter((d): d is string => Boolean(d)), words: [{ title: rec.label }, ...ids(e, 'P31').flatMap((t) => { const w = x.label(t)?.t; return w ? [{ name: w }] : []; })], reads: [...reads].sort() };
 }

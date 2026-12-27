@@ -13,12 +13,12 @@ import { TestMuseum } from './lib/ingest-museum.ts';
 import { item, LANGUAGES, packed, PART, T, type Made } from './lib/wikidata.ts';
 
 // The made-up religion: two churches, an order, and a church of another religion.
-const EAST = 'Q90001001', WEST = 'Q90001002', ORDER = 'Q90001003', OTHER_FAITH = 'Q90001004', FAITH = 'Q90001005', SAINT = 'Q90001006', ABOUT = 'Q90001007', POTTER = 'Q90001008', PRIEST = 'Q90001009', BISHOP = 'Q90001010', SEE = 'Q90001011';
+const EAST = 'Q90001001', WEST = 'Q90001002', ORDER = 'Q90001003', OTHER_FAITH = 'Q90001004', FAITH = 'Q90001005', SAINT = 'Q90001006', ABOUT = 'Q90001007', POTTER = 'Q90001008', PRIEST = 'Q90001009', BISHOP = 'Q90001010', SEE = 'Q90001011', WIDE = 'Q90001012', CURATE = 'Q90001013';
 const settings: WikidataSettings = {
   v: 1, about: 'Testland', name_languages: { en: ['Latn'], ar: ['Arab'], fr: ['Latn'] }, aliases: { en: 2, other: 1 },
-  communities: [[EAST, 'Church of the East Bank'], [WEST, 'Church of the West Bank']], orders: [[ORDER, 'Order of the Reed']], general: [[T.monastery, 'monastery']], faith: [[FAITH, 'Testism']], own_kinds: ['church', 'council'],
+  communities: [[EAST, 'Church of the East Bank'], [WEST, 'Church of the West Bank'], [WIDE, 'Reed Churches']], wide: [[WIDE, 'Reed Churches']], orders: [[ORDER, 'Order of the Reed']], general: [[T.monastery, 'monastery']], faith: [[FAITH, 'Testism']], own_kinds: ['church', 'council'],
   saint: [[SAINT, 'saint']], honours: { en: '(?:saint|st\\.?)\\s+(?=\\p{Lu})', ar: '(?:القديس)\\s+' }, about_dates: [[ABOUT, 'about']],
-  occupations: [[POTTER, 'potter'], [PRIEST, 'East Bank priest', 'priest']], offices: [[BISHOP, 'bishop']], records: [],
+  occupations: [[POTTER, 'potter'], [PRIEST, 'East Bank priest', 'priest'], [CURATE, 'West Bank priest']], offices: [[BISHOP, 'bishop']], plain_work: ['priest'], records: [],
 };
 const NAMES: Record<string, string> = { [EAST]: 'Church of the East Bank', [WEST]: 'Church of the West Bank', [ORDER]: 'Order of the Reed', [T.church]: 'church building', [T.monastery]: 'monastery', [T.human]: 'human', [POTTER]: 'potter' };
 const labels = new Map(Object.entries(NAMES).map(([q, en]) => [q, { q, en, P31: [] as string[] }]));
@@ -50,6 +50,19 @@ test('the record of a tradition takes the place of its name', () => {
   const { rec, facts } = made(man('Q90000001', 'Ana of Reedford', { P140: [[EAST, REF]] }), { record: (q) => (q === EAST ? 'tradition/east-bank' : undefined) });
   assert.deepEqual(rec.rel, [['member_of', 'tradition/east-bank']]);
   assert.deepEqual(facts, []);
+});
+
+test('the name for many churches gives way to the name of one', () => {
+  const of = (...q: string[]) => made(man('Q90000001', 'Ana', { P140: q.map((x) => [x, REF] as never) })).facts;
+  assert.deepEqual(of(WIDE, EAST), ['church or tradition: Church of the East Bank']);
+  assert.deepEqual(of(WIDE), ['church or tradition: Reed Churches']);
+  assert.deepEqual(made(man('Q90000001', 'Ana', { P140: [[WIDE, REF], EAST] })).facts, ['church or tradition: Reed Churches']);
+});
+
+test('a work that names a church is printed as the plain work, and an honour never comes in by another name', () => {
+  assert.deepEqual(made(man('Q90000001', 'Ana', { P106: [CURATE] })).facts, ['occupation: priest']);
+  const { rec } = made(man('Q90000001', 'Ana Reedford', {}, { al: { en: ['Ana, Saint Reedford', 'Mother Saint Ana Reedford', 'Ana of Reedford'] } }));
+  assert.deepEqual((rec.names ?? []).map((n) => n.t), ['Ana of Reedford']);
 });
 
 test('"saint" names the churches that keep the person, and the label is the plain name', () => {
@@ -100,6 +113,7 @@ test('a date keeps its doubt, and two dates that cannot be are left out', () => 
   assert.equal(of({ P570: [[{ t: '+0461-00-00' }, { q: { P1480: ABOUT } }]] }).end!.p, 'circa');
   assert.equal(of({ P570: [[{ t: '+0461-00-00' }, { q: { P1319: { t: '+0455-00-00' } } }]] }).end!.p, 'circa');
   assert.equal(of({ P570: [{ t: '+0500-00-00', p: 7 }] }).end!.p, 'century');
+  assert.deepEqual(of({ P569: [{ t: '+0900-00-00', p: 6 }], P570: [{ t: '+0985-00-00' }] }), { end: { y: 985, p: 'year' } });
   assert.ok(of({ P569: [{ t: '+1200-00-00' }], P570: [{ t: '+1100-00-00' }] }).wrong);
   assert.deepEqual(of({ P569: [{ t: '+0700-00-00', p: 7 }], P570: [{ t: '+0657-00-00' }] }), { end: { y: 657, p: 'year' } });
   assert.equal(of({ P585: [{ t: '+0325-00-00' }] }, 'event').start!.y, 325);
@@ -144,8 +158,8 @@ test('the settings and the list are refused with their faults', () => {
 const cand = (n: number, more: Partial<Candidate> = {}): Candidate => ({ q: `Q${n}`, label: `P${n}`, cls: 'person', score: 0, statements: 1, churches: [], orders: [], types: [], occupations: [], offices: [], countries: [], woman: false, man: true, close: true, ...more });
 test('the rows take turns: a small church stands beside a large one, and what a row names comes first', () => {
   const all = [...Array.from({ length: 50 }, (_, i) => cand(i + 1, { churches: ['Qlarge'], score: 100 })), cand(90, { churches: ['Qsmall'] }), cand(91, { churches: ['Qlarge'] })];
-  const rows: Row[] = [{ row: 'large', churches: [['Qlarge', '']], take: [['Q91', '']] }, { row: 'small', churches: [['Qsmall', '']] }];
-  assert.deepEqual(pick(all, rows, 'person', 3).map((p) => [p.q, p.for]), [['Q91', 'large'], ['Q90', 'small'], ['Q1', 'large']]);
+  const rows: Row[] = [{ row: 'large', churches: [['Qlarge', '']], take: [['Q91', ''], ['Q50', '']] }, { row: 'small', churches: [['Qsmall', '']] }];
+  assert.deepEqual(pick(all, rows, 'person', 4).map((p) => [p.q, p.for]), [['Q91', 'large'], ['Q50', 'large'], ['Q1', 'large'], ['Q90', 'small']]);
   assert.equal(pick(all, rows, 'person', 100).length, 52);
   assert.deepEqual(pick(all, rows, 'monument', 5), []);
 });

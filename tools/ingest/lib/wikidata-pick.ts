@@ -69,11 +69,13 @@ export function pick(all: readonly Candidate[], rows: readonly Row[], cls: strin
   // An item of a place or a time that has been served waits: its number counts for less with each that came before.
   const weight = (c: Candidate): number => places(c).reduce((w, p) => w / (1 + (seen.get(p) ?? 0) / (p.startsWith('century') ? 10 : 2)), (c.score + 1) / (c.close ? 1 : 4));
   const better = (a: Candidate, b: Candidate): boolean => { const [x, y] = [weight(a), weight(b)]; return x !== y ? x > y : a.statements !== b.statements ? a.statements > b.statements : Number(a.q.slice(1)) < Number(b.q.slice(1)); };
-  for (let moved = true; moved && out.length < target;) {
+  // First all that the rows name, then the others: a row with five names must not lose the last ones because its turns run out.
+  for (const named of [true, false]) for (let moved = true; moved && out.length < target;) {
     moved = false;
     for (const o of own) {
       if (out.length >= target) break;
       let next = o.take.find((c) => !taken.has(c.q));
+      if (named !== (next !== undefined)) continue;
       if (!next) {
         const free = o.rest.filter((c) => !taken.has(c.q));
         const women = cls === 'person' && (o.given + 1) % 3 === 0 && o.women * 3 <= o.given ? free.filter((c) => c.woman) : [];

@@ -9,6 +9,7 @@ import { closeSync, existsSync, lstatSync, openSync, readdirSync, readFileSync, 
 import { basename, join, posix, sep } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { RAW } from '../../lib/paths.ts';
+import type { StatesMemory } from './states-memory.ts';
 
 /** The fields that every line of a finished file has (section 2 of the contract), and what a harvester adds. */
 export type ManifestLine = {
@@ -212,29 +213,42 @@ export function fileIn(raw: string, path: string): string | undefined {
   }
   return undefined;
 }
-/** Says of each line how its file stands. A folder is resolved once, a file only when it is a link: a slow disk is asked once for each file. */
-export function fileStates(raw: string): (line: Pick<ManifestLine, 'local_path' | 'file_size_bytes'>) => FileState {
+export type FileStates = ((line: Pick<ManifestLine, 'local_path' | 'file_size_bytes'>) => FileState) & { /** Whether a folder is there and no link. It is asked once. */ plain(dir: string): boolean };
+/**
+ * Says of each line how its file stands. A folder is resolved once, a file only when it is a link: a slow disk is asked once for each file.
+ * With a memory a finished file is not asked again within the limit; its folder is, and every other answer too.
+ */
+export function fileStates(raw: string, memory?: StatesMemory): FileStates {
   const folders = new Map<string, boolean>();
   const plain = (dir: string): boolean => {
     let ok = folders.get(dir);
     if (ok === undefined) { try { ok = fileIn(raw, dir) !== undefined && !lstatSync(join(raw, dir)).isSymbolicLink(); } catch { ok = false; } folders.set(dir, ok); }
     return ok;
   };
-  return (line) => {
+  const state = (line: Pick<ManifestLine, 'local_path' | 'file_size_bytes'>): FileState => {
     const path = pathKey(line.local_path);
     const dir = posix.dirname(path);
+    const at = memory?.now() ?? 0;
     try {
       if (dir === '.' || plain(dir)) {
+        if (memory?.finished(path, line.file_size_bytes)) return 'finished';
         const s = lstatSync(join(raw, path));
-        if (!s.isSymbolicLink()) return !s.isFile() ? 'missing' : s.size === line.file_size_bytes ? 'finished' : 'otherSize';
+        if (!s.isSymbolicLink()) {
+          const is = !s.isFile() ? 'missing' : s.size === line.file_size_bytes ? 'finished' : 'otherSize';
+          memory?.saw(path, at, is === 'finished' ? s.size : undefined);
+          return is;
+        }
       }
     } catch { /* The long way says why. */ }
+    // What is found on the long way, through a link or in another form of the letters, is never remembered.
+    memory?.saw(path, at);
     try {
       const file = fileIn(raw, path);
       const s = file === undefined ? undefined : statSync(file);
       return !s?.isFile() ? 'missing' : s.size === line.file_size_bytes ? 'finished' : 'otherSize';
     } catch { return 'outside'; }
   };
+  return Object.assign(state, { plain });
 }
 /** How the file of one line stands. */
 export const fileState = (line: ManifestLine, raw: string): FileState => fileStates(raw)(line);

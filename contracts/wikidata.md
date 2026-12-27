@@ -24,16 +24,27 @@ Where this section and a later one differ, this one counts.
 | `ingest/wikidata-rows.json` | what the chooser asks for each row of the must-have list, how many of each class, the regions, and items that somebody read and left out with the reason |
 | `ingest/selected/wikidata-ids.json` | the list: number, label, class, and the row or the record that asks for it. The chooser writes it; the importer reads nothing else |
 | `schema/wikidata-types.json`, `schema/values.json` | what the museum adds to the tables of the engine |
+| `schema/record-fixes.json` | single names and statements of an item that somebody read and left out, with the reason |
 | `ingest/reports/wikidata.md` | what was left out, in numbers and by reason. No item is named |
 
 Each number in a settings file stands beside its name. The name must be the one of the harvest: a wrong number stops the run.
 
 **How to choose.** `museum`'s two tools, in this order: `tools/ingest/wikidata-compact.ts` (the harvest in one small file in the work folder), then `tools/ingest/wikidata-choose.ts --write`.
-The rows take turns. Each gives first what it names itself, then the item that most other items name (kinship does not count). A country or a century that was served waits, and every third person of a row is a
+The rows take turns. First all that the rows name themselves (`take`) comes in; then each gives the item that most other items name (kinship does not count). A country or a century that was served waits, and every third person of a row is a
 woman where it has one. The number of Wikipedias is never asked. Nobody whom the private lists, the hard block or the caution rule holds back gets into the list; the tool says how many.
 
 **What an item must prove.** An item that names another religion, and no community or order of the settings, is left out. A building or an event whose type says no religion needs a statement that names a
 community, an order or the religion. A building with the name of a whole church is left out: Wikidata types some churches of many congregations as a "church building".
+
+**Settings that are easy to miss** (`ingest/wikidata.json`). `wide`: communities that are not printed where the item also names a narrower one. `faith`: the religion itself; it proves that an item belongs
+here, and is not printed as a church. `plain_work`: the works that an occupation with the name of a church is printed as. `own_kinds`: the kinds that say the religion by themselves. `records`: items of which
+the museum has a record from another step; relations lead there, and the chooser does not take them.
+
+**Where a thing stands.** A building has the point of its item. An event has none: Wikidata's point is often that of a town of today.
+
+**Names and dates that are skipped.** An alias with a comma, a bracket or an honour inside; a date that is known only to a thousand years; a rough beginning that would lie after an exact end.
+
+**A record without a page.** Most records have no picture, account or place yet, so the floor gives them no page. They have a row, without a link, in the lists (`site/design/layout.ts`).
 
 **What is printed, and what is not.**
 

@@ -89,7 +89,7 @@ export function leftOutReader(rows: string[][] = fixesFile().leftOut) {
           delete e.den;
         } else if (prop === 'name') {
           // A name of somebody else among the names of the entity.
-          const all = () => [e.ar, ...(e.aar ?? []), ...(e.aen ?? [])].filter((x) => x !== undefined).length;
+          const all = () => [e.ar, ...(e.aar ?? []), ...(e.aen ?? []), ...Object.values(e.l ?? {}), ...Object.values(e.al ?? {}).flat()].filter((x) => x !== undefined).length;
           const before = all();
           if (e.ar === value) delete e.ar;
           if (e.aar) e.aar = e.aar.filter((x) => x !== value);

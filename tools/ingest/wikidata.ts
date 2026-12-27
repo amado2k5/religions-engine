@@ -47,7 +47,7 @@ function rowFaults(l: ChosenList): string[] {
 export function nameFaults(s: WikidataSettings, label: (q: string) => string | undefined): { wrong: string[]; unread: number } {
   const wrong: string[] = [];
   let unread = 0;
-  for (const key of ['communities', 'orders', 'general', 'saint', 'about_dates', 'occupations', 'offices', 'records'] as const) for (const [q, name] of s[key] as Named[]) {
+  for (const key of ['communities', 'wide', 'orders', 'general', 'saint', 'about_dates', 'occupations', 'offices', 'records'] as const) for (const [q, name] of s[key] as Named[]) {
     const have = label(q);
     if (have === undefined) unread++;
     else if (have !== name) wrong.push(`"${key}": ${q} is "${have}" in the harvest, and the settings call it "${name}"`);
@@ -106,7 +106,7 @@ export const importer: Importer = {
 
     // First every id, then the records: a relation can lead to an item that comes later in the list.
     const ready: { e: WdEntity; id: string; kind: string; label: string; names: NonNullable<Rec['names']> }[] = [];
-    // A record that a later step makes can be named here too: the relation waits for it (lib/shards.ts).
+    // A record that a later step makes can be named here too: the relation waits for it.
     const recordOf = new Map(settings.records.map((r) => [r[0], r[2]]));
     for (const c of list.items) {
       const e = items.get(c.q);

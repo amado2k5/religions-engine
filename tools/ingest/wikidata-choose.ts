@@ -41,12 +41,13 @@ export function choose(): { list: ChosenList; out: Map<string, number>; empty: s
   for (const e of entities) keep.asked.add(e.q);
   const score = namedBy(entities), honoured = honouredBy(entities);
   const work = new Set(rows.work.map((r) => r[0])), offices = new Set(settings.offices.map((r) => r[0])), named = new Set(rows.rows.flatMap((r) => (r.take ?? []).map((x) => x[0])));
-  const left = new Map(rows.leave.map((r) => [r[0], r[1]]));
+  const held = new Set(settings.records.map((r) => r[0])), left = new Map(rows.leave.map((r) => [r[0], r[1]]));
   // What others name as their religion is a church of many congregations, and what others name as their type is a type: neither is one building.
   const notOne = new Set(entities.flatMap((e) => [...ids(e, 'P140'), ...ids(e, 'P31')]));
   const out = new Map<string, number>(), all = new Map<string, Candidate>();
   const leave = (why: string): void => { out.set(why, (out.get(why) ?? 0) + 1); };
   const asked = (e: WdEntity): void => {
+    if (held.has(e.q)) return leave('the museum has a record of it from another step');
     if (left.has(e.q)) return leave('read, and not what its type says ("leave")');
     const j = judge(e, rules);
     if (!j.keep) return leave(j.why);
