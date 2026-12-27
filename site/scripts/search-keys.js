@@ -98,6 +98,7 @@ const cuts = new Map();
 // The rules in use. `useRules` sets them once for a build and once for a page.
 let letters = (s) => s;
 let sounds = null;
+let drops = false;
 let article = null;
 let lists = Object.fromEntries(LISTS.map((k) => [k, new Set()]));
 let paths = {};
@@ -126,6 +127,7 @@ export function useRules(rules) {
   }
   letters = folder(joined.letters, false);
   sounds = joined.sounds.length ? folder(joined.sounds, true) : null;
+  drops = joined.sounds.some((g) => g.includes('') && g.some((m) => m && !m.endsWith('$')));
   article = rules.article ? { alone: new RegExp(`^${literal(norm(rules.article.word))}(?=..)`, 'u'), after: new RegExp(`^[${literal(norm(rules.article.after ?? ''))}]?${literal(norm(rules.article.word))}(?=..)`, 'u') } : null;
   lists = Object.fromEntries(LISTS.map((k) => [k, new Set()]));
   for (const id of rules.words ?? []) if (!Object.hasOwn(WORDS, id)) throw new Error(`schema/search.json names the words "${id}"; the engine has: ${Object.keys(WORDS).join(', ')}`);
@@ -223,6 +225,15 @@ const LATIN = /^[a-z0-9]+$/;
 export function skeleton(word) {
   if (!sounds || !LATIN.test(word) || !/[a-z]/.test(word)) return '';
   return sounds(word).replace(/(.)\1+/g, '$1');
+}
+
+/**
+ * A word of a text as it sounds, by the folds of the museum in Latin letters; another word stays as it is. `start`: only its first letters matter, so
+ * nothing is left out at its end; where the museum leaves out vowels, the first letters are taken as they are written.
+ */
+export function soundOf(word, start = false) {
+  if (!sounds || !LATIN.test(word) || !/[a-z]/.test(word) || (start && drops)) return word;
+  return start ? sounds(`${word}\u0001`).replace('\u0001', '') : sounds(word);
 }
 
 /** The skeletons of a cut name that are long enough to look up. A name of short words only ("Mit Abu El Kom") has one: that of its words as one. */
@@ -576,12 +587,14 @@ export function statusOf(last, S, scope) {
   // The sentences for headings have no full stop: the line adds it before the words on the one kind.
   const only = scope ? `. ${S.scope}` : '';
   if (last.failed) return S.failed;
-  if (last.short) return S.short;
+  if (last.short) return last.lines ? say(S.linesOnly, q) : S.short;
   const n = last.hits.length;
   if (n) return say(n === 1 ? S.one : S.many, n, last.as ?? q) + only;
   if (last.loose.length) return say(S.similarOnly, q) + (only || '.');
   if (last.texts?.hits.length) return say(S.textsOnly, q);
+  if (last.lines) return say(S.linesOnly, q);
   if (last.guide) return last.guide[0];
+  if (last.unread) return S.linesFailed;
   // The texts are looked up after the names: until they are here, the page does not say that it found nothing.
   if (!last.done) return '';
   return say(scope ? S.scopeNone : S.none, q) + only;

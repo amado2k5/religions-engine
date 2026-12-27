@@ -10,11 +10,15 @@
 //
 // It fails closed: when the script cannot be fetched, or the list cannot be found in it, the answer is no.
 import { isMain, parseArgs } from './lib/args.mjs';
-import { USER_AGENT, hosting, museumOf } from './lib/environments.mjs';
+import { BUCKETS, USER_AGENT, hosting, museumOf } from './lib/environments.mjs';
 import { TEST_MUSEUM } from './lib/guard.mjs';
 import { sleep, withRetry } from './lib/pool.mjs';
 
 export const CLEANUP = 'https://raw.githubusercontent.com/amado2k5/islam-museum/main/scripts/r2-cleanup.mjs';
+/** Our own two buckets, which islam.museum's cleanup does not know. */
+export const OWN_BUCKETS = Object.freeze(['religion-museums', 'religion-museums-test']);
+/** True when a museum of this engine lies in any other bucket (registry/countries.json): then the question is asked. */
+export const sharesBuckets = (buckets = BUCKETS) => buckets.length === 0 || buckets.some((b) => !OWN_BUCKETS.includes(b));
 const USAGE = 'usage: node tools/deploy/protected-folder.mjs [--country <slug>]';
 
 /** The folders that the cleanup spares: the texts of `const SEPARATE = new Set([ … ])`. Throws when it is not plainly there. */
@@ -46,8 +50,9 @@ export async function assertProtected(slug, { fetch: get = globalThis.fetch, pau
   return folder;
 }
 
-export async function main(argv, { log = console.log, fetch, pause } = {}) {
+export async function main(argv, { log = console.log, fetch, pause, buckets = BUCKETS } = {}) {
   const { slug } = museumOf(parseArgs(argv, { values: ['country'] }).country);
+  if (!sharesBuckets(buckets)) { log(`The files of ${slug} lie in our own bucket, and the cleanup of islam.museum does not read it.`); return; }
   const folder = await assertProtected(slug, { ...(fetch ? { fetch } : {}), ...(pause ? { pause } : {}) });
   log(`The cleanup of islam.museum spares the folder ${folder}/.`);
 }
@@ -55,10 +60,10 @@ export async function main(argv, { log = console.log, fetch, pause } = {}) {
 /** The same question among the launch checks. The test museum of the engine has no folder in a real bucket. */
 export const protectedFolderCheck = {
   name: 'protected-folder',
-  about: "islam.museum's cleanup of the shared buckets spares the folder of this museum",
+  about: "islam.museum's cleanup of the shared buckets spares the folder of this museum, where the buckets are shared with it",
   async run(options = {}) {
     const { slug } = museumOf();
-    if (slug === TEST_MUSEUM) return [];
+    if (slug === TEST_MUSEUM || !sharesBuckets(options.buckets)) return [];
     try { await assertProtected(slug, options); return []; } catch (error) { return [{ message: error.message }]; }
   },
 };

@@ -6,7 +6,7 @@
 #   2. serves the build inside this run, in Cloudflare's own runtime, and asks every file there. Nothing is online yet;
 #   3. puts the same files on the four real addresses and asks every file there too. If that fails, production goes back
 #      to the version before. There are no test addresses (the founder, 27 December 2026).
-# It writes to no bucket and no database. It needs two secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
+# It writes to no bucket and no database. The pictures of the built museums must be in the bucket before (media.yml of each museum): the last check asks for them. It needs two secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
 name: Deploy the four museums
 
 on:
@@ -97,6 +97,28 @@ jobs:
           set -euo pipefail
           gh release download "$PICTURES_TAG" -R "$GITHUB_REPOSITORY" -p pictures.tar.gz -D "$RUNNER_TEMP"
           mkdir -p pictures && tar -xzf "$RUNNER_TEMP/pictures.tar.gz" -C pictures --no-same-owner
+
+      # A museum that common-worker/sites.json calls "dist" is built from its records here, by the version of the engine that it is pinned to, and passes its
+      # own checks first. Its pictures are not in this run: they stand in the bucket (media.yml of the museum).
+      - name: Build the museums from their records
+        working-directory: .
+        run: |
+          set -euo pipefail
+          for m in christianity judaism hinduism buddhism; do
+            if [ "$(jq -r --arg m "$m" '.[$m]' religions-engine/common-worker/sites.json)" != dist ]; then echo "$m: its first pages, nothing to build"; continue; fi
+            pin=$(jq -r '.engine.sha' "$m-museum/museum.json")
+            if ! printf '%s' "$pin" | grep -qE '^[0-9a-f]{40}$'; then echo "::error::$m: museum.json names no commit of the engine"; exit 1; fi
+            if [ ! -d "engines/$pin" ]; then
+              git init -q "engines/$pin"
+              git -C "engines/$pin" fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$pin"
+              git -C "engines/$pin" checkout -q FETCH_HEAD
+              (cd "engines/$pin" && npm ci --no-audit --no-fund --silent)
+            fi
+            ln -s "../engines/$pin" "$m-museum/.engine"
+            echo "::group::$m"
+            (cd "$m-museum" && node .engine/bin/museum.ts check && node .engine/bin/museum.ts build && node .engine/bin/museum.ts check:built)
+            echo "::endgroup::"
+          done
 
       - name: Build
         run: node tools/build.mjs
