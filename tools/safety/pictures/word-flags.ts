@@ -5,6 +5,7 @@ import { isHumanRemains, prophetWords } from '../../ingest/lib/flags.ts';
 import type { Marks } from '../../ingest/lib/no-depiction.ts';
 import type { Rec } from '../../ingest/lib/types.ts';
 import { indexNames, loadNames, type NameIndex } from '../never-shown/names.ts';
+import { onlyMuhammad, withoutOpened } from '../figures.ts';
 import { normalise } from '../normalise.ts';
 import { closedRecords, showsClosed, type Closed } from './closed.ts';
 import { isNaash, ofTheDead, withoutNotHuman } from './short-words.ts';
@@ -82,7 +83,7 @@ export const howToClear = (id: string, flag: string): string => `Where the word 
 export function candidates(rec: Pick<Rec, 'label' | 'desc' | 'names' | 'facts' | 'x'>): { flag: string; field: string; said: string }[] {
   const texts = wordsOf(rec).map((w) => ({ ...w, text: w.text.replace(/[\u2018\u2019`]/g, "'").replace(NAMED_AFTER, ' ') }));
   return CANDIDATES.flatMap(({ flag, words }) => {
-    for (const { field, text } of texts) { const said = words.exec(text)?.[0] ?? (flag === 'human-remains' ? remainsWord(text) : undefined); if (said) return [{ flag, field, said }]; }
+    for (const { field, text } of texts) { const said = words.exec(flag === 'prophet-depiction' ? withoutOpened(text) : text)?.[0] ?? (flag === 'human-remains' ? remainsWord(text) : undefined); if (said) return [{ flag, field, said }]; }
     return [];
   });
 }
@@ -109,7 +110,7 @@ export function missingFlags(recs: readonly Seen[], marks: Pick<Marks, 'wikidata
   const remains = new Set<string>();
   for (const r of recs) {
     if (r.id.startsWith('person/')) {
-      const tag = wordsOf(r).find((w) => TERMS.test(w.field) && /^(?:prophets?|companions?|sahaba|ahl al-bayt|biblical figures?)$/i.test(w.text.trim()));
+      const tag = wordsOf(r).find((w) => TERMS.test(w.field) && (onlyMuhammad() ? /^(?:prophets? of islam|companions?|sahaba|ahl al-bayt)$/i : /^(?:prophets?|companions?|sahaba|ahl al-bayt|biblical figures?)$/i).test(w.text.trim()));
       const owed = never.get(r.id)?.owes;
       const why = owed?.replace(/^no-depiction: /, '') ?? (cleared.has(`${r.id} no-depiction`) ? undefined : tag && `its ${tag.field} is "${tag.text}"`);
       if (why) say(r, 'no-depiction', why);

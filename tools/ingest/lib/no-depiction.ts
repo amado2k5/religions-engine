@@ -9,6 +9,7 @@
 import { fixesFile } from './fixes.ts';
 import type { Rec } from './types.ts';
 import { schema } from '../../lib/schema.ts';
+import { onlyMuhammad, withoutOpened } from '../../safety/figures.ts';
 import { indexNames, listedAs, loadNames, type NameIndex } from '../../safety/never-shown/names.ts';
 import { lineFaults, type ReviewLine } from '../../safety/never-shown/review-line.ts';
 
@@ -29,7 +30,13 @@ export type Marks = {
 };
 
 export function loadMarks(): Marks {
-  return schema('no-depiction') as Marks;
+  const marks = schema('no-depiction') as Marks;
+  if (!onlyMuhammad()) return marks;
+  // The narrow rule (tools/safety/figures.ts): "prophet" and "biblical figure" close nobody; "prophet of Islam" and "companions of the Prophet" do. Of the
+  // persons named by hand, those of the Bible are open.
+  const open = new Set(['prophet', 'human biblical figure', 'biblical character']);
+  const bible = new Set(['Jacob in Islam', 'Joseph in Islam', 'Hagar']);
+  return { ...marks, wikidata: marks.wikidata.filter((w) => !open.has(w.label)), entities: marks.entities.filter((e) => !bible.has(e.label)) };
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -132,7 +139,7 @@ export function neverShown(rec: { flags?: string[] }): boolean {
  */
 export function unflaggedProphet(rec: Pick<Rec, 'id' | 'label' | 'desc' | 'flags'>): string | undefined {
   if (rec.flags?.includes('no-depiction')) return undefined;
-  const says = `${rec.label ?? ''}. ${rec.desc ?? ''}`;
+  const says = withoutOpened(`${rec.label ?? ''}. ${rec.desc ?? ''}`);
   const holy = /(?:^|\. )(?:Islamic |Biblical |Hebrew |Quranic |Qur'anic )?prophets?(?: and| in| of (?:Islam|God|Israel)|,|\.|$)|\bcompanion of (?:the prophet|muhammad)\b|\b(?:biblical|quranic|qur'anic) (?:figure|character|patriarch|matriarch)\b/i;
   return holy.test(says) ? `${rec.id}: "${rec.label}" is described as a prophet, a Companion or a figure of scripture and does not carry the flag no-depiction (schema/no-depiction.json)` : undefined;
 }

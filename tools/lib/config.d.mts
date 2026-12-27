@@ -24,7 +24,7 @@ export type MuseumConfig = {
    * How the museum shows human remains: "behind-notice" (the default: a notice and a blurred preview, after the review mark of two readers) or
    * "none" (no picture flagged `human-remains` is shown, linked, uploaded or put on a card, whatever review lines exist; the record keeps its text).
    */
-  pictures?: { human_remains?: 'behind-notice' | 'none' };
+  pictures?: { human_remains?: 'behind-notice' | 'none'; /** Whom the museum never shows (tools/safety/figures.ts); absent: every prophet of Islam. */ never_shown?: 'prophets' | 'muhammad-and-companions' };
   /** The folder of the harvest, where it is not on the drive of the harvest. */
   raw?: string;
   /** Whether a year of the Islamic calendar is computed beside a date. Absent: no. */

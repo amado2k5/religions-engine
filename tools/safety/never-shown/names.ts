@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ENGINE } from '../../lib/config.mjs';
+import { openedNames } from '../figures.ts';
 import { normalise } from '../normalise.ts';
 
 export const NAMES_FILE = 'schema/never-shown-names.json';
@@ -59,7 +60,8 @@ export function namesIn(line: string): string[] {
 }
 
 let held: NameList | undefined;
-export const loadNames = (): NameList => held ??= JSON.parse(readFileSync(join(ENGINE, NAMES_FILE), 'utf8')) as NameList;
+/** The list as the rule of this museum reads it (tools/safety/figures.ts). */
+export const loadNames = (): NameList => held ??= (() => { const all = JSON.parse(readFileSync(join(ENGINE, NAMES_FILE), 'utf8')) as NameList; return { ...all, list: openedNames(all.list) }; })();
 
 /** The list by its three keys. */
 export type NameIndex = { byWikidata: Map<string, Listed>; byIm: Map<string, Listed>; byName: Map<string, Listed[]>; longest: number };
