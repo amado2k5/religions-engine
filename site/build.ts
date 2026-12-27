@@ -8,7 +8,10 @@ import { pathToFileURL } from 'node:url';
 import { config } from '../tools/lib/config.mjs';
 import { ENGINE, ROOT } from '../tools/lib/paths.ts';
 import type { Ctx, Museum } from './kit/museum.ts';
+import { hasApi, setApiRecords } from './lib/api-address.ts';
+import { apiIds } from './lib/api.ts';
 import { buildAssets } from './lib/assets.ts';
+import { withFootLinks } from './lib/foot-links.ts';
 import { hasPage } from './lib/floor.ts';
 import { firstNames, guideFile, guides } from './lib/guides.ts';
 import { useStandsFor } from './lib/address.ts';
@@ -77,6 +80,9 @@ export async function build(o: BuildOptions = {}): Promise<{ pages: number; file
 
   const out = new Out(outDir);
   buildAssets(museum, out);
+  // A museum with the open API (`api` in registry/countries.json): each page leads to it at its foot, and the page of a record names the file of that record in its head.
+  if (hasApi()) out.finish = withFootLinks;
+  setApiRecords(hasApi() ? apiIds(store).map((id) => store.byId.get(id)!).filter((r) => hasPage(store, r)) : []);
   lap('assets');
 
   const counts: Record<string, number> = {};

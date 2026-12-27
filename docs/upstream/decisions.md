@@ -563,3 +563,80 @@ lock of the flags and the stamps of the import back too, because with today's st
 **Why.** The founder allowed the reading, and the check could not tell a page that a person may open from a site that shuts its door on everybody.
 
 **To reverse.** Take the word `"programs"` out of the rows; the check then refuses their pages again.
+
+<!-- Copied on 27 December 2026 with the changes of R-15 (UPSTREAM.md). Of E34 we took the closed test addresses alone (S70, S73); E36 is switched off (S71). E35 and E38 belong to parts that we do not have. -->
+
+## E34. A museum may open while it is still being filled, and UAT is closed (27 December 2026)
+
+**The founder's words.** "please deploy to production and stop deploying to uat ... all uploads must be done only to R2 production bucket and production url",
+and later: "then start media for all 8 then start actual production prod url deployment". This replaces point 7 of E32 ("Fill them first") and, for every
+new deploy, point 1 of E32 (preview addresses only).
+
+**Decided.**
+
+- A museum that opens before it is full says so in `museum.json`: `"opening": { "state": "filling", "since": "2026-12-27", "decided_by": "the founder", "robots": "open" }`.
+  All four words are needed, and there is no other state. Without the field everything is as before.
+- **The launch check** asks everything as before. In this state four checks, named one by one in `tools/check/launch.ts` (`MAY_WAIT`), may have open points of
+  fullness: `coverage`, `places-complete`, `ready` (stories, guides, people to start with, typed queries) and `registry` (a subject without its record here).
+  The points are printed and counted. What is broken in the same checks fails (no home page, no media index, a graph that does not fit, a faulty registry),
+  and so does every other check. A check that is added later never waits by itself.
+- **Every page says it** in one sentence above its content, with a link to `/about/`. The engine puts it in; no template changes. A museum may give its own words
+  (`filling.line` and `filling.about` in its `site/strings/en.json`). No search text, quotation or preview card has it, and the text that a second reader signs is the same.
+- **Crawlers may read from the first day.** The founder: "allow robots, crawlers, ai agents, open the door for anyone, like islam.museum, in the header also allow
+  ai", and asked about museums that are still being filled: "Open to all now. All robots may read from day one; each page says it is still being filled". So all eight say `"robots": "open"`: `X-Robots-Tag: all`, an open `robots.txt`, the
+  sitemap and IndexNow, as in a full museum. The switch stays: with `"closed"` the site Worker answers `noindex, nofollow`, `robots.txt` closes the site, and IndexNow is told nothing, with `announce_all` neither.
+- **Every open museum says it to AI crawlers too**, as islam.museum does: `Content-Signal: ai-train=yes, search=yes, ai-input=yes`, as a line of `robots.txt` and as a
+  header of the site Worker's answers. A closed host sends neither. The smoke test asks for all of this in both cases.
+- **UAT is closed for good.** Every run for it stops before anything is built or uploaded. The one place is `closed_environments` in `registry/countries.json`:
+  a later decision takes the line `uat` out, and nothing else has to change. Production is the default of the Media workflow and of the list deploy.
+
+**Why.** The founder wants the museums at their public addresses now. A visitor, and whoever reads with a program, is told on every page that it is not full yet.
+
+**To reverse.** For one museum: take `opening` out of its `museum.json`. The next deploy needs a launch check without an open point, and announces every page.
+To keep crawlers away until then: `"robots": "closed"`. For UAT: the line in `registry/countries.json`.
+
+## E36. Every museum has an open API and an MCP server (27 December 2026)
+
+**The founder's words.** "is there an open API for each of the museums being created, if not please create api and make sure the ai knows it exists for the website and make it accessible for the AI, the api should be like the islam museum api one."
+And later: "mention the API and mcp on the landing page bottom navigation and in any headers for AI to let the AI and crawlers know about them."
+
+**Decided.**
+
+- The engine builds the API for every museum, at the addresses and in the shapes of islam.museum. Where Egypt has another name for the same thing, a record has both names if they do not contradict. The differences are listed in
+  `docs/engineering/02-architecture.md`, section 7d.
+- It publishes what the open data publishes and nothing else. Read-only, no key, no account, any origin.
+- **A doubt of the source goes with the fact**, in every answer: the precision of a year, `cert` and `note` of a tie. So the graph database holds `cert` and `note` too. The second reader found that the first draft lost both.
+  The third reader found four more places: the note of a date ("before"), the way upward in a provenance, answers of more than 25 records, and the terms of borrowed words. An answer that leaves something out now names what, and how to ask for it.
+- **Unknown is closed.** A record that rests on a source whose licence nobody knows stops the build; it never comes out as CC0. Words of islam.museum are CC BY-SA 4.0 with credit until the founder answers.
+- It is named in the head, the footer and the `Link` header of every page, in `llms.txt`, in `robots.txt` and in `/.well-known/api-catalog`. The engine puts the two links into the footer; no template changes.
+- **One file for each record up to 4,096 records, then 4,096 packs.** A museum changes from one form to the other by itself.
+
+**Why this form of the records.** The numbers are for 50,000 records of 4.3 KB, the average of Turkey today:
+
+| | One file each | Packs of Egypt's form |
+|---|---|---|
+| Writes when the form of all answers changes | 50,000 | 4,096 |
+| Writes for one changed record with ten ties | about 11 and the lists | about 11 and the lists |
+| What the Worker reads for one record | 1 object of 4 KB | 2 reads, the second of 53 KB (112 KB at most) |
+| Time to find it there | none | 0.01 ms, far below the 10 ms of the free plan |
+| Proof after a deploy | the live file against the build | the live pack against the build, and the record inside it |
+
+Below 4,096 records the packs would be more files than the records: 4,096 instead of 120 in Turkey, and over the `max_writes` of 2,000 that seven museums have. So the limit is the number of the packs. A museum that comes near it needs a higher `max_writes`
+in any case: its pages alone are more. That is a line in its `museum.json`.
+
+**To reverse.** The packs: raise `PACK_FROM` in `workers/site/src/route.js`. The API: take `apiFiles` out of `site/lib/meta.ts` and the links out of `site/kit/head.ts`, `site/build.ts` and the site Worker. Programs that use it then break: a public address is a promise.
+
+## E37. An unclear licence is a closed one, and `x.facts_only` is proved (27 December 2026)
+
+**Decided.** After the second reader of order E-11, step 1:
+
+- The reader of licences gives the strictest licence of a line, never the first one; share-alike in any words is never CC0, CC BY or the ODbL; the version is the one beside the name. What nobody can sort is `unknown`.
+  This may close a line that a person would open ("CC BY 4.0, Museum of Commercial History"): a person then looks.
+- `x.facts_only` holds a closed list of what a bare fact is. A field that nobody thought of counts as words.
+- Words that a tool copied from a book under CC BY-SA take the record into the file of that licence. The sentences of a record that names its writer are the museum's own; without this line some 80 records that rest on Wikipedia or another source under CC BY-SA could have changed their file.
+- The descriptions of islam.museum are treated as CC BY-SA 4.0, the stricter of two readings, until the founder answers (`docs/work-orders/QUESTIONS.md`).
+
+**Proof on real data.** The 340,298 lines of the manifests and catalogues of the eight museums have 1,711 different statements. The new reader answers 4 of them otherwise: 26 lines of the OpenSyria data set (`cc0` before, `cc-by` now, and
+no longer copied until the class of the harvest is right), 2 withdrawn lines, and 2 notes of a catalogue. All 618 records keep their class, their terms and their data file.
+
+**To reverse.** The rules stand in `tools/ingest/lib/licence.ts`, `tools/ingest/lib/words-of.ts` and `site/lib/licence.ts`. This decision was made by Claude Opus 5.6; the founder has not looked at it.

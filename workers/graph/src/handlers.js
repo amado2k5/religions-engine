@@ -30,7 +30,7 @@ export const DIRECTIONS = Object.freeze(['back', 'forward', 'both']);
 const predicate = (type) => String(type).toLowerCase();
 
 /** The keys of an answer's objects, in the order in which they are written. Any other key follows. */
-const KEY_ORDER = ['predicate', 'dir', 'a', 'b', 'forward', 'id', 'cls', 'kind', 'label', 'imp', 'start', 'end', 'lat', 'lon', 'own', 'depth', 'from', 'to', 'role', 'basis'];
+const KEY_ORDER = ['predicate', 'dir', 'a', 'b', 'forward', 'id', 'cls', 'kind', 'label', 'imp', 'start', 'end', 'lat', 'lon', 'own', 'depth', 'from', 'to', 'role', 'basis', 'cert', 'note', 'from_precision', 'to_precision', 'from_note', 'to_note'];
 
 /**
  * An object without the keys that have no value, with its keys in a fixed order. Neo4j returns null for a property
@@ -44,6 +44,9 @@ function tidy(row) {
   for (const k of Object.keys(row)) if (has(k) && !(k in out)) out[k] = row[k];
   return out;
 }
+/** What the source says about a tie itself, its doubt with it (statements.js). */
+const quals = (row) => Object.fromEntries(S.QUALIFIERS.map((k) => [k, row[k]]));
+const doubtful = (row) => (row.cert || row.note ? 1 : 0);
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 async function recordOrNotFound(ctx, id) {
@@ -112,7 +115,7 @@ export const ENDPOINTS = Object.freeze({
       const paths = rows.map((row) => {
         const nodes = row.nodes.map(tidy);
         const steps = row.steps.map((s, i) => tidy({
-          predicate: predicate(s.type), a: s.a, b: s.b, forward: s.a === nodes[i].id, from: s.from, to: s.to, role: s.role, basis: s.basis,
+          predicate: predicate(s.type), a: s.a, b: s.b, forward: s.a === nodes[i].id, ...quals(s),
         }));
         return { key: JSON.stringify([nodes.map((n) => n.id), steps.map((s) => s.predicate)]), path: { length: Number(row.length), nodes, steps } };
       }).sort((x, y) => byText(x.key, y.key) || byText(JSON.stringify(x.path.steps), JSON.stringify(y.path.steps)))
@@ -147,7 +150,7 @@ export const ENDPOINTS = Object.freeze({
       if (query.dir !== 'back') body.forward = chains(forward);
       const ids = [...new Set([query.id, ...back.map((r) => r.id), ...forward.map((r) => r.id)])].sort();
       const edges = ids.length > 1 ? await ctx.db.run(S.LINEAGE_EDGES, { ids }) : [];
-      body.edges = edges.map((e) => tidy({ predicate: predicate(e.type), a: e.a, b: e.b, from: e.from, to: e.to, role: e.role, basis: e.basis }));
+      body.edges = edges.map((e) => tidy({ predicate: predicate(e.type), a: e.a, b: e.b, ...quals(e) }));
       body.limits = { steps: S.LINEAGE_STEPS, nodes: LINEAGE_NODES };
       return body;
     },
@@ -166,11 +169,14 @@ export const ENDPOINTS = Object.freeze({
         const nearest = new Map();
         for (const step of link.chain ?? []) {
           if (step.id === link.target.id) continue;
-          const depth = Number(step.depth);
-          if (!nearest.has(step.id) || depth < nearest.get(step.id).depth) nearest.set(step.id, tidy({ ...step, depth }));
+          // `of` is the place below, whose tie leads here. Of two ties at one distance the sure one is told, and then the first by name, so that an answer is always the same.
+          const { type, ...rest } = step;
+          const now = tidy({ ...rest, depth: Number(step.depth), predicate: predicate(type) });
+          const before = nearest.get(step.id);
+          if (!before || (now.depth - before.depth || doubtful(now) - doubtful(before) || byText(`${now.of} ${now.predicate}`, `${before.of} ${before.predicate}`)) < 0) nearest.set(step.id, now);
         }
         return tidy({
-          predicate: predicate(link.type), from: link.from, to: link.to, role: link.role, basis: link.basis, target: tidy(link.target),
+          predicate: predicate(link.type), ...quals(link), target: tidy(link.target),
           chain: [...nearest.values()].sort((a, b) => a.depth - b.depth || byText(a.id, b.id)),
         });
       }).sort((a, b) => S.PROVENANCE_TYPES.indexOf(a.predicate.toUpperCase()) - S.PROVENANCE_TYPES.indexOf(b.predicate.toUpperCase()) ||

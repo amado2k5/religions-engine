@@ -138,3 +138,12 @@ test('what stands after "with" does not name the thing', () => {
   assert.equal(objectKind({ name: 'Arch', title: 'Arch with Running Vines, Leaves, and Fruit' }), 'architectural-element');
   assert.equal(objectKind({ title: 'Bowl with a boat' }), 'vessel');
 });
+
+test('a skull cap, a pillar figurine, a silk and a panel are read by the thing and not by the first word', () => {
+  assert.equal(objectKind({ name: 'Skull Cap', classification: 'Accessories (worn)' }), 'clothing');
+  assert.equal(objectKind({ title: 'Female "Pillar Figurine"', classification: 'Ceramic' }), 'figurine');
+  assert.equal(objectKind({ title: 'Silk with animals in medallions', classification: 'Textile' }), 'textile');
+  assert.equal(objectKind({ name: 'Silk dress' }), 'clothing');
+  assert.equal(objectKind({ name: 'Panel', classification: 'Textiles' }), 'textile');
+  assert.equal(objectKind({ name: 'Panel', classification: 'Wood' }), 'woodwork');
+});

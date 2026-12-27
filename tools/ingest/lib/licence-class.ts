@@ -8,22 +8,20 @@ import { ENGINE } from '../../lib/paths.ts';
 import { schema } from '../../lib/schema.ts';
 import { bareIgo, normaliseLicence, type Licence } from './licence.ts';
 import type { ManifestLine } from './manifest.ts';
+import { closes, foldStatement, pattern } from './statement.ts';
+
+export { closes, foldStatement };
 
 export type Copied = 'yes' | 'data' | 'fonts' | 'no';
 export type ClassRow = { engine: string; copied: Copied; reads: string[]; names?: string; names_what?: string; version?: boolean; law?: boolean; own_name?: string };
-type Table = { classes: Record<string, ClassRow>; no_known_restrictions: string; metadata: string; denied: string; closed: Record<string, string> };
+type Table = { classes: Record<string, ClassRow>; no_known_restrictions: string; metadata: string; not_the_picture: string; denied: string; closed: Record<string, string> };
 export const CLASS_TABLE = JSON.parse(readFileSync(join(ENGINE, 'schema', 'manifest-classes.json'), 'utf8')) as Table;
 
-const LETTERS: Record<string, string> = { 'ı': 'i', 'ی': 'ي', 'ى': 'ي', 'ے': 'ي', 'ک': 'ك', 'ہ': 'ه', 'ھ': 'ه', 'ە': 'ه', 'ۀ': 'ه', 'ں': 'ن', 'ۃ': 'ة' };
-/** Letters without accents, vowel marks and the tatweel, in one form for each letter. Upper and lower case stay. */
-const plainLetters = (s: string): string => s.normalize('NFKD').replace(/[\p{M}\u0640\u200b-\u200f\ufeff]/gu, '').replace(/[ıیىےکہھەۀںۃ]/g, (c) => LETTERS[c]!);
-/** The one form in which a statement is compared: İ, I, ı and i are one letter, and a hyphen, an apostrophe and a line end are a space. */
-export const foldStatement = (s: string): string => plainLetters(plainLetters(s).toLowerCase()).replace(/[\s_'"’‘`´“”«»\p{Pd}]+/gu, ' ').trim();
-const pattern = (p: string): RegExp => new RegExp(plainLetters(p), 'u');
 const NO_KNOWN = pattern(CLASS_TABLE.no_known_restrictions);
 const METADATA = pattern(CLASS_TABLE.metadata);
+/** The statement clears a text, or a work, and names the picture as something else ("CC0 1.0 for texts; photographs © the artist"). */
+const NOT_THE_PICTURE = pattern(CLASS_TABLE.not_the_picture);
 const DENIED = pattern(CLASS_TABLE.denied);
-const CLOSED = Object.values(CLASS_TABLE.closed).map(pattern);
 
 /** What a file is wanted for. */
 export type Use = 'picture' | 'text' | 'data' | 'font';
@@ -39,9 +37,6 @@ export type Verdict = {
 };
 export type Doubt = 'no known restrictions' | 'public domain without a reason' | 'a licence of the metadata' | 'the class and the statement disagree' | 'the statement closes the work' | 'a class that the engine does not know' | 'a detail is missing' | 'IGO licence without a version';
 
-/** True when a statement closes the work, in any of the languages of the table. */
-export const closes = (statement: string): boolean => { const s = foldStatement(statement); return CLOSED.some((re) => re.test(s)); };
-
 /** The class of a line, and whether its file may be copied. `read` and `law` stand open for the tests. */
 export function classOfLine(
   line: Pick<ManifestLine, 'license' | 'license_class'>, read: (statement: string) => Licence = normaliseLicence,
@@ -50,7 +45,7 @@ export function classOfLine(
   if (line.license_class === 'withdrawn') return { cls: 'withdrawn', copied: 'no' };
   let said = read(line.license);
   const folded = foldStatement(line.license);
-  const metadata = METADATA.test(folded) ? { metadata: true } : {};
+  const metadata = METADATA.test(folded) || NOT_THE_PICTURE.test(folded) ? { metadata: true } : {};
   const stop = (sort: Doubt, look: string, cls = 'link-only'): Verdict => ({ cls, copied: 'no', look, sort, ...metadata });
   // Whatever the class of the line says.
   if (NO_KNOWN.test(folded) || said.cls === 'no-known-restrictions') return stop('no known restrictions', 'the holder knows of no restrictions, which is no licence', 'no-known-restrictions');

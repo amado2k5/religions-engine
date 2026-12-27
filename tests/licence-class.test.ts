@@ -148,3 +148,12 @@ test('a licence for intergovernmental organisations that is named in full is ope
     assert.ok(!linkOnly({ license_class: 'cc-by' }, v), s);
   }
 });
+
+test('a statement that clears a text or a work, and names the picture as something else, clears no picture', () => {
+  const show = (license: string, license_class = 'cc0'): boolean => mayCopy(of(license_class, license), 'picture');
+  for (const l of ['CC0 1.0 for texts; photographs © the artist', 'CC0 1.0 (text); image © 2004 A Society', 'CC0 1.0; Bild: Rechte vorbehalten', 'CC0 1.0 (Made-up Open Access, isPublicDomain=false)', 'CC0 1.0 (records)',
+    'CC0 1.0 (tombstone information)', 'CC0 1.0, images on request', 'CC0 1.0; Abbildungen auf Anfrage', 'CC0 1.0; photographies © A Person']) assert.equal(show(l), false, l);
+  for (const l of ['CC0 1.0 (Made-up Open Access, isPublicDomain=true)', 'CC0 1.0 (open data and open-access images)']) assert.equal(show(l), true, l);
+  assert.equal(show('Photo © A Person, CC BY 4.0', 'cc-by'), true, 'a name before a licence of the photograph is a credit');
+  assert.equal(show('Public Domain Mark 1.0 (made-up cabinet, image files)', 'pdm'), true);
+});

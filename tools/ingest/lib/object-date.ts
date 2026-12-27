@@ -42,6 +42,10 @@ function norm(text: string): string {
     // Numbers that are not years: "Dynasty 21-25", "Year 7", and the days of a month: "January 4-9, 1868",
     // "4-9 January 1868", "12/27/1922". "April 1924" has no day: the "1" of the year is none.
     .replace(/\bdynast(?:y|ies) \d{1,2}(?: ?- ?\d{1,2})?\b/g, ' ').replace(/\b(?:regnal )?year \d{1,2}\b/g, ' ')
+    // "1925-04-02" and "April 24-May 16, 1868": the first day of a span has its year at the end alone.
+    .replace(/\b(\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b/g, '$1')
+    .replace(new RegExp(`\\b${MONTH} \\d{1,2}(?:st|nd|rd|th)? ?(?:-|to) ?(?=${MONTH} \\d{1,2}(?!\\d))`, 'g'), ' ')
+    .replace(new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)? ${MONTH} ?(?:-|to) ?(?=\\d{1,2}(?:st|nd|rd|th)? ${MONTH} \\d{4}\\b)`, 'g'), ' ')
     .replace(new RegExp(`\\b(${MONTH}) \\d{1,2}(?!\\d)(?:st|nd|rd|th)?(?: ?- ?\\d{1,2}(?!\\d)(?:st|nd|rd|th)?)?,?(?= ?\\d{3,4}\\b)`, 'g'), ' ')
     .replace(new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?(?: ?- ?\\d{1,2}(?:st|nd|rd|th)?)? (?=${MONTH} \\d{3,4}\\b)`, 'g'), ' ')
     .replace(/\b\d{1,2}\/\d{1,2}\/(?=\d{4}\b)/g, ' ')

@@ -3,6 +3,11 @@
 
 /** The path prefix under which the site Worker passes requests through its service binding. */
 export const PREFIX = '/api/graph';
+/** The same questions under the address that islam.museum has for them. It is the open one: a page of any origin may read it, and the MCP server is below it. */
+export const OPEN_PREFIX = '/v1/graph';
+export const MCP = 'mcp';
+/** True for an address below /v1/graph. */
+export const isOpen = (pathname) => pathname === OPEN_PREFIX || pathname.startsWith(OPEN_PREFIX + '/');
 
 /**
  * The endpoint that a path names: `/api/graph/search` and `/search` both give `search`. The front door (`/api/graph/`
@@ -13,6 +18,7 @@ export const PREFIX = '/api/graph';
 export function endpointOf(pathname) {
   let rest = pathname;
   if (rest === PREFIX || rest.startsWith(PREFIX + '/')) rest = rest.slice(PREFIX.length);
+  else if (isOpen(rest)) rest = rest.slice(OPEN_PREFIX.length);
   const name = rest.replace(/^\/+|\/+$/g, '');
   return /^[a-z]*$/.test(name) ? name : null;
 }
@@ -35,6 +41,11 @@ export function cors(origin, allowed) {
     ? { ok, headers: { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-max-age': '86400' } }
     : { ok, headers: {} };
 }
+
+/** The headers for a reader of any origin. `methods` differ: the MCP server takes a POST, the questions a GET. No answer depends on who asks, and no cookie is read. */
+export const openCors = (methods, headers = 'content-type, accept') => ({
+  'access-control-allow-origin': '*', 'access-control-allow-methods': methods, 'access-control-allow-headers': headers, 'access-control-max-age': '86400',
+});
 
 /**
  * The cache key of one question: the museum, the environment, the synced revision, the endpoint and the question in

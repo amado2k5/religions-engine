@@ -49,6 +49,22 @@ export function siteFiles() {
   };
 }
 
+/** The files of a small open API, and the lines in the head of the home page that lead to it (site/kit/head.ts): what the smoke test asks every host for. */
+export function withApi(files, ids = ['place/aldham']) {
+  const ORIGIN = 'https://testland.islam.museum';
+  const classes = [...new Set(ids.map((id) => id.split('/')[0]))];
+  const file = (id) => `/api/v1/${id}.json`;
+  return {
+    ...files,
+    'index.html': files['index.html'].replace('</head>', '<link rel="api-catalog" href="/.well-known/api-catalog"><link rel="service-desc" href="/openapi/v1.json"><link rel="service-doc" href="/about/api/">\n</head>'),
+    'api/v1/index.json': JSON.stringify({ classes: classes.map((c) => ({ class: c, index: `${ORIGIN}/api/v1/${c}/index.json` })) }),
+    ...Object.fromEntries(classes.map((c) => [`api/v1/${c}/index.json`, JSON.stringify({ class: c, items: ids.filter((id) => id.startsWith(`${c}/`)).map((id) => ({ id, record: `${ORIGIN}${file(id)}` })) })])),
+    ...Object.fromEntries(ids.map((id) => [file(id).slice(1), JSON.stringify({ id, label: { en: id }, url: `${ORIGIN}/${id}/`, record: `${ORIGIN}${file(id)}`, sources: [], connections: [], license: { page: `${ORIGIN}/about/licences/` } })])),
+    'openapi/v1.json': '{"openapi":"3.1.0"}\n',
+    '.well-known/api-catalog': JSON.stringify({ linkset: [{ anchor: `${ORIGIN}/api/v1/`, 'service-desc': [{ href: `${ORIGIN}/openapi/v1.json` }] }] }),
+  };
+}
+
 /** Writes files (path -> content) under a folder. */
 export async function writeTree(dir, files) {
   for (const [path, content] of Object.entries(files)) {

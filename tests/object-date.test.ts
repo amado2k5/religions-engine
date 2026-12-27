@@ -186,3 +186,10 @@ test('the description of an object of the Museo Egizio tells the period and the 
   assert.equal(timeInDescription('Painting of the Nile, in the collection of the museum'), undefined);
   assert.equal(timeInDescription(undefined), undefined);
 });
+
+test('a day written in numbers, and a span of days whose first day has no year of its own, give the year alone', () => {
+  for (const [text, y] of [['1925-04-02', 1925], ['April 24-May 16, 1868', 1868], ['24 April - 16 May 1868', 1868]] as const) {
+    const span = readSpan(text, undefined, undefined).span;
+    assert.deepEqual([span?.start?.y, span?.end?.y ?? y], [y, y], text);
+  }
+});

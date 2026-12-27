@@ -6,7 +6,7 @@
 //   node tools/deploy/publish.mjs --environment <production|uat> [--dist dist] [--plan-only]
 //        [--country <slug>] [--max-writes <n>] [--min-pages <n>] [--allow-deletes] [--concurrency 32]
 //        [--commit <sha>] [--time <ISO time>] [--run <id>] [--changed-out <file>] [--announce-all]
-//   node tools/deploy/publish.mjs --offline --plan-only [--environment uat] [--country <slug>] [--dist dist] [--max-writes <n>] [--min-pages <n>]
+//   node tools/deploy/publish.mjs --offline --plan-only [--environment production] [--country <slug>] [--dist dist] [--max-writes <n>] [--min-pages <n>]
 //        the plan of a first publish into an empty folder, on any machine: no key is read, no network is asked and nothing can be written
 //        (`museum publish:plan` calls it).
 //   Environment variables: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
@@ -305,7 +305,7 @@ async function filesNotAsStated(plan, dir) {
  * `now` and `pause` are replaced in tests.
  */
 export async function publish({
-  store, dir, environmentName = 'uat', planOnly = false, maxWrites = null, minPages = null, allowDeletes = false,
+  store, dir, environmentName = 'production', planOnly = false, maxWrites = null, minPages = null, allowDeletes = false,
   concurrency = 32, commit = null, time = new Date().toISOString(), run = null, id = deployId(time, commit),
   checkpointWrites = CHECKPOINT_WRITES, sameKeySpacingMs = SAME_KEY_SPACING_MS, log = console.log, now = Date.now, pause = sleep,
 }) {
@@ -447,8 +447,7 @@ export async function main(argv, { env = process.env, log = console.log, makeSto
     if (!options['plan-only']) throw Object.assign(new Error('--offline makes a plan and never publishes: it needs --plan-only'), { usage: true });
     const strange = ['allow-deletes', 'announce-all', 'changed-out', 'run'].filter((name) => options[name] !== undefined && options[name] !== false);
     if (strange.length) throw Object.assign(new Error(`--${strange[0]} belongs to a run that asks the bucket, not to --offline`), { usage: true });
-    // The numbers of the plan are the same for both. A slice is published to UAT first.
-    options.environment ??= 'uat';
+    options.environment ??= 'production';
   }
   if (!options.environment) throw Object.assign(new Error('--environment is needed'), { usage: true });
   const museum = museumOf(options.country);

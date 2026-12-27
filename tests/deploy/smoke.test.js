@@ -8,9 +8,11 @@ import * as tool from '../../tools/deploy/smoke.mjs';
 import { EDGE_SCRIPT_PATH, locsOf, main as smokeMain, sampleOf, sitemapKind, withoutEdgeScript } from '../../tools/deploy/smoke.mjs';
 import { MUSEUMS } from '../../tools/lib/config.mjs';
 import { IMMUTABLE, PAGE_CSP } from '../../workers/site/src/route.js';
-import { MUSEUM, SLUG, bytesOf, makeFixture, sha256, siteFiles } from './helpers.js';
+import { MUSEUM, SLUG, bytesOf, makeFixture, sha256, siteFiles as bareFiles, withApi } from './helpers.js';
 import { listen } from './local-host.js';
 
+/** The small site with its open API, which the smoke test asks every host for. */
+const siteFiles = () => withApi(bareFiles());
 const KEY = 'abcdef0123456789abcdef0123456789';
 // The tool as this museum uses it, with what the museum of these tests promises.
 const PROMISES = JSON.parse(await readFile(join(MUSEUM, 'site/promises.json'), 'utf8'));
@@ -19,7 +21,7 @@ const assertOrigin = (origin) => tool.assertOrigin(origin, SLUG);
 
 /** A built site with its media and its media index, and a server on it. */
 async function served(t, { serverOptions = {}, ...fixtureOptions } = {}) {
-  const fx = await makeFixture(fixtureOptions);
+  const fx = await makeFixture({ files: siteFiles(), ...fixtureOptions });
   t.after(fx.remove);
   // The media index, as derived/media/ holds it: `k` is the path under /media/.
   const index = join(fx.root, 'derived-media');

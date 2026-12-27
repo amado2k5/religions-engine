@@ -39,7 +39,7 @@ const HELP = `museum <command>
   flags:lock       writes schema/flags.lock.json: every record with each protective flag that it carries (the file only grows)
   publish:plan     says what a first publish of dist/ would send and what would stop it (no key, no network, nothing is uploaded)
       --dist <folder>         another build
-      --environment <name>    uat (without the option) or production
+      --environment <name>    production (without the option too)
       --max-writes <n>, --min-pages <n>   in the place of "floors" in museum.json
   serve            shows the built site on this machine (--port, --media, --tiles; see tools/dev/serve.mjs)
 

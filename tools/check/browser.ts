@@ -2,7 +2,8 @@
 // small phone to a 4K projector, in both themes, with and without JavaScript. In Chromium it also measures how much each
 // page moves while it comes over a slow network with late pictures. Every page that a script fills is looked at in three
 // states: the service answers, it answers with nothing, and it is away. The ring of the keyboard focus is never covered by
-// a neighbour (focus-ring.ts).
+// a neighbour (focus-ring.ts). What a visitor can open (a note, a menu, a <details>) is opened on a phone, a tablet and a
+// laptop, a few of each kind on each page, and measured again (what-opens.ts).
 //
 //   museum build && museum check:browser [--quick] [--dist <folder>] [--only /place/x/,/search/] [--visitors 4]
 //                                        [--engine chromium|webkit|firefox]
@@ -24,6 +25,7 @@ import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page
 import { pageListFaults, pathOfUrl, readCheckPages, SERVICES, type Scripted } from './check-pages.ts';
 import { waitingAddresses } from './waiting.ts';
 import { focusRingFaults } from './focus-ring.ts';
+import { openingFaults } from './what-opens.ts';
 import { DIST, ROOT } from './lib.ts';
 
 export const SIZES: [string, number, number][] = [
@@ -204,6 +206,8 @@ export async function runBrowser(args: readonly string[] = [], print: (line: str
 
   /** The controls whose focus ring was looked at already, by theme and size. */
   const rings = new Map<string, Set<string>>();
+  /** How many controls were opened, on all pages and sizes. */
+  let opened = 0;
 
   /** Looks at one page, at every size, and writes down what is wrong. */
   async function look(page: Page, url: string, js: boolean): Promise<void> {
@@ -255,6 +259,10 @@ export async function runBrowser(args: readonly string[] = [], print: (line: str
       if (!rings.has(size)) rings.set(size, new Set());
       for (const message of await focusRingFaults(page, rings.get(size))) add(`focus-ring, ${size}`, message);
     }
+    // What the page can open. It comes last, because it changes the page. With reduced motion nothing waits for a movement.
+    const { faults, opened: n } = await openingFaults(page);
+    opened += n;
+    for (const { size, message } of faults) add(`opens, ${size}`, message);
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   }
 
@@ -317,6 +325,7 @@ export async function runBrowser(args: readonly string[] = [], print: (line: str
     if (g) g.n++; else grouped.set(key, { n: 1, first: f });
   }
   for (const { n, first } of grouped.values()) print(`FAIL  ${first.page}  [${first.where}${n > 1 ? ` and ${n - 1} more` : ''}]  ${first.message}`);
+  print(`Opened and measured: ${opened} controls (the sizes are counted apart).`);
   print(findings.length ? `\n${grouped.size} problems (${findings.length} findings).` : '\nNo problem found.');
   return findings.length ? 1 : 0;
 }
