@@ -105,6 +105,12 @@ test('the licence class of a scan', () => {
   assert.equal(restriction(undefined), undefined);
   assert.equal(stricter('pd', 'read-only'), 'read-only');
   assert.equal(stricter('unknown', 'pd'), 'unknown');
+  // CC BY-SA is not lost beside another open licence, nor in the statement of the uploader.
+  assert.deepEqual(['cc0', 'cc-by', 'ogl', 'us-gov', 'open-attribution', 'odbl'].map((c) => stricter('cc-by-sa', c)), ['cc-by-sa', 'cc-by-sa', 'cc-by-sa', 'cc-by-sa', 'cc-by-sa', 'unknown']);
+  assert.equal(licenceOf(manifest(['CC BY-SA 4.0', 'OGL v3.0']), CLASSES).cls, 'cc-by-sa');
+  assert.equal(licenceOf(manifest(['CC BY 4.0'], ['CC BY-SA 4.0']), CLASSES).cls, 'cc-by-sa');
+  assert.equal(licenceOf(manifest(['CC BY 4.0'], ['Share alike']), CLASSES).cls, 'unknown');
+  assert.equal(licenceOf(manifest(['CC BY-SA 4.0; commercial use prohibited']), CLASSES).cls, 'nc');
 });
 
 test('the key of a scan', () => {

@@ -33,6 +33,8 @@ HOST = "{{HOST}}"
 # "allow" or "noindex". Only the exact word "allow" opens the museum to search engines: every answer then carries
 # X-Robots-Tag: all and /robots.txt is the build's own. Any other value closes it. UAT is always closed.
 ROBOTS = "{{ROBOTS}}"
+# "open" where the museum has the open API and the MCP server (`api` in registry/countries.json), else "none".
+API = "{{API}}"
 
 # The IndexNow key is not here. It is the Worker secret INDEXNOW_KEY, set by the deploy workflow of production
 # (wrangler secret bulk, on standard input). A variable of the same name here would clash. UAT has no key.

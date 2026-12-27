@@ -8,6 +8,8 @@
 // Both are text classifiers. They cannot see the picture, so they lean to the safe side where the words leave a
 // doubt, and every run prints samples for a person to review.
 
+import { onlyMuhammad, withoutOpened } from '../../safety/figures.ts';
+
 export type FlagText = {
   /** The source's name for the kind of thing ("Mummy", "Stela", "Icon"). */
   name?: string;
@@ -366,6 +368,9 @@ function maskPersonNames(text: string): string {
 
 /** The rule of BARE that takes a name anywhere in a title. */
 const ANYWHERE = 4;
+/** The phrases of `ALWAYS` and `IN_TITLE` that mean Muhammad, his household or a Companion: the only ones that the narrow rule reads (tools/safety/figures.ts). */
+const OF_MUHAMMAD = /mahomet|muhammad|buraq|\]\?raj|night journey|qisas|stories of the prophets|companions|sahaba|rashidun|rightly|bakr|khattab|affan|talib|husayn|fatima|aisha|khadija|bilal|al-walid|\bamr |hamza|salman al|badr|zulfiqar|fiqar|the prophet \(\?:riding/;
+const ofMuhammad = (list: RegExp[]): RegExp[] => list.filter((re) => OF_MUHAMMAD.test(re.source));
 /**
  * How a text is read. `title`: the title of one object. `prose`: longer text. `heading`: a short text that often
  * holds the names of people and places, such as a category of Wikimedia Commons ("David Elazar", "Joseph-Philibert
@@ -384,12 +389,13 @@ function first(list: RegExp[], text: string): string | undefined {
 /** The words that make the text a depiction of a prophet or of a Companion, or nothing. */
 function prophetIn(text: string, mode: Mode): string | undefined {
   if (!text.trim()) return undefined;
-  let t = ` ${maskPersonNames(text).toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ')} `;
+  let t = ` ${maskPersonNames(withoutOpened(text)).toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ')} `;
   for (const re of NOT_A_PICTURE) t = t.replace(re, ' ');
   t = t.replace(/\s+/g, ' ');
   // In longer text a bare name counts only after a word that says what the picture shows (the fourth rule).
   const bare = mode === 'title' ? BARE : mode === 'prose' ? BARE_IN_PROSE.map((i) => BARE[i]) : BARE.filter((_, i) => i !== ANYWHERE);
-  return first(ALWAYS, t) ?? first(mode === 'prose' ? IN_PROSE : IN_TITLE, t) ?? first(bare, t.trim()) ??
+  const read = (list: RegExp[]) => first(onlyMuhammad() ? ofMuhammad(list) : list, t);
+  return read(ALWAYS) ?? read(mode === 'prose' ? IN_PROSE : IN_TITLE) ?? first(bare, t.trim()) ??
     (mode === 'heading' ? first([new RegExp(`^${P}(?: \\([^)]*\\))?$`)], t.trim()) : undefined);
 }
 

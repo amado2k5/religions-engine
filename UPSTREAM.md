@@ -40,8 +40,12 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `site/design/`, `site/reference/{shell,lists,pages}.ts`, `site/kit/views.ts` | the layouts of our museums: a record in parts, the pages, the map; `theLook().frame` lets a museum's own shell take the place of the plain one |
 | `tools/check/contrast.ts` | `decor`: colours of lines without a meaning |
 | `tools/fonts/{ranges,subset}.ts`, `tools/check/fonts.ts` | a sign that is drawn on both sides of its letter brings its parts into the cut font (a repair that upstream could use too: it breaks Bengali, Malayalam and Tamil names) |
+| `tools/safety/figures.ts`, `schema/shown-figures.json`, `tools/safety/pictures/{nets,word-flags,rule}.ts`, `tools/safety/never-shown/names.ts`, `tools/ingest/lib/{flags,no-depiction}.ts`, `tools/check/depiction-words.ts` | the narrow rule of the pictures (S64); without the setting everything reads as before |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
+| `site/lib/{api-address,api,openapi,meta}.ts`, `site/build.ts`, `site/kit/head.ts`, `tools/check/api.ts`, `workers/site/src/{handler,common}.js`, `tools/deploy/{smoke,wrangler-config}.mjs` | the open API only where the registry says `"api": true` (S71); no `opening` in it |
+| `workers/graph/src/{statements,handlers,records,mcp}.js`, `site/lib/openapi.ts` | `basis` stands beside the other doubts of a tie (S72) |
+| `tools/ingest/lib/words-of.ts` | `said` and `dated` are read too (S72) |
 | `tools/ingest/lib/{compact,names-in,wd}.ts`, `tools/ingest/wikidata-compact.ts`, `tests/wikidata-compact.test.ts` | carried over from `665d1b6` with their tests, order R-08. Ours: folders `entities-low`, `entities-low2`; the properties of saints, feasts, orders and dioceses, the qualifiers that name a church, and a mark for a statement with a source; `name_languages` also in `ingest/wikidata.json` |
 | `tools/ingest/{wikidata,wikidata-choose}.ts`, `tools/ingest/lib/wikidata-{build,pick}.ts`, `tests/wikidata.test.ts` | ours: the importer of chosen items (`contracts/wikidata.md`, section 0) |
 | `tools/ingest/lib/fixes.ts` | a name that is left out goes from every language of an item |
@@ -57,3 +61,33 @@ deploy guard or the Worker stops our next deploy. If we find a fault that the co
 | Version there | Looked at | Change | Answer |
 |---|---|---|---|
 | v0.1.3 | 27 Dec 2026 | the copy itself | taken |
+| `7b32046` | 27 Dec 2026 | the state of two orders of theirs | not needed: their order book |
+| `dc7b74b` | 27 Dec 2026 | the moving map in the browser | not needed: the moving map is left out |
+| `88af096` | 27 Dec 2026 | the copy of Syria's dark theme | taken: `registry/designs/syria.json`, which our designs are compared with |
+| `03c4d5e` | 27 Dec 2026 | a museum may open while it is being filled; UAT is closed | taken: `closed_environments` and every tool that asks it (S70), the smoke test of `Content-Signal`. Not needed: `opening`, its line on the pages and the launch checks that may wait (S73) |
+| `51c0550`, v0.1.5 | 27 Dec 2026 | an outline map of a museum's own, a museum without its list of provinces | not needed: maps, and the state of filling |
+| `e42c88a` | 27 Dec 2026 | the hand-off of their phase A | not needed: their documents |
+| `166aa0d` | 27 Dec 2026 | the browser check opens what a visitor can open, and measures again | taken, with its test |
+| `7c152b5`, v0.1.6 | 27 Dec 2026 | where the line of a museum that is being filled stands on low screens | not needed: we have no such line |
+| `e2148c9` | 27 Dec 2026 | every order documents its work | not needed: a rule of their order book |
+| `fd9967d` | 27 Dec 2026 | repairs of the moving map | not needed: the moving map |
+| `e990c3a` | 27 Dec 2026 | links to a view of the moving map | not needed: the moving map |
+| `4d0d00e`, v0.1.7 | 27 Dec 2026 | all ten museums are live | not needed: their registry |
+| `e55c848` | 27 Dec 2026 | the test of a closed sister museum brings its own list | not needed: our four are still closed in the registry, so our test has its example. Look again when the last one opens |
+| `551bff6` | 27 Dec 2026 | the importer of museum objects | taken: `not_the_picture` (a licence line that clears the text and not the photograph clears no picture), repairs of `object-date.ts` and `object-kind.ts`, with tests. Not needed: the importer. **Open for R-07:** `schema/no-pictures-from.json`, the hosts whose pictures may not be copied, has no reader without the importer: it must be carried over before the first picture is copied from a collection |
+| `df422fc` | 27 Dec 2026 | an unclear licence is a closed one; `x.facts_only` is proved | taken in full, with its tests |
+| `d0d1207` | 27 Dec 2026 | an open API and an MCP server for every museum | taken, and switched off (S71). **Open:** what a museum needs before it is switched on, below. In use at once: `cert` and `note` of a tie in the graph and in its answers |
+| `836e436` | 27 Dec 2026 | an import may remember which files were finished (`MUSEUM_STATES`) | with order R-08, which carries it over |
+| `add8358`, v0.1.8 | 27 Dec 2026 | the number of the version | not needed |
+| `665d1b6` | 27 Dec 2026 | the importer of places | not taken here: `names-in.ts`, `compact.ts` and the Wikidata readers are with order R-08; the importer itself is left out. The words `caught` of `gate.ts` (names that the hard block left out, in a report) have no caller without it; what the hard block refuses is unchanged |
+| `6ee46ff` | 27 Dec 2026 | repairs of the open API, the terms and the graph | taken: a record on a source of unknown licence stops the build, credit for the words of islam.museum, the precision and the note of a date on a tie; the parts of the API with the API |
+| `51af532` | 27 Dec 2026 | the land, the locator and the shapes of maps; the notice of Copernicus and the maps of the Perry-Castañeda Library in the licence reader | not needed: maps. The two additions to the licence reader only open something more; without them such a file stays closed |
+
+Looked at up to commit `51af532` (27 December 2026). No change to the hard block, the deploy guard or the live Worker is open.
+
+**Before the open API is switched on for a museum:**
+
+1. its graph Worker is deployed and bound to the common Worker (`<MUSEUM>_GRAPH`), and its database is synced;
+2. its layout places the page `/about/api/` (`apiPage` of `site/kit/api-page.ts`) and has a list in its footer for the two links; `site/addresses.lock` and `site/check-pages.json` name the page;
+3. it is served by `workers/site/` from the bucket. The Worker that is live today (`common-worker/`) has no `Link` header, no open origin for `/api/v1/`, no type for `/.well-known/api-catalog` and no way for a POST to the MCP server;
+4. `"api": true` in `registry/countries.json`, and a deploy.

@@ -101,7 +101,7 @@ export const RESERVED_ROOTS = Object.freeze(['_meta', 'media', 'tiles']);
 /** True when a file of the build would be hidden by a reserved address (the build must not make one). */
 export function isShadowed(path) {
   const [first, second] = path.split('/');
-  return RESERVED_ROOTS.includes(first) || (first === 'api' && second === 'graph');
+  return RESERVED_ROOTS.includes(first) || ((first === 'api' || first === 'v1') && second === 'graph');
 }
 
 /**
@@ -118,6 +118,47 @@ export function kindOf(path) {
   if (path.startsWith('sitemaps/') || (!path.includes('/') && /\.(xml|txt)$/.test(path))) return 'feed';
   return 'data';
 }
+
+/** The catalogue of the APIs of this host (RFC 9727) and the description of the open API, as paths below the site. */
+export const CATALOG = '.well-known/api-catalog';
+/** RFC 9727, section 4.2: the profile says that this set of links is a catalogue of APIs. */
+export const CATALOG_TYPE = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"';
+export const OPENAPI = 'openapi/v1.json';
+export const OPENAPI_TYPE = 'application/vnd.oai.openapi+json';
+/** Where a program finds the open API: a header of every page and of every file of the API (docs/decisions.md, E36). */
+export const API_LINK = `</${CATALOG}>; rel="api-catalog", </${OPENAPI}>; rel="service-desc"; type="${OPENAPI_TYPE}", </about/api/>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"`;
+/** True for a path that a page of any origin may read: the open API, its description, its catalogue, the open data and llms.txt. They are the same for everyone, and no cookie is read. */
+export const isOpenPath = (pathname) => /^\/(?:api\/v1|openapi|data)\//.test(pathname) || pathname === `/${CATALOG}` || pathname === '/llms.txt' || pathname === '/openapi.json';
+
+/**
+ * The records of the open API are one file each, up to PACK_FROM of them. A museum with more keeps them in PACKS text files, so that a deploy never writes more than PACKS files for all records
+ * together. The packs are those of the museum of Egypt: a line end, and then for each record its id, a tab, its JSON and a line end; the pack follows from the id alone (FNV-1a, folded, 12 bits).
+ * The Workers ask for the file first and for the pack after it, so the build decides, and a change from one form to the other needs no step of its own (docs/decisions.md, E36).
+ */
+export const PACKS = 4096;
+export const PACK_FROM = PACKS;
+export function packOf(id) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
+  h ^= h >>> 15;
+  return `api/v1/packs/${((h >>> 0) % PACKS).toString(16).padStart(3, '0')}.txt`;
+}
+/** The JSON of one record out of the text of its pack, or null. */
+export function fromPack(text, id) {
+  const at = text.indexOf(`\n${id}\t`);
+  if (at < 0) return null;
+  const from = at + id.length + 2;
+  const to = text.indexOf('\n', from);
+  return text.slice(from, to < 0 ? undefined : to);
+}
+/** The id of the record that an address of the open API names, or null. */
+export function recordAsked(pathname) {
+  const m = /^\/api\/v1\/([a-z][a-z-]{0,40})\/([a-z0-9][a-z0-9-]{0,95})\.json$/.exec(pathname);
+  return m && m[2] !== 'index' && !['meta', 'graph', 'shards', 'packs'].includes(m[1]) ? `${m[1]}/${m[2]}` : null;
+}
+/** The one address of this host that takes a POST. The graph Worker answers it. */
+export const MCP_PATH = '/v1/graph/mcp';
+export const OPEN_CORS = Object.freeze({ 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-allow-headers': 'content-type, accept, if-none-match', 'access-control-expose-headers': 'etag, link', 'access-control-max-age': '86400' });
 
 const MISSING = Object.freeze({ type: 'missing' });
 
@@ -139,7 +180,10 @@ export function resolve(pathname, at) {
   const last = segments[segments.length - 1];
   // The manifests, the redirect table and the deploy records are for the tools, not for visitors.
   if (first === '_meta') return MISSING;
-  if (first === 'api' && segments[1] === 'graph') return { type: 'graph' };
+  // /v1/graph is the open name of the same service, and the MCP server is below it.
+  if ((first === 'api' || first === 'v1') && segments[1] === 'graph') return { type: 'graph' };
+  // The one file of the site without a dot in its name: its address is fixed by RFC 9727.
+  if (rest === CATALOG) return { type: 'object', key: `${at.site}${rest}`, kind: 'data' };
   if (first === 'media' || first === 'tiles') {
     // Only a file: "/media/" and "/media/met/" list nothing.
     if (segments.length < 2 || last === '') return MISSING;
@@ -207,6 +251,8 @@ export const CONTENT_TYPES = Object.freeze({
 export const OCTET_STREAM = 'application/octet-stream';
 /** The type is decided from the name, never from what the upload said. An unknown kind is never served as a page. */
 export function contentType(path) {
+  if (path.endsWith(`/${CATALOG}`) || path === CATALOG) return CATALOG_TYPE;
+  if (path.endsWith(`/${OPENAPI}`) || path === OPENAPI) return `${OPENAPI_TYPE}; charset=utf-8`;
   const slash = path.lastIndexOf('/');
   const dot = path.lastIndexOf('.');
   return (dot > slash && CONTENT_TYPES[path.slice(dot).toLowerCase()]) || OCTET_STREAM;

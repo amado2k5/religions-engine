@@ -12,3 +12,9 @@ test('every donation channel has a name, a word on how it works, and an https ad
   assert.equal(new Set(channels.map((c) => new URL(c.url).href)).size, 7);
   for (const c of channels) { assert.ok(c.name && c.how, c.url); assert.equal(new URL(c.url).protocol, 'https:'); }
 });
+
+test('the shop and the ways to help are there, and no person is named', () => {
+  const { shop, volunteer } = JSON.parse(readFileSync(join(ENGINE, 'registry', 'support.json'), 'utf8')) as { shop: { url: string }; volunteer: { areas: { name: string; what: string }[] } };
+  assert.equal(shop.url, 'https://shop.islam.museum/');
+  assert.ok(volunteer.areas.length >= 5 && volunteer.areas.every((a) => a.name && a.what));
+});

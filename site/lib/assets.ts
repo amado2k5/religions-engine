@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Museum } from '../kit/museum.ts';
 import { ENGINE, ROOT } from '../../tools/lib/paths.ts';
+import { hasApi } from './api-address.ts';
 import { esc } from './html.ts';
 import type { Out } from './out.ts';
 
@@ -62,6 +63,15 @@ function walk(dir: string, base = ''): string[] {
   return out;
 }
 
+/** A file of a package of the engine (its place below node_modules), as the museum serves it. The source maps are not served, so the line of a script that names one is taken out. */
+export function vendorFile(from: string): Buffer {
+  const body = readFileSync(join(ENGINE, 'node_modules', from));
+  return from.endsWith('.js') ? Buffer.from(body.toString('utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n')) : body;
+}
+
+/** The lists and the distances of /about/api/, whose content the engine writes. Many museums take the marks from their lists; there the points of a list would run together on a phone. */
+export const API_PAGE_CSS = '.api-part{margin-block:.75rem 2rem}.api-part>*+*{margin-block-start:.75rem}.api-part ul{list-style:disc;padding-inline-start:1.25rem}.api-part li{padding-block:0;margin-block:0 .5rem}';
+
 /** Writes the stylesheet, the scripts, the typefaces and the static files of the museum. */
 export function buildAssets(museum: Pick<Museum, 'styles' | 'engineScripts' | 'sharedScripts' | 'vendor' | 'site'>, out: Out): void {
   const site = museum.site ?? join(ROOT, 'site');
@@ -77,7 +87,7 @@ export function buildAssets(museum: Pick<Museum, 'styles' | 'engineScripts' | 's
   const served = (css: string) => css.replaceAll('url(../fonts/', 'url(/assets/fonts/');
   const read = (f: string) => readFileSync(join(dir, f), 'utf8');
   for (const f of own) out.write(`assets/${f}`, squeezeCss(served(read(f))));
-  out.write('assets/site.css', squeezeCss(served(sheet.map((f) => read(f) + '\n').join(''))));
+  out.write('assets/site.css', (hasApi() ? API_PAGE_CSS : '') + squeezeCss(served(sheet.map((f) => read(f) + '\n').join(''))));
   // The client scripts of the engine that the museum serves, then its own. Two files of one name stop the build.
   for (const f of museum.engineScripts) out.write(`assets/${f}`, readFileSync(join(ENGINE, 'site', 'scripts', f)));
   if (museum.sharedScripts) for (const f of readdirSync(museum.sharedScripts)) if (f.endsWith('.js') && !f.startsWith('.')) out.write(`assets/${f}`, readFileSync(join(museum.sharedScripts, f)));

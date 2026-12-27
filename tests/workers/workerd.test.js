@@ -50,8 +50,11 @@ const OBJECTS = {
   'testland/site/assets/site.css': 'body { margin: 0; }\n',
   'testland/site/assets/fonts/a.woff2': 'font-bytes',
   'testland/site/data/a.json': '{"a":1}\n',
-  'testland/site/robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
+  'testland/site/robots.txt': 'User-agent: *\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\nAllow: /\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
   'testland/site/sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>',
+  'testland/site/.well-known/api-catalog': '{"linkset":[]}\n',
+  'testland/site/openapi/v1.json': '{"openapi":"3.1.0"}\n',
+  'testland/site/api/v1/person/sened.json': '{"id":"person/sened","label":{"en":"Sened"},"record":"https://testland.islam.museum/api/v1/person/sened.json","sources":[],"connections":[],"license":{}}\n',
   'testland/_meta/redirects.json': '{"v":1,"map":{"/place/old-aldham/":"/place/aldham/"}}',
   'testland/_meta/manifest.json': '{"v":1,"files":{}}',
   'testland/media/met/1-960.avif': picture,
@@ -79,9 +82,13 @@ const REQUESTS = [
   ['/', { method: 'HEAD' }], ['/nothing/', { method: 'HEAD' }], ['/assets/fonts/a.woff2', { method: 'HEAD' }],
   ['/', { method: 'POST' }], ['/place/aldham/', { method: 'DELETE' }],
   ['/api/graph/neighbours?id=x'], ['/api/graph/'], ['/api/graph/nothing'], ['/api/graph/health'], ['/api/graph/health', { method: 'POST' }],
+  ['/api/v1/person/sened.json'], ['/api/v1/person/nobody.json'], ['/api/v1/person/sened.json', { method: 'OPTIONS' }], ['/api/v1/person/sened.json', { method: 'POST' }], ['/.well-known/api-catalog'], ['/.well-known/none'], ['/openapi/v1.json'],
+  ['/v1/graph/'], ['/v1/graph/mcp'], ['/v1/graph/mcp', { method: 'OPTIONS' }], ['/v1/graph/health', { method: 'POST' }], ['/', { method: 'OPTIONS' }],
+  ...[{ method: 'tools/list' }, { method: 'none' }, { method: 'tools/call', params: { name: 'get_record', arguments: { slug: 'person/sened' } } }]
+    .map((message) => ['/v1/graph/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }) }]),
 ];
 /** The headers that must be the same in both runtimes. Content-Length is compared where the handler sets it. */
-const HEADERS = ['content-type', 'cache-control', 'etag', 'location', 'content-range', 'accept-ranges', 'allow', 'retry-after', 'x-robots-tag', 'content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'set-cookie'];
+const HEADERS = ['content-type', 'cache-control', 'etag', 'location', 'content-range', 'accept-ranges', 'allow', 'retry-after', 'x-robots-tag', 'content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'set-cookie', 'link', 'access-control-allow-origin', 'access-control-allow-methods'];
 
 let server;
 const handles = {};
@@ -141,10 +148,10 @@ const inRuntime = (name, path, init = {}) => handles[name].handle.fetch(`${handl
 const inNode = (name, bucket, path, init = {}) => {
   forget();
   // The graph Worker's own code behind the binding, with the variables of its configuration file and no secret.
-  const vars = { MUSEUM: STAMP, ENVIRONMENT: name, HOST: ENVIRONMENTS[name].host, ALLOWED_ORIGINS: 'https://testland.islam.museum,https://uat-testland.islam.museum,localhost', CACHE_SECONDS: '300' };
+  const vars = { MUSEUM: STAMP, ENVIRONMENT: name, HOST: ENVIRONMENTS[name].host, ALLOWED_ORIGINS: 'https://testland.islam.museum,https://uat-testland.islam.museum,localhost', CACHE_SECONDS: '300', PREFIX: 'testland/', SITE_BUCKET: bucket };
   const GRAPH = { fetch: (request) => graphWorker.fetch(request, vars, { waitUntil() {} }) };
   const { prefix: PREFIX, host: HOST, robots: ROBOTS } = ENVIRONMENTS[name];
-  const env = { SITE_BUCKET: bucket, GRAPH, PREFIX, HOST, ROBOTS, ...(name === 'production' ? { INDEXNOW_KEY: KEY } : {}) };
+  const env = { SITE_BUCKET: bucket, GRAPH, PREFIX, HOST, ROBOTS, API: 'open', ...(name === 'production' ? { INDEXNOW_KEY: KEY } : {}) };
   return worker.fetch(new Request(`${handles[name].origin}${path}`, init), env, { waitUntil() {} });
 };
 
@@ -222,11 +229,18 @@ test('the graph service through the binding: no connection, an empty database, a
   assert.equal(answer.status, 200);
   assert.equal(answer.body.record.label, 'Sened');
   assert.ok(answer.body.counts.edges > 0);
+  // The MCP server through the same binding, with the files of the open API beside the graph.
+  const mcp = async (name, args) => (await (await inRuntime('production', '/v1/graph/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })).json()).result;
+  const found = await mcp('find_entity', { query: 'sened' });
+  assert.equal(found.isError, false, found.content[0].text);
+  assert.equal(found.structuredContent.records[0].record, 'https://testland.islam.museum/api/v1/person/sened.json');
   // Paused: an honest 503, and the pages of the museum are served as before.
   databaseRests = true;
   try {
     assert.deepEqual(await ask('production', 'health'), { status: 503, body: { error: { status: 503, message: SAYS.resting } } });
     assert.equal((await inRuntime('production', '/place/aldham/')).status, 200);
+    assert.equal((await mcp('trace_succession', { slug: 'person/teti-ankh' })).isError, true);
+    assert.equal((await mcp('get_record', { slug: 'person/sened' })).structuredContent.id, 'person/sened');
   } finally {
     databaseRests = false;
   }
@@ -302,4 +316,15 @@ test('no request writes to the log; the one line there is the heartbeat, with no
   const { at, ...line } = JSON.parse(lines[0]);
   assert.deepEqual(line, { event: 'graph-heartbeat', environment: 'production', ok: true });
   assert.equal(at, database.meta.get('heartbeat').at);
+});
+
+// The last test of the file, and both requests at once: a body that is too large is refused before it is read, so the runtime closes that connection, and a request
+// that came after it could be given the closing one.
+test('a message that is too large is refused in both environments as in Node', async () => {
+  const init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'x'.repeat(70_000) } }) };
+  const here = await inNode('production', memoryBucket(OBJECTS), '/v1/graph/mcp', init);
+  const want = [here.status, await here.text()];
+  assert.equal(want[0], 413);
+  const there = await Promise.all(['production', 'uat'].map((name) => inRuntime(name, '/v1/graph/mcp', init)));
+  for (const answer of there) assert.deepEqual([answer.status, await answer.text()], want);
 });

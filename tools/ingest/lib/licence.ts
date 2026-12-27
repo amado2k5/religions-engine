@@ -5,6 +5,10 @@
 // statement without one is read for an open licence. A statement that nobody can read is `unknown`, never an open class.
 // Statements in English and in French are read, the rights statements of rightsstatements.org and of Europeana, and the
 // addresses of the licences.
+//
+// Between open licences the rule is the same: the stricter one wins, and what nobody can sort is `unknown`. A line that names CC BY-SA, or that
+// says "share alike" in any words, is never read as CC0, as CC BY or as the ODbL. The version is the one that stands beside the name of the licence.
+import { closes } from './statement.ts';
 
 export type Licence = { cls: string; version?: string; copy: boolean };
 
@@ -46,22 +50,20 @@ const OPEN_ATTRIBUTION = /\bunicode license(?: v3| 3)?\b|\bunicode licence\b|\bc
 const IGO = '(?:igo|inter ?governmental organi[sz]ations?)\\b';
 const IGO_FULL = new RegExp(`\\b(?:(?:cc ?)?by|attribution)(?: ?(sa|share ?alike))? ?([34]\\.0) ${IGO}`, 'g');
 const IGO_ANY = new RegExp(`\\b(?:(?:cc ?)?by|attribution)(?: ?(sa|share ?alike))?(?: \\d(?:\\.\\d)?)?(?: for)? ?${IGO}`, 'g');
-const BY_VERSION = new RegExp(`\\b(?:by|attribution)(?: ?(?:sa|share ?alike))? [1-4]\\.\\d(?!\\d|\\.\\d| ${IGO})`);
 
-/** The IGO licences of a statement in its plain form: `bare` when one of them is named without its version, else the version of the first. */
-function igo(l: string): { bare: boolean; version?: string } {
+/** True when a statement in its plain form names one of the IGO licences without its version. */
+function igoBare(l: string): boolean {
   const kind = (m: RegExpMatchArray): string => (m[1] ? 'by-sa' : 'by');
   const full = [...l.matchAll(IGO_FULL)];
   const named = new Set(full.map(kind));
-  const bare = [...l.matchAll(IGO_ANY)].some((m) => !named.has(kind(m))) || (!full.length && /\bigo licen[cs]e/.test(l));
-  return { bare, ...(full.length ? { version: full[0]![2]! } : {}) };
+  return [...l.matchAll(IGO_ANY)].some((m) => !named.has(kind(m))) || (!full.length && /\bigo licen[cs]e/.test(l));
 }
 
 /**
  * "CC BY-IGO" without a version names no licence: some bodies of the United Nations use non-commercial ones (the founder's decision of
  * 26 December 2026). Such a statement is `unknown`. A restriction beside it is not looked at here: `normaliseLicence` reads it first.
  */
-export const bareIgo = (statement: string): boolean => igo(plain(statement)).bare;
+export const bareIgo = (statement: string): boolean => igoBare(plain(statement));
 
 /** "Official text of a law": the words by which a source says that it holds the law itself, wherever they stand in the statement. */
 const LAW_WORDS = 'laws?|constitutions?|decrees?|treat(?:y|ies)|conventions?|statutes?|codes?|acts?|lois?|decrets?|traites?';
@@ -86,6 +88,44 @@ const LAW_TEXT_ALONE = ((): RegExp => {
 const NOT_THE_LAW = /\b(?:not|non|never|nor|pas|unofficial|un official|semi official|versions?|renderings?|renditions?|editions?|edited|editors?|by|par|por|von|oleh|with|avec|mit|con|annot\w*|comment\w*|kommentar\w*|notes?|introduction|preface|summar(?:y|ies)|resumes?|extracts?|excerpts?|abridged|adapt\w*|paraphras\w*|transcri\w*|draft|private|translat\w*|traduc\w*|traduit\w*|tradu\w*|ubersetz\w*|uebersetz\w*|vertal\w*|terjemah\w*|ceviri\w*|cevir\w*|tercume\w*|reword\w*|rewrit\w*|rewrote|rephras\w*|retold|modernis\w*|moderniz\w*|apostles?|gospels?|bible|scriptures?)\b/;
 const OFFICIAL_TRANSLATION = /\bofficial (?:\w+ )?translations?\b|\btraductions? officielles?\b/g;
 
+/** CC BY-SA by its name, in short, in full, or by its address. A comma may stand inside the name. */
+const BY_SA = String.raw`\bcc ?by[ ,]*sa(?![a-z])|\blicen[cs]es by sa\b|\b(?:attribution|paternite)[ ,]*(?:share ?alike|partage (?:dans les memes conditions|a l identique))`;
+const BY = String.raw`\bcc ?by\b|\blicen[cs]es by\b|\bcreative commons (?:attribution|paternite)\b|\b(?:attribution|paternite)(?= \d)`;
+const ODBL = /\bodbl\b|open database licen[cs]e|opendatacommons\.org licenses odbl/;
+const CC0 = /\bcc ?0\b|creative commons zero|public domain dedication|publicdomain zero/;
+const OGL = /\bogl\b|open government licen[cs]e|open parliament licen[cs]e/;
+/** The version of a Creative Commons licence, right after its name; only words that belong to the name may stand between. "Version 2.0 of the data" is none. */
+const VERSION = /(?:[ (]*\b(?:licen[cs]e|public|international|unported|generic)\b)*(?:,?[ (]*\b(?:version|ver|v)\b[.:]?)?[ (]*(?:v\.? ?)?(1\.0|2\.[015]|3\.0|4\.0)(?!\d|\.\d| of\b)/y;
+/** "Share alike" in other words than the name of CC BY-SA, and the licences that ask for the same. */
+const SHARE_ALIKE = new RegExp([
+  String.raw`share\P{L}{0,8}a?\P{L}{0,3}like|\balike\b|\bcc ?sa\b|\bby\b(?: [1-4]\.\d)?[^\p{L}\d]{0,4}(?:(?:and|or|und|et|y|e) )?sa(?!\p{L})|\bcopyleft|\bgfdl\b|\bgnu\b|\b[al]?gpl\b`,
+  String.raw`\b(?:same|identical) (?:licen[cs]e|terms|conditions)|memes conditions|a l identique|partage ?identique|gleichen? (?:bedingungen|lizenz)|gleicher lizenz|gelijk ?delen|dela ?lika|samme vilk|misma licencia`,
+  String.raw`(?:compartir|compartilha|partilha) ?igual|stesso modo|ayn[iı] ?lisans|benzer ?paylas|berbagi ?serupa|тех же условиях|tych samych warunkach|بالمثل|یکسان|يكسان|یکساں|همسان|همانند|مشابه|الائیک`,
+].join('|'), 'u');
+/** The ODbL asks to share alike itself. Those words are its own when they stand alone between two signs, or right after its name. */
+const ODBL_OWN = /(^|[;,(.])[ ]?(?:odbl )?(?:attribution(?: and|,)? )?share ?alike(?= ?(?:$|[;,).:]))/g;
+/** Commercial use is named. It is open only where the line allows it in clear words. */
+const COMMERCIAL = /\bcommercial(?:e?s?|ly|ement)?\b|kommerziell|gewerblich|komersial|\bticari\b|\bcomercial|تجاري|коммерч|\bnon ?profit|\bnot for profit|\b(?:no|not for) (?:re)?s(?:ale|elling)\b/;
+const COMMERCIAL_ALLOWED = /\b(?:also|even|including|both)(?: for)? commercial\b|\bcommercial (?:use|reuse)(?: is)?(?: also)? (?:allowed|permitted)\b|\bkommerzielle (?:nutzung|verwendung) (?:ist )?(?:gestattet|erlaubt)\b/;
+const LIMITS = /\b(?:not|no|non|without|except|excluding|excluded|unless|only|requires?|required|prohibit\w*|forbid\w*|restrict\w*)\b/;
+
+/** The versions that stand beside the names of one licence. Two different ones are no answer, and then there is none. */
+function versionBeside(l: string, name: string): string | undefined {
+  const found = new Set<string>();
+  for (const m of l.matchAll(new RegExp(name, 'g'))) {
+    VERSION.lastIndex = m.index + m[0].length;
+    const v = VERSION.exec(l)?.[1];
+    if (v) found.add(v);
+  }
+  return found.size === 1 ? [...found][0] : undefined;
+}
+
+/** True when a statement asks to share alike under Creative Commons, by the name of CC BY-SA or in other words. The ODbL's own words do not count. */
+export function asksShareAlike(statement: string): boolean {
+  const l = plain(statement);
+  return new RegExp(BY_SA).test(l) || SHARE_ALIKE.test(ODBL.test(l) ? l.replace(ODBL_OWN, '$1') : l);
+}
+
 /** What a statement says of the rights, as a class. */
 export function normaliseLicence(raw: string | undefined | null): Licence {
   const l = plain(raw ?? '');
@@ -105,15 +145,21 @@ export function normaliseLicence(raw: string | undefined | null): Licence {
   if (UNKNOWN.test(l) || MAY_BE.test(l)) return done('unknown');
   if (noKnown) return done('no-known-restrictions');
 
-  // 2. What is open.
-  const inter = igo(l);
-  if (inter.bare) return done('unknown');
-  const ver = inter.version && !BY_VERSION.test(l) ? inter.version : /(?<![\d.])([1-4]\.\d)(?!\d|\.\d)/.exec(l)?.[1];
-  if (/\bodbl\b|open database licen[cs]e|opendatacommons\.org licenses odbl/.test(l)) return done('odbl', '1.0');
-  if (/\bcc ?0\b|creative commons zero|public domain dedication|publicdomain zero/.test(l)) return done('cc0', '1.0');
-  if (/\bcc ?by ?sa|\blicen[cs]es by sa\b|\b(?:attribution|paternite) share ?alike|\b(?:attribution|paternite) partage (?:dans les memes conditions|a l identique)/.test(l)) return done('cc-by-sa', ver);
-  if (/\bcc ?by\b|\blicen[cs]es by\b|creative commons (?:attribution|paternite)\b|\b(?:attribution|paternite) \d/.test(l)) return done('cc-by', ver);
-  if (/\bogl\b|open government licen[cs]e|open parliament licen[cs]e/.test(l)) return done('ogl', ver);
+  if (closes(rest)) return done(COMMERCIAL.test(l) ? 'nc' : 'read-only');
+  if (COMMERCIAL.test(l) && (!COMMERCIAL_ALLOWED.test(l) || LIMITS.test(l))) return done('nc');
+
+  // 2. What is open. Of two open licences the stricter one is the answer; two that do not fit together are none.
+  if (igoBare(l)) return done('unknown');
+  const others = l.replace(new RegExp(BY_SA, 'g'), ' # ');
+  const [odbl, ogl, by] = [ODBL.test(l), OGL.test(l), new RegExp(BY).test(others)];
+  if (others !== l) return odbl || ogl ? done('unknown') : done('cc-by-sa', versionBeside(l, BY_SA));
+  if (asksShareAlike(raw!)) return done('unknown');
+  if ([odbl, ogl, by].filter(Boolean).length > 1) return done('unknown');
+  if (odbl) return done('odbl', '1.0');
+  if (by) return done('cc-by', versionBeside(l, BY));
+  if (ogl) return done('ogl', /(?<![\d.])([1-4]\.\d)(?!\d|\.\d)/.exec(l)?.[1]);
+  // "CC0 for the data, BY 4.0 for the texts": the short form counts against CC0.
+  if (CC0.test(l)) return /\bby [1-4]\.\d/.test(l) ? done('unknown') : done('cc0', '1.0');
   // The text of a law as a state published it, and nothing beside it. A translation of it is a work of whoever made it, unless the state made that too.
   if (LAW_TEXT.test(l)) {
     const more = l.replace(OFFICIAL_TRANSLATION, ' ');
@@ -124,6 +170,14 @@ export function normaliseLicence(raw: string | undefined | null): Licence {
   if (OPEN_ATTRIBUTION.test(l)) return done('open-attribution');
   if (/public domain|publicdomain mark|domaine public|^pd(?=$|[,.;:]| \()|\bpdm\b|pd-free|\bgov work\b|\b(?:united states|us|federal) government work\b|^government work\b|\bpd (?:old|us|usgov|art|mark|self|author|user|ineligible|textlogo|shape|expired)\b/.test(rest)) return done('pd');
   return done('unknown');
+}
+
+/** True when the holder's own words ask for more than the licence under which a file would be copied: credit, share-alike, or another version. A person looks at such a file. */
+export function asksMore(of: Licence, holder: string): boolean {
+  const said = normaliseLicence(holder);
+  if (asksShareAlike(holder) && of.cls !== 'cc-by-sa') return true;
+  if (said.cls === 'cc-by' && of.cls !== 'cc-by' && of.cls !== 'cc-by-sa') return true;
+  return said.cls === of.cls && Boolean(said.version && of.version && said.version !== of.version);
 }
 
 /** The numbers of all versions that a statement names: "CC BY-SA 4.0,3.0,2.5". */

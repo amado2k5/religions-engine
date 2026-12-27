@@ -53,7 +53,7 @@ export function reader(v: RecordView): Raw | '' {
   if (!x) return '';
   return h`<section aria-labelledby="h-reader" data-ui="reader" data-title="${x.title}"><h2 id="h-reader">${t('reader.title')}</h2><p class="m-derived">${t('reader.system', x.system)}</p>${
     x.versions.map((e) => h`<article data-version="${e.id}" data-align="${e.lit === undefined ? 'none' : `ref${e.lit || ''}`}" data-cite="${[e.edition, e.translator, e.licence].filter(Boolean).join(' · ')}"><h3>${e.edition}${cites(e.note)}</h3><p class="m-derived">${e.translator ? t('reader.translator', e.translator) : t('reader.original')} ${t('reader.licence', e.licence)} ${e.terms}</p>${
-      e.lit === undefined && x.versions.length > 1 ? h`<p class="m-derived">${t('reader.parallel')}</p>` : ''}${e.lines.map(([ref, words]) => h`<p data-seg="${ref}"><span class="ref" data-ref>${ref}</span> <span lang="${e.lang}" dir="${e.dir}">${words}</span></p>`)}</article>`)}${
+      e.lit === undefined && x.versions.length > 1 ? h`<p class="m-derived">${t('reader.parallel')}</p>` : ''}${e.lines.map(([ref, words], i) => h`<p id="w-${e.id}-${i + 1}" data-seg="${ref}"><span class="ref" data-ref>${ref}</span> <span lang="${e.lang}" dir="${e.dir}">${words}</span></p>`)}</article>`)}${
     x.aligned.map((a) => h`<p class="m-derived">${a.why}${cites(a.note)}</p>`)}${x.notes.map((n) => h`<p class="m-derived">${n}</p>`)}</section>`;
 }
 

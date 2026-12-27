@@ -20,10 +20,10 @@ export function headKinds(html: string): string[] {
 }
 
 /** The parts of a head that a page may have or not: they are read from the page, and the kit is asked for a head with the same parts. */
-export type Shape = { index: boolean; listed: boolean; jsonLd: boolean; styles: number; early: number };
+export type Shape = { index: boolean; listed: boolean; jsonLd: boolean; styles: number; early: number; data: boolean };
 export const shapeOf = (kinds: readonly string[]): Shape => {
   const n = (kind: string) => kinds.filter((k) => k === kind).length;
-  return { index: kinds.includes('link canonical'), listed: !kinds.includes('meta robots'), jsonLd: kinds.includes('script ld+json'), styles: Math.max(0, n('link stylesheet') - 1), early: n('script src') };
+  return { index: kinds.includes('link canonical'), listed: !kinds.includes('meta robots'), jsonLd: kinds.includes('script ld+json'), styles: Math.max(0, n('link stylesheet') - 1), early: n('script src'), data: kinds.includes('link alternate') };
 };
 
 /** The order of the kit for a head of a given shape. */
@@ -33,7 +33,7 @@ export function kitOrder(museum: Pick<Museum, 'firstFonts' | 'themeColour'>): (s
     const key = JSON.stringify(s);
     let order = known.get(key);
     if (!order) {
-      order = headKinds(head(museum, { url: '/x/', title: 'x', index: s.index, listed: s.listed, ...(s.jsonLd ? { jsonLd: {} } : {}), styles: Array<string>(s.styles).fill('/assets/x.css'), early: Array<string>(s.early).fill('/assets/x.js') }).s);
+      order = headKinds(head(museum, { url: '/x/', title: 'x', index: s.index, listed: s.listed, ...(s.jsonLd ? { jsonLd: {} } : {}), ...(s.data ? { data: '/api/v1/x/x.json' } : {}), styles: Array<string>(s.styles).fill('/assets/x.css'), early: Array<string>(s.early).fill('/assets/x.js') }).s);
       known.set(key, order);
     }
     return order;

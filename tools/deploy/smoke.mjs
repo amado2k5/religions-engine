@@ -36,12 +36,13 @@
 // every page of the zone, and a page changed this way leaves the edge without its ETag. So a live page counts as
 // the page of the build when it is the built file plus exactly that one tag, and a page may lack an ETag only when
 // that tag is in it. Every such page is counted, and the count is printed as a note.
+import { apiChecks } from './smoke-api.mjs';
 import { createHash } from 'node:crypto';
 import { appendFileSync, createReadStream, existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { FILE_CSP, IMMUTABLE, NO_CACHE, PAGE_CSP, PERMISSIONS_POLICY, ROBOTS_ALL, ROBOTS_DISALLOW_TEXT, ROBOTS_NOINDEX, contentType, safeSegments } from '../../workers/site/src/route.js';
+import { CONTENT_SIGNAL, FILE_CSP, IMMUTABLE, NO_CACHE, PAGE_CSP, PERMISSIONS_POLICY, ROBOTS_ALL, ROBOTS_DISALLOW_TEXT, ROBOTS_NOINDEX, contentType, safeSegments } from '../../workers/site/src/route.js';
 import { isMain, parseArgs, wholeNumber } from './lib/args.mjs';
 import { USER_AGENT, hosting, museumOf, targetOf } from './lib/environments.mjs';
 import { sleep } from './lib/pool.mjs';
@@ -162,6 +163,7 @@ async function hostChecks({ origin, get, robots, families, build, dist, sample, 
   check('pages are checked with the host on every view (Cache-Control: no-cache)', header(home, 'cache-control') === NO_CACHE, `cache-control: ${header(home, 'cache-control')}`);
   check('pages carry an ETag, or the zone\'s edge changed the page', Boolean(header(home, 'etag')) || edgeChanged('/', homeBytes), NO_ETAG);
   check(`X-Robots-Tag is "${wantRobots}"`, header(home, 'x-robots-tag') === wantRobots, `x-robots-tag: ${header(home, 'x-robots-tag')}`);
+  check(open ? `Content-Signal is "${CONTENT_SIGNAL}"` : 'no Content-Signal is sent', header(home, 'content-signal') === (open ? CONTENT_SIGNAL : null), `content-signal: ${header(home, 'content-signal')}`);
   check('Content-Security-Policy of a page', header(home, 'content-security-policy') === PAGE_CSP, `got: ${header(home, 'content-security-policy')}`);
   check('X-Content-Type-Options: nosniff', header(home, 'x-content-type-options') === 'nosniff', `got: ${header(home, 'x-content-type-options')}`);
   check('Referrer-Policy: strict-origin-when-cross-origin', header(home, 'referrer-policy') === 'strict-origin-when-cross-origin', `got: ${header(home, 'referrer-policy')}`);
@@ -187,13 +189,14 @@ async function hostChecks({ origin, get, robots, families, build, dist, sample, 
   let sitemapPath = '/sitemap.xml';
   if (open) {
     check('/robots.txt allows every crawler', /^User-agent:\s*\*\s*$/mi.test(robotsText) && !/^Disallow:\s*\/\s*$/mi.test(robotsText), robotsText.slice(0, 200));
-    check('the pages and /robots.txt say that AI is welcome', header(home, 'content-signal') === 'ai-train=yes, search=yes, ai-input=yes' && /^Content-Signal: ai-train=yes, search=yes, ai-input=yes$/m.test(robotsText), `content-signal: ${header(home, 'content-signal')}`);
+    check('/robots.txt has the Content-Signal line', robotsText.split(/\r?\n/).includes(`Content-Signal: ${CONTENT_SIGNAL}`), robotsText.slice(0, 200));
     const named = /^Sitemap:\s*(\S+)\s*$/mi.exec(robotsText)?.[1] ?? null;
     check('/robots.txt names the sitemap', Boolean(named), 'no "Sitemap:" line');
     try {
       if (named) sitemapPath = new URL(named, origin).pathname;
     } catch { /* the check above has reported it */ }
   } else {
+    check('/robots.txt has no Content-Signal line', !/^Content-Signal:/mi.test(robotsText), robotsText.slice(0, 200));
     check('/robots.txt closes the whole site', robotsText === ROBOTS_DISALLOW_TEXT, robotsText.slice(0, 200));
   }
 
@@ -416,7 +419,8 @@ export async function smoke({ slug, promises, origin, robots = 'allow', dist = n
     let warnings = [];
     try {
       ({ checks, notes } = await hostChecks({ origin, get, robots, families: promises.families, build, dist, sample, changed, media, marker, indexNowKey }));
-      const more = await partChecks({ promises, get, build, searchCode, ...needed });
+      if (hosting(slug).api) checks = checks.concat(await apiChecks({ get, build }));
+      const more = await partChecks({ promises, get, build, searchCode, api: hosting(slug).api, ...needed });
       checks = checks.concat(more.checks);
       warnings = more.warnings;
     } catch (error) {

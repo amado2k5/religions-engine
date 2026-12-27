@@ -14,7 +14,7 @@ const NAMED = '/all/named/';
 export default {
   styles: { sheet: ['base.css'] },
   ...LOOK,
-  engineScripts: ['search-keys.js', 'search-text.js', 'theme.js', 'fold.js'],
+  engineScripts: ['search-keys.js', 'search-text.js', 'search-lines.js', 'theme.js', 'fold.js'],
   site: import.meta.dirname,
   classIndex: classIndex(),
   sharedNames: NAMED,

@@ -5,7 +5,10 @@
 import { ENDPOINTS, health } from './handlers.js';
 import { GraphUnavailable, SAYS, assertOwn, connect } from './neo4j.js';
 import { BadRequest, NotFound } from './params.js';
-import { PREFIX, cacheKey, cors, endpointOf } from './route.js';
+import { HEADERS as MCP_HEADERS, LEGACY, MODERN, answerMcp } from './mcp.js';
+import { TOOLS } from './mcp-tools.js';
+import { PLAIN, recordsOf } from './records.js';
+import { MCP, OPEN_PREFIX, PREFIX, cacheKey, cors, endpointOf, isOpen, openCors } from './route.js';
 import { HEARTBEAT, REVISION, STAMP } from './statements.js';
 
 /** How long the synced revision is kept in memory, and how long an answer stays in the Workers cache. */
@@ -89,8 +92,8 @@ async function graphOf(env, deps) {
 
 // ---------- the front door ----------
 
-function index(env, origin) {
-  const base = `${origin}${PREFIX}`;
+function index(env, origin, open) {
+  const base = `${origin}${open ? OPEN_PREFIX : PREFIX}`;
   return {
     service: 'graph',
     environment: env.ENVIRONMENT ?? 'production',
@@ -100,8 +103,29 @@ function index(env, origin) {
       ...Object.fromEntries(Object.entries(ENDPOINTS).map(([name, e]) => [name, `${base}/${e.template}`])),
     },
     parameters: 'The addresses are URI templates (RFC 6570). An id is the class and the slug of a record, as in its page address.',
+    ...(open ? {
+      mcp: { url: `${base}/${MCP}`, transport: 'streamable-http', protocolVersions: [...MODERN, ...LEGACY], tools: TOOLS.map((t) => t.name) },
+      openapi: `${origin}/openapi/v1.json`, records: `${origin}/api/v1/index.json`,
+    } : {}),
     licence: licenceOf(env),
   };
+}
+
+/**
+ * The MCP server. A tool puts its question through handleRequest itself, as a request with no origin and no address: so it meets the same checks, the same cache and
+ * the same guard of the database as every other question, and it is counted once, here.
+ */
+async function mcp(request, env, ctx, deps, headers) {
+  const ask = async (name, params) => {
+    const res = await handleRequest(new Request(`https://graph.invalid${PREFIX}/${name}?${new URLSearchParams(params)}`), env, ctx, deps);
+    const body = await res.json();
+    if (res.status === 200) return body;
+    const { message, param } = body.error;
+    throw res.status === 400 ? new BadRequest(message, param) : res.status === 404 ? new NotFound(message) : new GraphUnavailable(message, res.status);
+  };
+  const out = await answerMcp(request, { env, ask, records: recordsOf(env), limited: () => limited(request, env), callMs: deps.callMs });
+  const all = { ...headers, 'cache-control': 'no-store', ...(out.headers ?? {}) };
+  return out.body ? json(out.status, out.body, all) : new Response(null, { status: out.status, headers: baseHeaders(all) });
 }
 
 /** The optional guard: requests that were not answered from the cache, counted for each address by Cloudflare. */
@@ -125,11 +149,16 @@ export async function handleRequest(request, env, ctx, deps = {}) {
     cache: deps.cache !== undefined ? deps.cache : (typeof caches !== 'undefined' && caches.default ? caches.default : null),
   };
   const url = new URL(request.url);
-  const access = cors(request.headers.get('origin'), env.ALLOWED_ORIGINS);
-  if (!access.ok) return json(403, { error: { status: 403, message: 'This service answers the pages of the museum only.' } }, { 'cache-control': 'no-store' });
+  const open = isOpen(url.pathname);
   const name = endpointOf(url.pathname);
+  const access = open ? { ok: true, headers: name === MCP ? openCors('POST, OPTIONS', MCP_HEADERS) : openCors('GET, HEAD, OPTIONS') } : cors(request.headers.get('origin'), env.ALLOWED_ORIGINS);
+  if (!access.ok) return json(403, { error: { status: 403, message: 'This service answers the pages of the museum only.' } }, { 'cache-control': 'no-store' });
+  if (open && name === MCP) {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: access.headers });
+    try { return await mcp(request, env, ctx, deps, access.headers); } catch (e) { return failure(e, access.headers); }
+  }
   if (name === null || (name !== '' && name !== 'health' && !Object.hasOwn(ENDPOINTS, name))) {
-    return json(404, { error: { status: 404, message: `There is no such endpoint. See ${PREFIX}/.` } }, { ...access.headers, 'cache-control': 'no-store' });
+    return json(404, { error: { status: 404, message: `There is no such endpoint. See ${open ? OPEN_PREFIX : PREFIX}/.` } }, { ...access.headers, 'cache-control': 'no-store' });
   }
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...access.headers, vary: 'Origin' } });
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -142,7 +171,7 @@ export async function handleRequest(request, env, ctx, deps = {}) {
   const tooMany = () => json(429, { error: { status: 429, message: 'Too many requests. Wait a minute.' } }, { ...access.headers, 'retry-after': '60', 'cache-control': 'no-store' });
 
   try {
-    if (name === '') return finish(json(200, index(env, url.origin), { ...access.headers, 'cache-control': 'public, max-age=3600' }));
+    if (name === '') return finish(json(200, index(env, url.origin, open), { ...access.headers, 'cache-control': 'public, max-age=3600' }));
     if (name === 'health') {
       if (await limited(request, env)) return tooMany();
       return finish(json(200, await health(connect(env, d.fetch), env), { ...access.headers, 'cache-control': `public, max-age=${HEALTH_SECONDS}` }));
@@ -174,7 +203,7 @@ export async function handleRequest(request, env, ctx, deps = {}) {
       const now = await readGraph(env, d, memoKey(env)).catch((e) => { forgetRevision(); throw e; });
       if (now.rev !== graph.rev) continue;
       if (answer.error) throw answer.error;
-      const text = JSON.stringify({ endpoint: name, query, graph: now, ...answer.value, licence: licenceOf(env) });
+      const text = JSON.stringify({ endpoint: name, query, graph: now, ...answer.value, notice: PLAIN, licence: licenceOf(env) });
       // The stored copy carries no origin, and it may stay for a day: its key holds the revision.
       if (d.cache && seconds) {
         const stored = new Response(text, { status: 200, headers: storedHeaders({ 'cache-control': `public, max-age=${EDGE_SECONDS}` }) });

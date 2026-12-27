@@ -1,4 +1,4 @@
-// What the build writes beside the pages: robots.txt, the sitemaps, llms.txt, the redirect table, the open data,
+// What the build writes beside the pages: robots.txt, the sitemaps, llms.txt, the redirect table, the open data, the open API,
 // and the build report. The manifest is made after this, by tools/deploy/manifest.mjs.
 import { isVeiled, namer, openRecord, withheldOf } from '../../tools/media/lib/withheld.ts';
 import { ruleOf } from './rule.ts';
@@ -14,9 +14,11 @@ import type { Out } from './out.ts';
 import { capital } from './labels.ts';
 import type { Store } from './store.ts';
 import { rowAddress } from './ways.ts';
-import { withoutUnread } from './frames.ts';
-import { dataFiles, dataLicence, dataTermsLine, licenceName, textLicence } from './licence.ts';
+import { openTensions, withoutUnread } from './frames.ts';
+import { dataFiles, dataLicence, dataTermsLine, holdsImText, IM_TEXT_LICENCE, licenceName, textLicence } from './licence.ts';
 import { TEXTS_FILE, writings } from './writings.ts';
+import { API_PAGE, apiRobots, hasApi } from './api-address.ts';
+import { apiFiles, apiLines, apiRedirects } from './api.ts';
 import type { Rec } from '../../tools/ingest/lib/types.ts';
 
 const SITEMAP_MAX = 45000;
@@ -42,7 +44,7 @@ export function emitMeta(store: Store, out: Out, info: MetaInfo): void {
   }
   out.write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     maps.map((m) => `<sitemap><loc>${at}/${m}</loc></sitemap>`).join('\n')}\n</sitemapindex>\n`);
-  out.write('robots.txt', `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n\nSitemap: ${at}/sitemap.xml\n`);
+  out.write('robots.txt', `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n\nSitemap: ${at}/sitemap.xml\n${hasApi() ? apiRobots(at) : ''}`);
 
   const n = (cls: string) => store.byClass.get(cls)?.length ?? 0;
   const { title, tagline } = config();
@@ -68,7 +70,7 @@ ${info.llms ? `${info.llms.trim()}\n` : classes.map(([cls, c]) => `- ${index[cls
 
 - A record is at \`${at}/<class>/<slug>/\`. Classes: ${classes.filter(([cls]) => stays.has(cls) || !placed.has(cls)).map(([cls]) => pathOf(cls)).join(', ')}.
 ${[...placed].map(([cls, r]) => `- ${stays.has(cls) ? 'Some records' : 'The records'} of the class ${pathOf(cls)} have addresses of their own, such as ${at}${r.url}; \`${at}${classAddress(r.id)}\` leads there.\n`).join('')}
-## Open data
+${hasApi() ? `${apiLines(at, has(API_PAGE))}\n` : ''}## Open data
 
 - The records are JSON Lines, one file for each class; the terms of each file are in ${at}/data/index.json.
 ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://github.com/${hosting().repository}
@@ -102,6 +104,7 @@ ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://gi
     if (!url && !to.includes('/') && !info.partial) throw new Error(`schema/former.json leads ${from} to the list of the class "${to}", and site/museum.ts names no list of it in classIndex`);
     if (url) redirects[classAddress(from)] = url;
   }
+  if (hasApi()) Object.assign(redirects, Object.fromEntries(Object.entries(apiRedirects(store)).filter(([from]) => !(from in redirects) && !out.has(`${from.slice(1)}index.html`))));
   out.write('_meta/redirects.json', JSON.stringify({ v: 1, map: Object.fromEntries(Object.entries(redirects).sort()) }));
 
   // The open data: the records of each class as one gzipped file, and files of their own for the records under
@@ -121,14 +124,15 @@ ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://gi
     const read = [...store.unread.keys()].some((id) => line.includes(`"${id}"`)) ? JSON.stringify(withoutUnread(JSON.parse(line) as Rec, store.unread)) : line;
     return named(read) || isVeiled(id, withheld) ? JSON.stringify(openRecord(JSON.parse(read) as { id: string }, withheld, named)) : read;
   };
+  const open = new Map(files.flatMap((f) => [...f.ids].sort()).map((id) => [id, openLine(lineOf.get(id)!, id)]));
   const data = files.map((f) => {
-    const text = [...f.ids].sort().map((id) => openLine(lineOf.get(id)!, id) + '\n').join('');
+    const text = [...f.ids].sort().map((id) => open.get(id)! + '\n').join('');
     const gz = gzipSync(Buffer.from(text, 'utf8'), { level: 9 });
     out.write(`data/${f.name}`, gz);
     return {
       class: f.cls, file: `/data/${f.name}`, records: f.ids.size, bytes: gz.length,
       terms: f.terms === 'by' ? 'credit' : f.terms, licence: f.licence,
-      im_text: [...f.ids].filter((id) => { const r = store.byId.get(id); return r?.own === 'im' && Boolean(r.desc || r.x?.summary); }).length,
+      im_text: [...f.ids].filter((id) => holdsImText(store.byId.get(id)!)).length,
       credit: f.credit.map((c) => ({ source: c.source.id, name: c.source.label, licence: licenceName(store, c.source), page: c.source.page ?? '', records: c.records })),
     };
   });
@@ -137,7 +141,7 @@ ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://gi
   out.write(`data/${TEXTS_FILE}`, textsGz);
   out.write('data/index.json', JSON.stringify({
     v: 2,
-    about: `The work of the museum on a record is ${dataLicence()}. "terms" of a file is "cc0", "credit", "by-sa" or "odbl". A file with "credit" has records made from sources that ask for credit: credit the sources in "credit", each under its own licence. Records with texts from sources under CC BY-SA are in files of their own, one for each exact licence, which stands in the name (<class>.cc-by-sa-4.0.jsonl.gz) and in "licence": whoever changes them and passes them on does so under the same licence, with the credit. Records from OpenStreetMap are in files of their own under the ODbL 1.0. The descriptions and the summaries of the records kept by islam.museum (the fields desc and x.summary of a record with own = "im") are text of islam.museum, under CC BY-SA 4.0; "im_text" is the number of such records in a file. The description of a record with x.ds is the text of the source at that index of its src list, under the licence of that source.`,
+    about: `The work of the museum on a record is ${dataLicence()}. "terms" of a file is "cc0", "credit", "by-sa" or "odbl". A file with "credit" has records made from sources that ask for credit: credit the sources in "credit", each under its own licence. Records with texts from sources under CC BY-SA are in files of their own, one for each exact licence, which stands in the name (<class>.cc-by-sa-4.0.jsonl.gz) and in "licence": whoever changes them and passes them on does so under the same licence, with the credit. Records from OpenStreetMap are in files of their own under the ODbL 1.0. The descriptions and the summaries of the records kept by islam.museum (the fields desc and x.summary of a record with own = "im") are text of islam.museum, under ${IM_TEXT_LICENCE}: credit "islam.museum contributors" with the address of the page; "im_text" is the number of such records in a file. The description of a record with x.ds is the text of the source at that index of its src list, under the licence of that source.`,
     files: data,
     texts: { file: `/data/${TEXTS_FILE}`, texts: texts.length, bytes: textsGz.length, licence: textLicence(), about: 'The accounts, chapters and stories written for this museum by AI models: by, written, revised, the sources in cites, and the Markdown in text.' },
   }, null, 1) + '\n');
@@ -148,6 +152,10 @@ ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://gi
     `${TEXTS_FILE}: ${textLicence()}`, '',
     `The museum's own work on the records is ${dataLicence()}. A file with a licence that asks to share alike has it in its name. index.json says the same for programs.`, '',
   ].join('\n'));
+
+  // The same records once more as the open API, one file for each: from the lines above and from nothing else.
+  const leads = (url: string) => has(url) || url in redirects || Boolean(info.partial);
+  if (hasApi()) for (const [path, body] of apiFiles({ store, origin: at, leads, cards: new Set(openTensions().keys()), lines: new Map([...open].map(([id, line]) => [id, JSON.parse(line) as Rec])) })) out.write(path, body);
 
   // The build report holds counts only. Times change from run to run and are printed, not written.
   const records: Record<string, number> = {};

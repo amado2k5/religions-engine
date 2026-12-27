@@ -25,6 +25,9 @@ const RULES: [string, RegExp][] = [
   // Compound names that would be read wrongly by their first word.
   // A leather band or brace that lay on a wrapped body is a thing of its own, and no human remains.
   ['artefact', /\bmummy[- ](?:bands?|braces|straps?)\b/],
+  // A skull cap is a cap, and a pillar figurine a figurine of clay.
+  ['clothing', /\bskull[- ]?caps?\b/],
+  ['figurine', /\bpillar[- ]figurines?\b/],
   // A bell krater is a wine bowl in the shape of a bell, and no bell.
   ['vessel', /\b(?:ring|pot|jar|vessel)[- ]stands?\b|\btumblers?\b|\b(?:bell|calyx|column|volute)[- ]kraters?\b/],
   ['mould', /\b(?:(?:bread|amulet|bead|ring|pendant|inlay|figurine|coin|brick|jewelry|jewellery|bezel|plaque|tile|rosette|open|casting) )?mou?lds?\b/],
@@ -77,7 +80,8 @@ const RULES: [string, RegExp][] = [
   // A door that a museum keeps is a thing of its own. A part of a doorway is a piece of a building.
   ['door', /\b(?:pair of )?doors?\b(?! ?(?:jambs?|frames?|posts?|ways?|bolts?|sockets?|knockers?))/],
   ['architectural-element', /\barchitectur(?:e|al)\b|\barch(?:es)?\b|\bbricks?\b|\bcolumns?\b|\bcapitals?\b|\blintels?\b|\bdoor ?(?:jambs?|frames?|posts?|ways?|bolts?|sockets?|knockers?)\b|\bjambs?\b|\bcornices?\b|\bfriezes?\b|\bblocks?\b|\bwall (?:fragments?|blocks?|panels?)\b|\bwindow(?: fragments?| grilles?| screens?)?\b|\bscreens?\b|\barchitraves?\b|\bpillars?\b|\bpilasters?\b|\bniches?\b|\bshrines?\b|\bgargoyles?\b|\bwater ?spouts?\b|\bpavements?\b|\bpaving\b|\bthresholds?\b|\bcolumn (?:bases?|drums?|fragments?)\b|\bmashrabiyy?as?\b|\bmihrabs?\b|\bmuqarnas\b|\bcorbels?\b|\bbalustrades?\b|\bceilings?\b|\bgrilles?\b|\bbuilding (?:stones?|elements?)\b/],
-  ['textile', /\btextiles?\b|\blinens?(?: marks?| sheets?| cloths?| fragments?)?\b|\bsheets?\b|\bshrouds?\b|\bcloths?\b|\btapestr(?:y|ies)\b|\bclav(?:us|i)\b|\borbicul(?:us|i)\b|\btiraz\b|\bbandages?\b|\bweavings?\b|\bembroider(?:y|ies)\b|\bfabrics?\b|\bmummy[- ](?:cloths?|wrappings?|bandages?)\b|\bwrappings?\b|\bsamplers?\b|\bcurtains?\b|\bhangings?\b|\bnets?\b|\bnetting\b|\bcords?\b|\bropes?\b|\bthreads?\b|\byarn\b|\blace\b|\bneedlework\b|\bbands?\b|\bkiswa\b|\bshawls?\b(?= fragment)|\bpads?\b(?=,)/],
+  // A silk is a cloth where the word stands for the thing: "Silk with animals", and no "Silk dress".
+  ['textile', /\b(?:silks?|velvets?|brocades?|samites?|damasks?)\b(?=$|[,;]| (?:with|fragments?|textiles?|panels?)\b)|\btextiles?\b|\blinens?(?: marks?| sheets?| cloths?| fragments?)?\b|\bsheets?\b|\bshrouds?\b|\bcloths?\b|\btapestr(?:y|ies)\b|\bclav(?:us|i)\b|\borbicul(?:us|i)\b|\btiraz\b|\bbandages?\b|\bweavings?\b|\bembroider(?:y|ies)\b|\bfabrics?\b|\bmummy[- ](?:cloths?|wrappings?|bandages?)\b|\bwrappings?\b|\bsamplers?\b|\bcurtains?\b|\bhangings?\b|\bnets?\b|\bnetting\b|\bcords?\b|\bropes?\b|\bthreads?\b|\byarn\b|\blace\b|\bneedlework\b|\bbands?\b|\bkiswa\b|\bshawls?\b(?= fragment)|\bpads?\b(?=,)/],
   ['carpet', /\bcarpets?\b|\brugs?\b|\bkilims?\b|\bprayer mats?\b/],
   ['clothing', /\bsandals?\b|\bshoes?\b|\bboots?\b|\bslippers?\b|\bgarments?\b|\btunics?\b|\bdress(?:es)?\b|\bheaddress(?:es)?\b|\bwigs?\b|\bkilts?\b|\bloincloths?\b|\bcloaks?\b|\bshawls?\b|\bcaps?\b|\bhats?\b|\bturbans?\b|\bgloves?\b|\bsocks?\b|\bshirts?\b|\brobes?\b|\bbelts?\b|\bsash(?:es)?\b|\bcostumes?\b|\bveils?\b|\bcoats?\b|\bjackets?\b|\btrousers\b|\bfez(?:zes)?\b|\btarboush\b|\bd?jellabas?\b|\b[ck]aftans?\b|\bburnous(?:es)?\b|\bbabouches?\b|\bhaiks?\b|\bclothing\b|\bfootwear\b/],
   ['tile', /\btiles?\b(?: inlays?| fragments?)?|\bzelli(?:j|ge)\b/],
@@ -140,6 +144,8 @@ export function objectKind(x: KindText): string {
   if (/\bamulets?$/.test(head)) return 'amulet';
   // "Note" in a collection of coins and paper money is a banknote.
   if (/^n?notes?$/.test(head) && /numismati|paper money|currency/.test(norm(x.collection))) return 'banknote';
+  // "Panel" alone may be of wood or of cloth: the class of the holder tells.
+  if (/^panels?$/.test(head) && firstHit(norm(x.classification)) === 'textile') return 'textile';
   if (!EMPTY_NAME.test(head)) {
     const k = firstHit(head);
     if (k) return k;

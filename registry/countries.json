@@ -1,5 +1,5 @@
 {
-  "about": "The museums that this engine serves. A tool or a Worker accepts a museum only if its slug is in `museums`. Everything about its hosting is computed from the slug (tools/lib/config.mjs): the hosts <slug>.islam.museum and uat-<slug>.islam.museum, the folder <slug>/ in our own two buckets and the repository amado2k5/<slug>-museum. One common Worker answers for all four (decision 3). The file keeps the name it has in the engine it was copied from, so that a repair can be carried over; `country` in a museum.json means the museum's subject. The Wikidata ids were read back from Wikidata with their English labels. `closed` lists folders that no tool may read or write: those of the country museums, which live in other buckets, as a second lock. `open` says whether search engines may read the public host, `live` whether the other museums may link to it: the founder decides both.",
+  "about": "The museums that this engine serves. A tool or a Worker accepts a museum only if its slug is in `museums`. Everything about its hosting is computed from the slug (tools/lib/config.mjs): the hosts <slug>.islam.museum and uat-<slug>.islam.museum, the folder <slug>/ in our own two buckets and the repository amado2k5/<slug>-museum. One common Worker answers for all four (decision 3). The file keeps the name it has in the engine it was copied from, so that a repair can be carried over; `country` in a museum.json means the museum's subject. The Wikidata ids were read back from Wikidata with their English labels. `closed` lists folders that no tool may read or write: those of the country museums, which live in other buckets, as a second lock. `api` says that a museum has the open API and the MCP server (S71): without it no page, no file and no Worker speaks of them. `closed_environments` names what the founder has closed: every deploy tool stops for it (S56). `open` says whether search engines may read the public host, `live` whether the other museums may link to it: the founder decides both.",
   "zone": "islam.museum",
   "owner": "amado2k5",
   "engine": "religions-engine",
@@ -10,6 +10,9 @@
   "workers": {
     "production": "religion-museums",
     "uat": "religion-museums-test"
+  },
+  "closed_environments": {
+    "uat": {"since": "2026-12-27", "by": "the founder"}
   },
   "parent": {
     "name": "islam.museum",
@@ -22,7 +25,7 @@
     {"slug": "buddhism", "name": "Buddhism", "wikidata": "Q748", "order": 24, "live": false, "open": true}
   ],
   "sisters": [],
-  "test_museum": {"slug": "testland", "name": "Testland", "wikidata": "Q0"},
+  "test_museum": {"slug": "testland", "name": "Testland", "wikidata": "Q0", "api": true},
   "closed": [
     "egypt/",
     "morocco/",

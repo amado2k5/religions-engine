@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { licenceProblems } from '../tools/check/media.ts';
-import { COPY, DATA_ONLY, licenceDisagreements, normaliseLicence, ownLicenceFaults, statementsOf } from '../tools/ingest/lib/licence.ts';
+import { asksMore, COPY, DATA_ONLY, licenceDisagreements, normaliseLicence, ownLicenceFaults, statementsOf } from '../tools/ingest/lib/licence.ts';
 import { mergeSchema, schema } from '../tools/lib/schema.ts';
 
 const classes = schema('licences').classes as Record<string, { copy: boolean }>;
@@ -179,6 +179,50 @@ test('licence strings map to classes', () => {
 test('the version is kept when the string has one', () => {
   assert.equal(normaliseLicence('CC BY-SA 3.0').version, '3.0');
   assert.equal(normaliseLicence('CC BY 2.5').version, '2.5');
+});
+
+// The second reader of order E-11, step 1, found the first ones of each list. A line that nobody can sort is closed.
+const says = (s: string) => { const l = normaliseLicence(s); return l.version ? `${l.cls} ${l.version}` : l.cls; };
+test('a line that asks to share alike is never CC0, CC BY or the ODbL', () => {
+  for (const [s, is] of [
+    ['Data CC0, text CC BY-SA 4.0', 'cc-by-sa 4.0'], ['Text: CC BY-SA 4.0. Data: ODbL', 'unknown'], ['Creative Commons Attribution, Share Alike 4.0', 'cc-by-sa 4.0'],
+    ['CC BY 4.0 ShareAlike', 'unknown'], ['CC-BY(-SA) 4.0', 'unknown'],
+    ['CC BY[-SA] 4.0', 'unknown'], ['CC BY 4.0, SA', 'unknown'], ['CC BY 4.0; derivatives under the same licence', 'unknown'], ['CC BY 4.0. Weitergabe unter gleichen Bedingungen', 'unknown'],
+    ['CC BY 4.0 CompartirIgual', 'unknown'], ['CC BY 4.0 - AynıLisanslaPaylaş', 'unknown'], ['CC BY 4.0 BerbagiSerupa', 'unknown'], ['CC BY 4.0 المشاركة بالمثل', 'unknown'],
+    ['CC0; share alike', 'unknown'], ['CC0 (texts BY-SA 4.0)', 'unknown'], ['CC0/CC_BY_SA_4.0', 'cc-by-sa 4.0'], ['CC BY 2.5 or GFDL', 'unknown'], ['Public domain, share alike', 'unknown'],
+    ['ODbL; texts under ShareAlike 4.0', 'unknown'], ['Data: ODbL. Text: share alike.', 'unknown'], ['Open Database License; Creative Commons ShareAlike', 'unknown'],
+  ] as const) assert.equal(says(s), is, s);
+  // The ODbL asks to share alike itself, and a manifest says so beside its name.
+  for (const s of ['ODbL 1.0, attribution and share-alike', 'Open Data Commons Open Database License 1.0 (geoBoundaries metadata, boundaryLicense); share-alike; from OpenStreetMap',
+    'Open Database License (ODC-ODbL); ODbL share-alike: a derived database must be shared under ODbL']) assert.equal(says(s), 'odbl 1.0', s);
+});
+
+test('of two open licences in one line the stricter one counts, and two that do not fit together are none', () => {
+  for (const [s, is] of [['CC BY 4.0 / CC0', 'cc-by 4.0'], ['mixed (PDM / CC0 / CC BY)', 'cc-by'], ['ODbL 1.0 (OpenStreetMap contributors; joined with Wikidata, CC0)', 'odbl 1.0'], ['OGL v3.0, CC0', 'ogl 3.0'],
+    ['Data ODbL, photos CC BY 4.0', 'unknown'], ['CC BY-SA 4.0 and OGL v3.0', 'unknown'], ['CC0 for the data, BY 4.0 for the texts', 'unknown']] as const) assert.equal(says(s), is, s);
+});
+
+test('a line that forbids commercial use, or speaks of it without allowing it, is not open for any caller', () => {
+  for (const s of ['CC BY-SA 4.0; commercial use prohibited', 'CC BY-SA 4.0, nicht kommerziell', 'CC BY-SA 4.0; kommerzielle Nutzung untersagt', 'CC BY-SA 4.0, usage commercial interdit', 'CC BY-SA 4.0 (gayri ticari)',
+    'CC BY-SA 4.0, غير تجاري', 'CC BY-SA 4.0. For commercial use contact us', 'CC BY-SA 4.0. Any use, including commercial, is prohibited', 'CC BY 4.0, for non-profit use', 'CC0, not for sale']) {
+    assert.equal(says(s), 'nc', s);
+    assert.equal(normaliseLicence(s).copy, false, s);
+  }
+  for (const s of ['CC BY-SA 4.0. Alle Rechte vorbehalten', 'CC BY 4.0. Bütün hakları saklıdır']) assert.equal(says(s), 'read-only', s);
+  assert.equal(says('CC BY-SA 4.0. Any use, also commercial'), 'cc-by-sa 4.0');
+});
+
+test('the holder of an object may ask for more than the licence line, and then its picture is not copied', () => {
+  for (const [line, holder, more] of [['CC BY 4.0', 'CC BY-SA 4.0', true], ['Public Domain Mark', 'cc-by-sa', true], ['CC0', 'cc-by', true], ['CC BY 4.0', 'CC BY 4.0 ShareAlike', true], ['CC BY-SA 4.0', 'CC BY-SA 3.0', true],
+    ['CC BY-SA 4.0', 'CC BY-SA 4.0', false], ['CC BY 4.0', 'cc-by', false], ['CC0', 'pdm', false], ['Public Domain Mark', 'cc-0', false], ['CC BY-SA 4.0', 'cc0', false]] as const) assert.equal(asksMore(normaliseLicence(line), holder), more, `${line} / ${holder}`);
+});
+
+test('the version is that of the licence beside which it stands', () => {
+  for (const [s, is] of [['PHOIBLE 2.0, CC BY-SA 3.0', 'cc-by-sa 3.0'], ['GFDL 1.2; CC BY-SA 3.0', 'cc-by-sa 3.0'], ['CC BY 3.0 (data), CC BY-SA 4.0 (texts)', 'cc-by-sa 4.0'],
+    ['CC BY-SA 3.0 (PHOIBLE 2.0 data; repository cldf-datasets/phoible lists CC BY 4.0)', 'cc-by-sa 3.0'], ['Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)', 'cc-by-sa 4.0'],
+    ['CC BY-SA International 4.0', 'cc-by-sa 4.0'], ['CC BY-SA, version 4.0', 'cc-by-sa 4.0'], ['CC BY-SA 4.0,3.0,2.5', 'cc-by-sa 4.0'], ['CC BY-SA 3.0 DE', 'cc-by-sa 3.0'],
+    // No version stands beside the name, or two do: none is given, and the gate copies nothing.
+    ['CC BY-SA, PHOIBLE 2.0', 'cc-by-sa'], ['CC BY-SA version 2.0 of the dataset', 'cc-by-sa'], ['CC BY-SA 3.0 (texts), CC BY-SA 4.0 (data)', 'cc-by-sa'], ['CC BY 4.0; tables CC BY 3.0', 'cc-by']] as const) assert.equal(says(s), is, s);
 });
 
 test('"Not in copyright" is the public domain, and "In copyright" is not', () => {

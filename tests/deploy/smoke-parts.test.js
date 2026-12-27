@@ -8,14 +8,15 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { HEARTBEAT_HOURS, MEDIA_KINDS, PARTS, familyOf, graphQuestion, loadParts, loadPromises, mediaParts, missingPartFiles, parsePromises, partChecks, partFiles } from '../../tools/deploy/smoke-parts.mjs';
 import { main as smokeMain, smoke } from '../../tools/deploy/smoke.mjs';
 import { handleRequest, heartbeat, forgetRevision } from '../../workers/graph/src/service.js';
 import * as S from '../../workers/graph/src/statements.js';
 import { FakeNeo4j } from '../workers/graph-fake.js';
-import { MUSEUM, bytesOf, makeFixture, sha256, siteFiles } from './helpers.js';
-import { listen } from './local-host.js';
+import { MUSEUM, bytesOf, makeFixture, sha256, siteFiles, withApi } from './helpers.js';
+import { listen, memoryBucket } from './local-host.js';
 
 /** What this museum promises: every part there is. */
 const PROMISES = {
@@ -50,7 +51,7 @@ const searchCode = {
 function wholeSite() {
   const page = (title, body) => `<!doctype html>\n<html lang="en"><head><title>${title}</title></head><body>${body}</body></html>\n`;
   return {
-    ...siteFiles(),
+    ...withApi(siteFiles(), ['place/aldham', GRAPH_RECORD]),
     [`${ATLAS_PAGE.slice(1)}index.html`]: page('The atlas', '<div id="atlas" data-index="/atlas/index.json" data-tiles-light="/tiles/limewash.pmtiles" data-tiles-dark="/tiles/night.pmtiles"></div>'),
     'atlas/index.json': JSON.stringify({ v: 2, points: 2, top: '/atlas/top.json', files: [{ id: 'plain', file: '/atlas/plain.json', n: 1 }] }),
     'atlas/top.json': '[[1.5,2.5,"place/aldham","Aldham","s",1,60,""]]',
@@ -66,10 +67,10 @@ async function graphService(t, { secrets = true } = {}) {
   const fake = new FakeNeo4j({ statements: S.STATEMENTS, lists: S });
   // The name of the museum is the stamp that the sync below writes: the Worker answers only from its own database.
   const uri = 'neo4j+s://graph.local.test';
-  const env = { MUSEUM: 'smoke-parts', ENVIRONMENT: 'test', ALLOWED_ORIGINS: 'localhost', CACHE_SECONDS: '0', ...(secrets ? { NEO4J_URI: uri, NEO4J_USERNAME: fake.username, NEO4J_PASSWORD: fake.password, NEO4J_DATABASE: fake.database } : {}) };
+  const env = { MUSEUM: 'smoke-parts', ENVIRONMENT: 'test', ALLOWED_ORIGINS: 'localhost', CACHE_SECONDS: '0', PREFIX: 'testland/', SITE_BUCKET: memoryBucket(Object.fromEntries(Object.entries(wholeSite()).map(([path, body]) => [`testland/site/${path}`, body]))), ...(secrets ? { NEO4J_URI: uri, NEO4J_USERNAME: fake.username, NEO4J_PASSWORD: fake.password, NEO4J_DATABASE: fake.database } : {}) };
   const server = createServer(async (req, res) => {
     forgetRevision();
-    const answer = await handleRequest(new Request(`http://127.0.0.1${req.url}`, { method: req.method }), env, {}, { fetch: fake.fetch, cache: null });
+    const answer = await handleRequest(new Request(`http://127.0.0.1${req.url}`, { method: req.method, headers: req.headers, ...(req.method === 'POST' ? { body: Readable.toWeb(req), duplex: 'half' } : {}) }), env, {}, { fetch: fake.fetch, cache: null });
     res.writeHead(answer.status, Object.fromEntries(answer.headers));
     res.end(Buffer.from(await answer.arrayBuffer()));
   });
@@ -129,6 +130,8 @@ test('a whole museum passes, with every part asked for', async (t) => {
     'a picture of the family "pack": /media/met/2-960.avif', 'a picture of the family "share": /media/cards/1-960.avif', 'a picture of the family "av": /media/film/f-320.avif',
     'a 3D model: /media/models/m.glb', 'a film: the first part of /media/film/f.mp4', 'a film: the last part of /media/film/f.mp4', 'a sound: the first part of /media/sound/s.m4a',
     'the texts: their index /search/text/index.json answers', `the texts: a search for "${TEXTS_WORD}" finds passages`, 'the texts: the passage found is in /search/text/p/0.json and its page answers',
+    'the open API: the Link header of a page names it', 'the open API: the head of a page names it', 'the open API: /api/v1/index.json answers', 'the open API: /.well-known/api-catalog is open to every origin', 'the open API: /openapi/v1.json is the one of this build',
+    'the open API: place/aldham has its sources and its terms', 'the MCP server: initialize is answered', 'the MCP server: tools/list names its tools, and each only reads', `the MCP server: get_record gives ${GRAPH_RECORD}`, `the MCP server: a tool that asks the graph answers for ${GRAPH_RECORD}`,
     'the graph service: /api/graph/health is answered by the graph Worker', `the graph service: a fixed question is answered (${GRAPH_QUESTION})`,
   ]) assert.ok(text.includes(`ok    ${name}`), `missing check: ${name}\n${text}`);
   assert.match(summary, /Passed: all \d+ checks\./);
@@ -146,6 +149,9 @@ test('one missing part makes the test red, and the sentence says what is missing
     [['cards/1-960.avif'], /a picture of the family "share": \/media\/cards\/1-960\.avif {2}\(it is not in the bucket: run the workflow "Media"/, 1, 'media-sample'],
     [['models/m.glb'], /a 3D model: \/media\/models\/m\.glb {2}\(it is not in the bucket/, 1, 'media-sample'],
     [['film/f.mp4'], /a film: the first part of \/media\/film\/f\.mp4 {2}\(it is not in the bucket/, 2, 'media-sample'],
+    [['.well-known/api-catalog'], /the open API: \/\.well-known\/api-catalog answers {2}\(HTTP 404/, 1],
+    [['api/v1/index.json'], /the open API: \/api\/v1\/index\.json answers {2}\(HTTP 404/, 1],
+    [['api/v1/place/aldham.json'], /the open API: \/api\/v1\/place\/aldham\.json answers {2}\(HTTP 404/, 1],
     [['data/search/al.json'], /the search: \/data\/search\/al\.json answers {2}\(HTTP 404: the search would find nothing\)/, 1],
     [['search/text/index.json'], /the texts: their index .* the search in the texts would find nothing/, 1],
     [[WORD_FILE], /the texts: a search for "Mountain" finds passages {2}\(no passage was found/, 1],

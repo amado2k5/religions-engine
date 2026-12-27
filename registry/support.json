@@ -1,5 +1,5 @@
 {
- "about": "The donation channels of islam.museum, copied from its page /en/support/. The founder decided on 27 December 2026 that every one of them is shown in each of the four museums. Change a line only when that page changes.",
+ "about": "The donation channels of islam.museum, copied from its page /en/support/. The founder decided on 27 December 2026 that every one of them is shown in each of the four museums. Change a line only when that page changes. `shop`: the gift shop of islam.museum, linked in the footer. `volunteer`: the areas of its page /en/volunteer/, in words that fit a museum of another religion; no person is named.",
  "read": {
   "from": "https://islam.museum/en/support/",
   "on": "2026-12-27"
@@ -40,5 +40,39 @@
    "url": "https://buymeacoffee.com/islammuseum",
    "how": "a small one-time gift"
   }
- ]
+ ],
+ "shop": {
+  "name": "The gift shop of islam.museum",
+  "url": "https://shop.islam.museum/"
+ },
+ "volunteer": {
+  "from": "https://islam.museum/en/volunteer/",
+  "on": "2026-12-27",
+  "areas": [
+   {
+    "name": "Reading and correcting",
+    "what": "No person has checked the pages of this museum yet. Compare a page with its sources and tell us what is wrong: a fact, a date, a translation, a word that a community would not use for itself. This is the help that the museum needs most."
+   },
+   {
+    "name": "Knowledge from inside a tradition",
+    "what": "Tell us what is missing, and which books and archives your community itself relies on."
+   },
+   {
+    "name": "Development",
+    "what": "Help with the open programs: features, faults, speed, accessibility and tests, in the open, on GitHub."
+   },
+   {
+    "name": "Education",
+    "what": "Material for teachers and classrooms that helps students to meet a religion with curiosity and care."
+   },
+   {
+    "name": "Telling others",
+    "what": "Show the museum to schools, libraries, communities and journalists in your city and your language."
+   },
+   {
+    "name": "Ideas",
+    "what": "Say what the museum should show next. Every idea is read; the founder decides."
+   }
+  ]
+ }
 }

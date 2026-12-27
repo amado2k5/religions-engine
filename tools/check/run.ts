@@ -1,6 +1,7 @@
 // The checks of a museum, in three sets: `museum check` (the records, the sources and the texts), `museum check:built`
 // (the built site) and `museum check:launch` (is the museum full enough to open). The browser check is a program of its
 // own (browser.ts). A check passes when it reports no problem. Checks are never weakened to pass: fix the cause.
+import { apiCheck } from './api.ts';
 import { accounts, textlinks } from './accounts.ts';
 import { addressesCheck } from './addresses.ts';
 import { flagsCheck } from '../safety/pictures/flags-lock.ts';
@@ -37,7 +38,7 @@ import { quranCheck } from './quran.ts';
 import { idsCheck, safetyCheck, schemaCheck, sourcesCheck } from './records.ts';
 import { scriptsCheck } from './scripts.ts';
 import { secondReaderCheck } from './second-reader.ts';
-import { searchCheck, textCheck } from './search.ts';
+import { lineCheck, searchCheck, textCheck } from './search.ts';
 import { rawCheck, valuesCheck } from './words.ts';
 import { writtenBuiltCheck, writtenCheck } from './written.ts';
 import { redacted, runList } from './runner.ts';
@@ -49,7 +50,7 @@ export const CHECKS: Record<CheckSet, Check[]> = {
     schemaCheck, sourcesCheck, valuesCheck, rawCheck, livesCheck, licences, originalsCheck, depictionCheck, flagsCheck, reviewed, cites, accounts, writtenCheck, textlinks, doclinks,
     contrastCheck, fingerprintCheck, scriptsCheck, positionsCheck, floorCheck, ledesCheck, claimsCheck, classPathsCheck, registryCheck, ownVoiceCheck,
     framesCheck, secondReaderCheck, passagesCheck, feastDaysCheck, saidCheck, graphCheck],
-  built: [...BUILT, insideCheck, uncheckedCheck, writtenBuiltCheck, paintedCheck, fontsCheck, searchCheck, textCheck],
+  built: [...BUILT, apiCheck, insideCheck, uncheckedCheck, writtenBuiltCheck, paintedCheck, fontsCheck, searchCheck, textCheck, lineCheck],
   launch: [...LAUNCH, ownLayoutCheck, mustHaveCheck],
 };
 

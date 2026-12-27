@@ -12,6 +12,9 @@ import { load as loadStore, type R } from '../../site/lib/store.ts';
 import { loadStories, storyRecord } from '../../site/lib/story.ts';
 import { answer, cut, ID_LISTS, idUrl, lookup, MIN, norm, type GuideFile, type Index, type IndexFile } from '../../site/scripts/search-keys.js';
 import { passageUrl, textLookup, wordsOf, type Passage, type PassageFile, type TextIndex, type WordFile } from '../../site/scripts/search-text.js';
+import { hashOf, storedTexts } from '../lib/passages.ts';
+import { lineLookup, lineSnippet, lineWords, linesUrl, type FoundLine, type LineFile, type LineIndex, type LineWords } from '../../site/scripts/search-lines.js';
+import { hasPage } from '../../site/lib/floor.ts';
 import { DIST, ROOT, type Check, type Problem } from './lib.ts';
 import { museumSchema } from '../lib/schema.ts';
 
@@ -72,6 +75,45 @@ export async function textProblems(): Promise<Problem[]> {
     const at = hits.indexOf(n);
     if (at < 0 || at >= TEXT_WITHIN) problems.push({ file, message: `the passage ${address} is ${at < 0 ? 'not found' : `result ${at + 1}`} for its own words "${rare.join(' ')}"` });
   }
+  return problems;
+}
+
+/** What visitors ask in the words of the texts, and must find (schema/search-guides.json, `typed_words`). */
+export const TYPED_WORDS = (museumSchema<{ typed_words?: string[] }>('search-guides', {})).typed_words ?? [];
+
+/**
+ * The index of the lines of the sacred texts, asked with the code of the search page: every line of texts/ whose passage has a page is there letter by
+ * letter, leads to a place on that page, and is found by its longest words; and the words that the museum names are found.
+ */
+export async function lineProblems(): Promise<Problem[]> {
+  const file = 'dist/search/lines/index.json';
+  const read = <T>(url: string): T | null => { const f = join(DIST, url); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) as T : null; };
+  const index = read<LineIndex>('search/lines/index.json');
+  if (!index) return [{ file, message: 'the index of the words of the texts is not built' }];
+  const problems: Problem[] = [];
+  const loaded = new Map<string, LineWords | null>();
+  const load = (url: string) => { if (!loaded.has(url)) loaded.set(url, read<LineWords>(url)); return loaded.get(url)!; };
+  const lines: FoundLine[] = [];
+  for (let n = 0; n < index.n; n += index.per) lines.push(...(read<LineFile>(linesUrl(n, index.per))?.l ?? []));
+  const store = loadStore();
+  const has = (id: string): boolean => { const r = store.byId.get(id); return Boolean(r && hasPage(store, r)); };
+  const stored = storedTexts().filter((s) => has(s.text.passage)).flatMap((s) => s.text.versions.flatMap((id) => s.versions.find((v) => v.id === id)?.lines ?? []));
+  if (lines.length !== index.n || hashOf(lines.map((l) => [l[2], l[4]])) !== hashOf(stored)) problems.push({ file, message: `the index holds ${lines.length} lines, and they are not the ${stored.length} lines of texts/ letter by letter: build again` });
+  let page = '';
+  let html = '';
+  for (let n = 0; n < lines.length; n++) {
+    const [address, , ref, , said] = lines[n]!;
+    const [url, id] = address.split('#');
+    if (url !== page) { page = url!; const f = join(DIST, page, 'index.html'); html = existsSync(f) ? readFileSync(f, 'utf8') : ''; }
+    if (!html.includes(` id="${id}"`)) problems.push({ file, message: `the line ${ref} leads to ${address}, and there is no such place` });
+    const words = lineWords(said).filter((w) => w.apart || [...w.w].length > 1).sort((a, b) => b.w.length - a.w.length || a.from - b.from);
+    if (!words.length) continue;
+    const typed = said.slice(words[0]!.from, words[0]!.to);
+    const { hits, asked } = await lineLookup(typed, index, load);
+    if (!hits.includes(n)) problems.push({ file, message: `the line ${ref} of ${page} is not found by its word "${typed}"` });
+    else if (!lineSnippet(said, asked).some(([, hit]) => hit)) problems.push({ file, message: `the answer for "${typed}" does not mark it in the line ${ref} of ${page}` });
+  }
+  for (const typed of TYPED_WORDS) if (!(await lineLookup(typed, index, load)).hits.length) problems.push({ file: 'schema/search-guides.json', message: `no line of the texts has "${typed}" ("typed_words")` });
   return problems;
 }
 
@@ -221,3 +263,4 @@ export async function searchProblems(): Promise<Problem[]> {
 
 export const searchCheck: Check = { name: 'search', about: 'every record is found by each of its names, in every script and in the other spellings, and by its numbers in other lists', run: searchProblems };
 export const textCheck: Check = { name: 'texts', about: 'every passage of prose is found by its own words, and its address leads to its place on a page; the word that site/promises.json names stands in a text', run: textProblems };
+export const lineCheck: Check = { name: 'lines', about: 'every line of the sacred texts is in the search letter by letter, is found by its own words, and leads to its place on a page; the words that the museum names are found', run: lineProblems };

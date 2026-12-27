@@ -60,8 +60,9 @@ function steps(n) {
 
 /** A record as an answer shows it. */
 const card = (v) => `${v}{.id, .cls, .kind, .label, .imp, .start, .end, .lat, .lon, .own}`;
-/** The qualifiers of a relationship. */
-const quals = (r) => `from: ${r}.from, to: ${r}.to, role: ${r}.role, basis: ${r}.basis`;
+/** The qualifiers of a relationship. `basis` says what a tie between two traditions rests on (S39), `cert` and `note` hold the doubt of the source: an answer never gives a tie without them. */
+export const QUALIFIERS = Object.freeze(['from', 'to', 'role', 'basis', 'cert', 'note', 'from_precision', 'to_precision', 'from_note', 'to_note']);
+const quals = (r) => QUALIFIERS.map((k) => `${k}: ${r}.${k}`).join(', ');
 
 /** What the database stands for, and whose it is. `rev` is part of every cache key. `loading` is there while a sync changes the rows. No parameters. */
 export const REVISION = `OPTIONAL MATCH (m:Meta {id: 'sync'}) RETURN m IS NOT NULL AS found, m.stamp AS stamp, m.rev AS rev, m.commit AS commit, m.at AS at, m.loading AS loading`;
@@ -149,11 +150,11 @@ export const LINEAGE_EDGES = `
 MATCH (a:Record)-[r:${types(LINEAGE_TYPES)}]->(b:Record)
 WHERE a.id IN $ids AND b.id IN $ids
 WITH a, b, r ORDER BY type(r), a.id, b.id, r.h
-RETURN type(r) AS type, a.id AS a, b.id AS b, r.from AS from, r.to AS to, r.role AS role, r.basis AS basis`;
+RETURN type(r) AS type, a.id AS a, b.id AS b, ${QUALIFIERS.map((k) => `r.${k} AS ${k}`).join(', ')}`;
 
 /**
  * Where an object was found and made, who holds it and where it is; and for each of those, the way upward through
- * the places and monuments that contain it. Parameters: id, limit (links), chain (steps of all the ways upward of one link).
+ * the places and monuments that contain it. Each step upward says which tie led to it (`type`, `of`) and with what doubt. Parameters: id, limit (links), chain (steps of all the ways upward of one link).
  */
 export const PROVENANCE = `
 MATCH (o:Record {id: $id})
@@ -161,7 +162,7 @@ OPTIONAL MATCH (o)-[r:${types(PROVENANCE_TYPES)}]->(t:Record)
 WITH o, r, t ORDER BY type(r), t.id, r.h LIMIT $limit
 RETURN ${card('o')} AS record,
   collect(CASE WHEN r IS NULL THEN null ELSE {type: type(r), ${quals('r')}, target: ${card('t')},
-    chain: [p = (t)-[:${types(UPWARD_TYPES)}*1..${steps(UPWARD_STEPS)}]->(u:Record) | u{.id, .cls, .kind, .label, .imp, .lat, .lon, depth: length(p)}][..$chain]} END) AS links`;
+    chain: [p = (t)-[:${types(UPWARD_TYPES)}*1..${steps(UPWARD_STEPS)}]->(u:Record) | u{.id, .cls, .kind, .label, .imp, .lat, .lon, depth: length(p), type: type(last(relationships(p))), of: startNode(last(relationships(p))).id, ${quals('last(relationships(p))')}}][..$chain]} END) AS links`;
 
 /**
  * The heartbeat: the one write of the Worker. AuraDB Free pauses an instance after 72 hours without activity, so

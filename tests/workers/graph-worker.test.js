@@ -318,7 +318,7 @@ test('path prefers the edges that tie two records together, says when it went th
   assert.deepEqual(direct.paths[0].steps, [
     { predicate: 'child_of', a: 'person/sened', b: 'person/meret', forward: false, role: 'mother' },
     { predicate: 'depicts', a: 'object/stela-of-sened', b: 'person/sened', forward: false },
-    { predicate: 'held_by', a: 'object/stela-of-sened', b: 'holder/reed-museum', forward: true, from: 1905 },
+    { predicate: 'held_by', a: 'object/stela-of-sened', b: 'holder/reed-museum', forward: true, from: 1905, from_precision: 'circa', from_note: 'before the list of 1910' },
   ]);
   // Two records that share only a chapter are not tied: the chapter is a property of both, and no way leads through it.
   assert.deepEqual(['person/al-aziz-scribe', 'object/loose-bead'].map((id) => w.fake.nodes.get(id).props.period), ['period/third-age', 'period/third-age']);
@@ -388,7 +388,7 @@ test('lineage follows succession, what came before, and descent', async () => {
     { predicate: 'child_of', a: 'person/sened', b: 'person/hor-aha', role: 'father' },
     { predicate: 'child_of', a: 'person/sened', b: 'person/meret', role: 'mother' },
     { predicate: 'child_of', a: 'person/teti-ankh', b: 'person/sened', role: 'father' },
-    { predicate: 'successor_of', a: 'person/sened', b: 'person/hor-aha' },
+    { predicate: 'successor_of', a: 'person/sened', b: 'person/hor-aha', cert: 'probable', note: 'the years are disputed' },
     { predicate: 'successor_of', a: 'person/teti-ankh', b: 'person/sened' },
   ]);
   const back = await w.body('/lineage?id=period/third-age&dir=back');
@@ -415,12 +415,25 @@ test('provenance gives the findspot, the place of making and the holder, each wi
     ['held_by', 'holder/reed-museum', ['place/reedtown@1', 'place/reed-commune@2', 'place/reed-province@3']],
   ]);
   assert.equal(a.links[2].from, 1905);
-  assert.deepEqual(a.links[2].chain[0], { id: 'place/reedtown', cls: 'place', kind: 'city', label: 'Reedtown', imp: 3, lat: 26.2, lon: 32.8, depth: 1 });
+  assert.deepEqual(a.links[2].chain[0], { id: 'place/reedtown', cls: 'place', kind: 'city', label: 'Reedtown', imp: 3, lat: 26.2, lon: 32.8, depth: 1, of: 'holder/reed-museum', predicate: 'located_in' });
+  // The doubt of a year of a tie, and of a step upward.
+  assert.deepEqual([a.links[2].from_precision, a.links[2].from_note], ['circa', 'before the list of 1910']);
+  const [first, second] = a.links[0].chain;
+  assert.deepEqual([first.of, first.predicate, first.cert, first.note], ['monument/tomb-of-sened', 'part_of', 'probable', 'the plan of the dig is lost']);
+  assert.deepEqual([second.of, second.cert], ['monument/reed-necropolis', undefined]);
   assert.deepEqual(a.counts, { links: 3 });
   // A holder has its own place; a person has none of the four edges.
   assert.deepEqual((await w.body('/provenance?id=holder/reed-museum')).links.map((l) => [l.predicate, l.target.id]), [['located_in', 'place/reedtown']]);
   assert.deepEqual((await w.body('/provenance?id=person/meret')).links, []);
   assert.equal((await w.get('/provenance?id=object/nothing')).status, 404);
+  // Two ties at one distance: the sure one is told, in whatever order the database gives them.
+  for (const flip of [false, true]) {
+    const two = await world();
+    const rel = [['located_in', 'place/reedtown', { cert: 'possible' }], ['part_of', 'place/reedtown']];
+    await load(two.fake, [...fixture(), { id: 'monument/gate', kind: 'tomb', label: 'Gate', src: [], prov: { by: 't', v: 1 }, rel: flip ? rel.reverse() : rel }, { id: 'object/lintel', kind: 'bead', label: 'Lintel', src: [], prov: { by: 't', v: 1 }, rel: [['found_at', 'monument/gate']] }]);
+    const step = (await two.body('/provenance?id=object/lintel')).links[0].chain[0];
+    assert.deepEqual([step.id, step.predicate, step.cert], ['place/reedtown', 'part_of', undefined]);
+  }
   // An object with more links than the limit: the database is told where to stop.
   const many = await world();
   await load(many.fake, [...fixture(), { id: 'object/many', kind: 'bead', label: 'Many', src: [], prov: { by: 't', v: 1 }, rel: Array.from({ length: 80 }, (_, i) => ['found_at', 'place/reedtown', { role: `trench ${i}` }]) }]);

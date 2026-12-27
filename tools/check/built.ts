@@ -32,8 +32,8 @@ import { scriptFaults } from './scripts.ts';
 
 /** Budgets in bytes of one page and of one stylesheet. The budget of the scripts of one page is the museum's own: `budgets.scripts` of museum.json; that of its typefaces is `budgets.fonts` (fonts.ts). */
 export const LIMITS = { page: 200_000, css: 60_000 };
-/** Folders of the site that this build does not make: media and tiles are in R2, /api/ is a Worker. */
-const NOT_BUILT = ['/media/', '/tiles/', '/api/'];
+/** Folders of the site that this build does not make: media and tiles are in R2, the graph service is a Worker. The files of the open API (/api/v1/) are built like every other. */
+const NOT_BUILT = ['/media/', '/tiles/', '/api/graph/', '/v1/graph/'];
 
 const PARTS = ['html', 'head', 'links', 'empty', 'images', 'weight', 'shell', 'sitemaps', 'manifest', 'fills', 'method', 'addresses', 'classPaths'] as const;
 type Found = Record<(typeof PARTS)[number], Problem[]> & { notes: Partial<Record<(typeof PARTS)[number], string>> };

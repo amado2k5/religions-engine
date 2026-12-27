@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>A note that opens outside the window</title><link rel="icon" href="data:,">
+<!-- As at Pakistan's museum in December 2026: the note is a child of the grid and takes the column of its neighbours, so its
+     "left" is counted from that column. On a phone it opens under its paragraph, and the page looks right until the click. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 sans-serif; }
+  .leaf { position: relative; display: grid; gap: 24px; padding: 0 16px; }
+  .open-note { background: #eee; padding: 12px; }
+  .under { margin: 0; }
+  @media (min-width: 1280px) {
+    .leaf { grid-template-columns: 320px 1fr 320px; padding: 0; }
+    .leaf > * { grid-column: 2; }
+    .leaf > .outer { grid-column: 3; }
+    .open-note.beside { position: absolute; width: 320px; }
+  }
+</style></head>
+<body><main><h1>A leaf</h1>
+<article class="leaf"><div class="text"><p>A text with a <a class="marked" href="#n" role="button" aria-expanded="false">word</a> that has a note.</p></div>
+<aside class="outer">The margin.</aside></article>
+<details><summary>More</summary><p>Words that were closed.</p></details>
+<details><summary>Words alone</summary>No element stands around these words.</details></main>
+<script>
+  const [leaf, word, outer] = ['.leaf', '.marked', '.outer'].map((s) => document.querySelector(s));
+  let note = null;
+  word.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (note) { note.remove(); note = null; word.setAttribute('aria-expanded', 'false'); return; }
+    note = document.createElement('aside');
+    note.className = 'open-note';
+    note.innerHTML = '<p class="under">What the word means.</p>';
+    if (matchMedia('(min-width: 1280px)').matches) {
+      note.classList.add('beside');
+      note.style.left = outer.getBoundingClientRect().left - leaf.getBoundingClientRect().left + 'px';
+      leaf.append(note);
+    } else word.closest('p').after(note);
+    word.setAttribute('aria-expanded', 'true');
+  });
+</script></body></html>
