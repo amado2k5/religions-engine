@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+dist/
+pictures/
+src/files.generated.js
+src/files.generated.json

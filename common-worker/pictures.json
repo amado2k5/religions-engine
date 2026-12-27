@@ -1,0 +1,138 @@
+{
+ "christianity": {
+  "coptic-homily-leaves.jpg": {
+   "sha256": "fc4dfbefa0eb5381b6eb6358dff3733bd0814b2704e10c50695afb691f0e92a9",
+   "bytes": 202438,
+   "title": "Leaves from a Christian Homily, 500s-600s",
+   "by": "The Cleveland Museum of Art",
+   "licence": "CC0",
+   "source": "The Cleveland Museum of Art Open Access, object 132025, https://clevelandart.org/art/1954.590"
+  },
+  "lalibela-biete-giyorgis.jpg": {
+   "sha256": "012cc9a76ffccd7a66f99500bc33f3b5a665287e261456712d08dff989f3974f",
+   "bytes": 331377,
+   "title": "Biete Giyorgis, Lalibela, Ethiopia",
+   "by": "Ji-Elle",
+   "licence": "CC BY-SA 3.0",
+   "source": "Wikimedia Commons; list of religions-ground-work, sources/design-pictures.json"
+  }
+ },
+ "judaism": {
+  "hebrew-bible-spain-opening.jpg": {
+   "sha256": "45038a8e79a5d8b2e44afbf32bad60257ad4714093200f17051e27cd438093a9",
+   "bytes": 136351,
+   "title": "Hebrew Bible, two facing pages",
+   "by": "The Metropolitan Museum of Art, Open Access",
+   "licence": "CC0 1.0",
+   "source": "https://www.metmuseum.org/art/collection/search/773026; list of religions-ground-work, sources/design-pictures.json"
+  },
+  "hebrew-bible-spain-song-in-columns.jpg": {
+   "sha256": "3b343ccabc322b81848f80d19124d9a997d28d3fca9cac786f930b5ae6187be1",
+   "bytes": 132982,
+   "title": "Hebrew Bible, a song set in broken lines",
+   "by": "The Metropolitan Museum of Art, Open Access",
+   "licence": "CC0 1.0",
+   "source": "https://www.metmuseum.org/art/collection/search/773026; list of religions-ground-work, sources/design-pictures.json"
+  },
+  "le-kef-ghriba.jpg": {
+   "sha256": "5eccd40a8a7d14dc6f829aa9dfc02cdb6241736ac7c5b8e6897c5f5516746207",
+   "bytes": 125305,
+   "title": "Ghriba du Kef",
+   "by": "Camille56",
+   "licence": "CC BY-SA 4.0",
+   "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Ghriba_du_Kef.jpg; list of religions-ground-work, sources/design-pictures.json"
+  }
+ },
+ "hinduism": {
+  "bali-ulun-danu-beratan.jpg": {
+   "sha256": "44b8a7cb51995269b3d363a46f3c69e47df0d627d933beb48c8438f3a59995b5",
+   "bytes": 145628,
+   "title": "Pura Ulun Danu Beratan, Bali",
+   "by": "Anandajoti",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:007_Iconic_View_of_Temple,_Pura_Ulun_Danu_Beratan,_Bali,_photograph_by_Anandajoti.jpg"
+  },
+  "karthika-deepam-lamps.jpg": {
+   "sha256": "de25bd0b8032822edcecdc442ddaf1ae760e25d9c0520edcf509c788503fa8be",
+   "bytes": 51034,
+   "title": "Clay lamps, which the maker titles “Karthika Deepam”",
+   "by": "Greeshma sai",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Karthika_Deepam.jpg"
+  },
+  "pongal-kolam.jpg": {
+   "sha256": "5cbe6012a5ea95b25637c3895614fecbcc5ee96dbe1a610f2a8b51f757d79cca",
+   "bytes": 218448,
+   "title": "A kolam drawn for Pongal",
+   "by": "Thamizhpparithi Maari",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%27Pongal_Kolam%27.jpg"
+  },
+  "temple-music-kerala.ogg": {
+   "sha256": "dababe408929448d0b1ab923aaaa8cd2d96a7ecf7f0282405783267b7c2dab86",
+   "bytes": 9752987,
+   "title": "Thakil & Nadaswaram during temple Deeparadhana.ogg",
+   "by": "Vis M",
+   "licence": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thakil_%26_Nadaswaram_during_temple_Deeparadhana.ogg"
+  },
+  "thanjavur-brihadisvara.jpg": {
+   "sha256": "32177828257a36f3796a698e4c961df8d2b90b090d617a8e7969bc3076d38300",
+   "bytes": 95621,
+   "title": "Brihadisvara temple, Thanjavur",
+   "by": "Arun Thundyill Saseendran",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tanjavur_Big_Temple.JPG"
+  }
+ },
+ "buddhism": {
+  "chanting-lingyin-hangzhou.ogg": {
+   "sha256": "c026ad65e0d306b8a0d88a7cedd2b2aa0bbfde672958889bbd891a222121e9be",
+   "bytes": 755026,
+   "title": "Chanting at Lingyin Temple, Hangzhou",
+   "by": "LouiseBrown1981",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chanting_at_Lingyin_Temple,_Hangzhou.ogg"
+  },
+  "kammavaca-cleveland.jpg": {
+   "sha256": "4e30235550b6314d8109c303f0183a54d1d2e124ebd334d9e6591286506fa1d2",
+   "bytes": 77832,
+   "title": "Kammavacha: Buddhist Ordination Text",
+   "by": "Cleveland Museum of Art Open Access",
+   "licence": "CC0 1.0",
+   "source": "https://clevelandart.org/art/1945.172"
+  },
+  "mogao-caves.jpg": {
+   "sha256": "ffe92d5cbef21f89280fb2c826acbf863ed9d55e47b056b79894aebbfa310a27",
+   "bytes": 181842,
+   "title": "Mogao caves",
+   "by": "Zossolino",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2015-09-20-105708_-_Mogao-Grotten.JPG"
+  },
+  "paro-taktsang.jpg": {
+   "sha256": "f168db10e0329fe3438fbd186621b79fcf6bdeca472391559373172d489f17fa",
+   "bytes": 229991,
+   "title": "Taktsang monastery, Bhutan",
+   "by": "Göran Höglund (Kartläsarn)",
+   "licence": "CC BY 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bhutan_-_Taktsang_Monastery_%22Tiger%C2%B4s_nest%22_(6581764759).jpg"
+  },
+  "perfection-of-wisdom-folio-4-text.jpg": {
+   "sha256": "1b3e986a6a1cd65f01a47b91917fc14dc41278228e4bb5d635447224d8ef3961",
+   "bytes": 41336,
+   "title": "Text, folio 4 (recto), from a manuscript of the Perfection of Wisdom",
+   "by": "Cleveland Museum of Art Open Access",
+   "licence": "CC0 1.0",
+   "source": "https://clevelandart.org/art/1938.301.4.a"
+  },
+  "tripitaka-koreana.jpg": {
+   "sha256": "ecc632a85f94fe4c0f1ffbdaee6f02531d2a596e85f318961ed046ed239bb83f",
+   "bytes": 227707,
+   "title": "Printing blocks of the Tripitaka Koreana",
+   "by": "Bernard Gagnon",
+   "licence": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tripitaka_Koreana_02.jpg"
+  }
+ }
+}

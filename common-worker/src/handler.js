@@ -1,0 +1,93 @@
+// One Worker, four museums. The host alone decides which museum answers.
+//
+// The rule above all others: nothing of one museum is ever served under the address of another. So the Worker asks for a
+// file only when it stands in the list of the museum of this host (files.generated.js, written by tools/build.mjs).
+// It keeps no cache of its own. An unknown host gets nothing.
+
+export const MUSEUMS = Object.freeze(['christianity', 'judaism', 'hinduism', 'buddhism']);
+export const PREFIX = Object.freeze({ test: 'uat-', production: '' });
+
+/** The museum of a host at a stage, or null. Exact names only. */
+export function museumOf(host, stage) {
+  if (!Object.hasOwn(PREFIX, stage ?? '')) return null;
+  return MUSEUMS.find((m) => host === `${PREFIX[stage]}${m}.islam.museum`) ?? null;
+}
+
+const TYPES = {
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
+  mjs: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2',
+  txt: 'text/plain; charset=utf-8', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', ogg: 'audio/ogg', mp3: 'audio/mpeg',
+};
+export const typeOf = (path) => TYPES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
+const LONG = /\.(woff2|jpg|png|webp|ogg|mp3)$/;
+
+function headersFor(type, scriptHashes) {
+  const csp = [
+    "default-src 'none'", `script-src 'self' ${scriptHashes.join(' ')}`.trim(), "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+    "font-src 'self'", "connect-src 'self'", "media-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
+  ].join('; ');
+  return {
+    'content-type': type,
+    'content-security-policy': csp,
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+    // These are designs with marked gaps. They stay out of search engines until the founder decides otherwise.
+    'x-robots-tag': 'noindex, nofollow',
+    vary: 'Accept-Encoding',
+  };
+}
+
+export function makeHandler({ files, version, scriptHashes }) {
+  const lists = new Map(MUSEUMS.map((m) => [m, new Set(files[m] ?? [])]));
+
+  return async function handle(request, env) {
+    const url = new URL(request.url);
+    const plain = (status, text, extra = {}) =>
+      new Response(request.method === 'HEAD' ? null : text, { status, headers: { ...headersFor('text/plain; charset=utf-8', []), 'cache-control': 'no-store', ...extra } });
+
+    const museum = museumOf(url.hostname, env.STAGE);
+    if (!museum) return plain(404, 'Not found\n');
+    if (request.method !== 'GET' && request.method !== 'HEAD') return plain(405, 'Only reading is possible here\n', { allow: 'GET, HEAD' });
+    if (url.protocol === 'http:' && env.LOCAL !== 'yes') return plain(301, '', { location: `https://${url.host}${url.pathname}${url.search}` });
+
+    // Robots may read the pages, or they would never see the word "noindex".
+    if (url.pathname === '/robots.txt') return plain(200, 'User-agent: *\nAllow: /\n');
+    if (url.pathname === '/version.json') {
+      return new Response(request.method === 'HEAD' ? null : JSON.stringify({ museum, stage: env.STAGE, ...version }) + '\n',
+        { headers: { ...headersFor('application/json; charset=utf-8', []), 'cache-control': 'no-store' } });
+    }
+
+    const list = lists.get(museum);
+    const file = async (path, status) => {
+      const ask = new Headers();
+      if (status === 200) for (const h of ['if-none-match', 'accept-encoding']) if (request.headers.has(h)) ask.set(h, request.headers.get(h));
+      const got = await env.ASSETS.fetch(new Request(`https://files.invalid/${museum}${path}`, { headers: ask }));
+      const headers = new Headers(headersFor(typeOf(path), scriptHashes));
+      headers.set('cache-control', status !== 200 ? 'no-store' : LONG.test(path) ? 'public, max-age=86400' : 'public, max-age=0, must-revalidate');
+      for (const h of ['etag', 'content-encoding']) if (got.headers.has(h)) headers.set(h, got.headers.get(h));
+      if (got.status === 304) return new Response(null, { status: 304, headers });
+      if (got.status !== 200) return plain(503, 'This page cannot be read just now\n', { 'retry-after': '60' });
+      if (/\.(ogg|mp3)$/.test(path)) return part(await got.arrayBuffer(), headers);
+      return new Response(request.method === 'HEAD' ? null : got.body, { status, headers });
+    };
+    // Sound is asked for in parts; some browsers play nothing without them.
+    const part = (bytes, headers) => {
+      headers.set('accept-ranges', 'bytes');
+      const size = bytes.byteLength;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '');
+      if (!m || (m[1] === '' && m[2] === '')) return new Response(request.method === 'HEAD' ? null : bytes, { status: 200, headers });
+      const from = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+      const to = m[1] === '' || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+      if (from > to || from >= size) { headers.set('content-range', `bytes */${size}`); return new Response(null, { status: 416, headers }); }
+      headers.set('content-range', `bytes ${from}-${to}/${size}`);
+      return new Response(request.method === 'HEAD' ? null : bytes.slice(from, to + 1), { status: 206, headers });
+    };
+
+    const path = url.pathname;
+    if (path.endsWith('/') && list.has(`${path}index.html`)) return file(`${path}index.html`, 200);
+    if (list.has(`${path}/index.html`)) return plain(301, '', { location: `${path}/${url.search}` });
+    if (list.has(path) && path !== '/404.html') return file(path, 200);
+    return list.has('/404.html') ? file('/404.html', 404) : plain(404, 'Not found\n');
+  };
+}

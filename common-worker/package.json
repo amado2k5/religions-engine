@@ -1,0 +1,12 @@
+{
+  "name": "religion-museums-common-worker",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "try": "wrangler dev --env production --local --infer-origin-from-routes=false --var LOCAL:yes --port 8787"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

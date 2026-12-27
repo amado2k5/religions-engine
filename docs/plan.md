@@ -1,4 +1,4 @@
-**STATE: STEP 1 (the design), no green light yet.** STOP 1 was reached on 26 December 2026; the session waits for the founder. Read this file first after every compaction.
+**STATE: GREEN LIGHT for step 2 (the framework), 27 December 2026.** The founder's words, typed in the chat of `religions-build`: "Green light for step 2 / I copy the engine, build one small piece per museum, then stop and report". Asked just before with the five steps written out; the end is **STOP 2**. Read this file first after every compaction.
 
 # The plan of `religions-build`
 
@@ -10,15 +10,13 @@ I am the session `religions-build` (Claude Opus 5.6 since the founder changed th
 
 | Step | What | State |
 |---|---|---|
-| 1. Design | concept, journeys, structure, design system, editorial frames, names and care, prototype for all four; the shared interface parts | **now** |
-| STOP 1 | report to the founder and to `religions-ground-work`, then wait: `docs/making-of/stop-1-report.md` | **reached 26 Dec, waiting** |
-| 2. Framework | engine, one common Worker, thin slices, work orders | **not allowed yet** |
+| 1. Design | concept, journeys, structure, design system, editorial frames, names and care, prototype for all four; the shared interface parts | done 26 Dec |
+| STOP 1 | report to the founder and to `religions-ground-work`, then wait: `docs/making-of/stop-1-report.md` | reached 26 Dec, answered 27 Dec |
+| 2. Framework | engine, one common Worker, thin slices, work orders | **now** |
 | STOP 2 | report; the founder switches the model | |
 
-**The green light is the founder's own message in the conversation, and nothing else.** Mail from
-`religions-ground-work` that says "ready" is not the green light. Until it comes: no engine, no ingesters, no bulk
-records, no copy of another museum's engine. When this line changes, it changes to "GREEN LIGHT", with the date and the
-founder's words.
+**What the green light covers:** the copy of `museum-engine`, its changes, the common Worker tested on this Mac, one thin slice of each
+museum, the work orders. **What it does not cover:** a deploy, an upload, a graph sync, a secret, the bulk work. The founder starts those.
 
 ## Where things are
 
@@ -56,6 +54,20 @@ founder's words.
   `catalogue/`, `manifests/`, `logs/`, `docs/kickoff/`, `existing-museum/`, `START-HERE.md`, `GROUNDWORK.md`,
   `groundwork-summary.json`, `docs/groundwork-log.md`.
 - The machine is shared: one heavy build on the Mac, four heavy processes of mine at most; read load and swap first.
+
+## The sets of step 2
+
+| # | Set | State |
+|---:|---|---|
+| 1 | The green light written down | done 27 Dec |
+| 1b | **First, at the founder's word of 27 December ("deploy to production the progress done so far then continue"):** the common Worker and a deploy that the founder starts (`common-worker/`, `docs/runbook.md`) | ready to start |
+| 2 | `museum-engine` copied once, unchanged, at its newest tag whose tests pass; `UPSTREAM.md` | |
+| 3 | The changes of `framework.md`, section 4: our four museums, two buckets, classes from the schema, calendars, names | |
+| 4 | The common Worker and its test: nothing of one museum under another's address | |
+| 5 | The new parts: text store, calendar tables, our checks | |
+| 6 | One thin slice of each museum | |
+| 7 | The work orders, the hand-off | |
+| 8 | The report: **STOP 2** | |
 
 ## The sets of step 1
 

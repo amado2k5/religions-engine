@@ -1,0 +1,54 @@
+# The one common Worker of the four museums: https://<religion>.islam.museum. The founder starts every deploy
+# (.github/workflows/deploy-museums.yml); no agent does.
+#
+# The files of the museums travel inside each version of the Worker. So a version is one whole: going back to the one
+# before takes back the code and all pages together. No bucket is read or written.
+# There is no environment at the top level on purpose: a deploy without --env has no address and is refused by the workflow.
+name = "religion-museums-none"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+logpush = false
+
+[env.test]
+name = "religion-museums-test"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "uat-christianity.islam.museum", custom_domain = true },
+  { pattern = "uat-judaism.islam.museum", custom_domain = true },
+  { pattern = "uat-hinduism.islam.museum", custom_domain = true },
+  { pattern = "uat-buddhism.islam.museum", custom_domain = true },
+]
+[env.test.vars]
+STAGE = "test"
+[env.test.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+[env.test.observability]
+enabled = false
+
+[env.production]
+name = "religion-museums"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "christianity.islam.museum", custom_domain = true },
+  { pattern = "judaism.islam.museum", custom_domain = true },
+  { pattern = "hinduism.islam.museum", custom_domain = true },
+  { pattern = "buddhism.islam.museum", custom_domain = true },
+]
+[env.production.vars]
+STAGE = "production"
+[env.production.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+[env.production.observability]
+enabled = false

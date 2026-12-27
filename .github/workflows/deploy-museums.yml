@@ -1,0 +1,172 @@
+# Puts the four museums online: https://<religion>.islam.museum, all from one common Worker.
+#
+# ONLY THE FOUNDER STARTS THIS. It is started by hand, by the owner or an admin, and only from main. No agent starts it.
+# One run does everything in order and stops at the first fault:
+#   1. builds from main of the four museums and runs the tests;
+#   2. puts the version on the four test addresses, https://uat-<religion>.islam.museum, and asks every file there;
+#   3. only when all of that is right, and only if "production" was chosen: the same files go to the four real addresses,
+#      and every file is asked there too. If that fails, production goes back to the version before.
+# It writes to no bucket and no database. It needs two secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
+name: Deploy the four museums
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "How far to go"
+        type: choice
+        options: [production, test addresses only]
+        default: production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-museums
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  PICTURES_TAG: pictures-1
+
+jobs:
+  deploy:
+    name: Build, test addresses, production
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: religions-engine/common-worker
+    steps:
+      - name: Only the owner or an admin may start this, and only from main
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            if [ "$who" = "$OWNER" ]; then continue; fi
+            perm=$(gh api "repos/$GH_REPO/collaborators/$who/permission" --jq .permission 2>/dev/null || echo unknown)
+            if [ "$perm" != admin ]; then echo "::error::$who may not start this workflow."; exit 1; fi
+          done
+          if [ "$REF" != refs/heads/main ]; then echo "::error::Only main is deployed, not $REF."; exit 1; fi
+
+      - name: The two Cloudflare secrets are set
+        working-directory: .
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::The secret $name is not set in religions-engine."; missing=1; fi
+          done
+          exit "$missing"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: religions-engine, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: amado2k5/christianity-museum, ref: main, path: christianity-museum, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: amado2k5/judaism-museum, ref: main, path: judaism-museum, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: amado2k5/hinduism-museum, ref: main, path: hinduism-museum, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: amado2k5/buddhism-museum, ref: main, path: buddhism-museum, persist-credentials: false }
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: religions-engine/common-worker/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # Pictures never stand in git. Their fingerprints do (pictures.json); the build refuses any other byte.
+      - name: Fetch the pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$PICTURES_TAG" -R "$GITHUB_REPOSITORY" -p pictures.tar.gz -D "$RUNNER_TEMP"
+          mkdir -p pictures && tar -xzf "$RUNNER_TEMP/pictures.tar.gz" -C pictures --no-same-owner
+
+      - name: Build
+        run: node tools/build.mjs
+
+      - name: Test the rules of the Worker
+        run: npm test
+
+      - name: Bundle both stages without a deploy
+        run: |
+          set -euo pipefail
+          for e in test production; do npx wrangler deploy --dry-run --env "$e" --outdir "$RUNNER_TEMP/bundle-$e"; done
+
+      # The first deploy makes the addresses and their certificates. Nobody adds a DNS record by hand.
+      - name: Put it on the four test addresses
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy --env test --message "run $GITHUB_RUN_ID"
+
+      - name: Ask every file on the test addresses, and look for one museum under another's address
+        run: node tools/check-live.mjs --stage test --wait 900
+
+      - name: Remember the version that is live now
+        id: before
+        if: ${{ inputs.target == 'production' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          # At the very first deploy there is no Worker yet, and the question fails. Then there is nothing to go back to.
+          if npx wrangler deployments list --env production --json > "$RUNNER_TEMP/before.json" 2>/dev/null; then
+            id=$(jq -r 'sort_by(.created_on) | last | .versions | max_by(.percentage) | .version_id // empty' "$RUNNER_TEMP/before.json")
+          else
+            id=""
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "live before: ${id:-nothing}"
+
+      - name: Put the same files on the four real addresses
+        id: production
+        if: ${{ inputs.target == 'production' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy --env production --message "run $GITHUB_RUN_ID"
+
+      - name: Ask every file on the real addresses
+        if: ${{ inputs.target == 'production' }}
+        run: node tools/check-live.mjs --stage production --wait 900
+
+      - name: Go back to the version before
+        if: ${{ failure() && steps.before.outputs.id != '' && (steps.production.outcome == 'success' || steps.production.outcome == 'failure') }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BEFORE: ${{ steps.before.outputs.id }}
+        run: |
+          npx wrangler rollback "$BEFORE" --env production --message "back after run $GITHUB_RUN_ID" --yes
+          echo "::warning::Production is back at version $BEFORE."
+
+      - name: Say what is live
+        if: ${{ success() }}
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          {
+            echo "### The four museums"
+            if [ "$TARGET" = production ]; then p=""; else p="uat-"; fi
+            for m in christianity judaism hinduism buddhism; do echo "- https://$p$m.islam.museum/"; done
+            echo
+            echo "Every file was asked and compared. They are closed to search engines."
+          } >> "$GITHUB_STEP_SUMMARY"
