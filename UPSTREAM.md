@@ -26,6 +26,9 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `registry/subjects.json` | empty, with the reason in the file; the countries' list is in `docs/upstream/registry/` |
 | `tools/check/fingerprint.ts`, `registry/designs/` | the ten country designs stay, so that ours are compared with them too; a design of ours that is not there yet is named in the note |
 | `tools/check/own-voice.ts` | the two sentences decided for Turkey and Syria are out |
+| `schema/`, `tools/ingest/lib/{types,pictures}.ts`, `tools/check/records.ts` | classes from the schema; four classes, six relations, `calendars.json`, `dated` and `basis` are new |
+| `workers/graph/`, `tools/graph/project.ts`, `tests/graph/` | the relations of ours, and `basis` on a relation |
+| `site/kit/views.ts`, `site/reference/` | dates in the source's calendar, the basis of a connection, no Hijri year unless a museum asks |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 
 A repair that we carry over goes into the same file there and here, by hand.

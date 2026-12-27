@@ -1,0 +1,1 @@
+{"id":"feast/test-lantern-day","kind":"feast","label":"Test Lantern Day","dated":[{"k":"on","cal":"hebrew","t":"the first day of the third test month"}],"src":[{"id":"source/test-dataset","loc":"test-faith"}],"prov":{"by":"tests/fixture","v":1}}

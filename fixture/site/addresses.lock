@@ -10,6 +10,8 @@
 /all/event/kind/expulsion/
 /all/event/kind/treaty/
 /all/event/t/
+/all/feast/
+/all/feast/t/
 /all/group/
 /all/group/kind/order/
 /all/group/kind/people/
@@ -29,6 +31,8 @@
 /all/object/kind/stone-tool/
 /all/object/kind/vessel/
 /all/object/t/
+/all/passage/
+/all/passage/t/
 /all/person/
 /all/person/t/
 /all/place/
@@ -40,6 +44,8 @@
 /all/place/kind/town/
 /all/place/kind/village/
 /all/place/t/
+/all/practice/
+/all/practice/t/
 /all/route/
 /all/route/t/
 /all/source/
@@ -56,6 +62,10 @@
 /all/topic/kind/craft/
 /all/topic/kind/script/
 /all/topic/t/
+/all/tradition/
+/all/tradition/kind/family/
+/all/tradition/kind/school/
+/all/tradition/t/
 /all/work/
 /all/work/kind/chronicle/
 /all/work/kind/song/

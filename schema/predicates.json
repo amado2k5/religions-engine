@@ -66,6 +66,12 @@
     "same_as": {"out": "The same as", "in": "The same as"},
     "near": {"out": "Near", "in": "Ancient places and structures near here"},
     "on_route": {"out": "On the road", "in": "Places on this road"},
-    "namesake_near": {"out": "A place with a like name near here", "in": "A place with a like name near here", "sym": true}
+    "namesake_near": {"out": "A place with a like name near here", "in": "A place with a like name near here", "sym": true},
+    "received_from": { "out": "Received from", "in": "Handed on to" },
+    "keeps": { "out": "Keeps", "in": "Kept by" },
+    "passage_of": { "out": "Passage of", "in": "Passages" },
+    "read_at": { "out": "Read at", "in": "Readings" },
+    "parted_from": { "out": "Parted from", "in": "Those who parted from it" },
+    "grew_from": { "out": "Grew from", "in": "Grew into" }
   }
 }

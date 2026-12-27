@@ -9,6 +9,7 @@
   "ref": "v0.0.0-test"
  },
  "lang": "en",
+ "hijri": true,
  "title": "The Museum of Testland",
  "short_title": "Testland",
  "tagline": "A test museum with made-up records.",

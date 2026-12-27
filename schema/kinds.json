@@ -405,6 +405,7 @@
       "concept": ["concept", "concepts"],
       "craft": ["craft", "crafts"],
       "custom": ["custom", "customs"],
+      "deity": ["deity", "deities"],
       "discipline": ["discipline", "disciplines"],
       "dish": ["dish", "dishes"],
       "doctrine": ["doctrine", "doctrines"],
@@ -440,6 +441,39 @@
       "long-view": ["long view", "long views"],
       "tour": ["tour", "tours"],
       "walk": ["walk", "walks"]
+    },
+    "tradition": {
+      "church": ["church", "churches"],
+      "movement": ["movement", "movements"],
+      "school": ["school", "schools"],
+      "sect": ["community", "communities"],
+      "order": ["order", "orders"],
+      "lineage": ["lineage", "lineages"],
+      "family": ["family of traditions", "families of traditions"]
+    },
+    "passage": {
+      "verse": ["verse", "verses"],
+      "section": ["section", "sections"],
+      "chapter": ["chapter of a text", "chapters of a text"],
+      "prayer": ["prayer", "prayers"],
+      "hymn": ["hymn", "hymns"],
+      "discourse": ["discourse", "discourses"]
+    },
+    "feast": {
+      "feast": ["feast", "feasts"],
+      "fast": ["fast", "fasts"],
+      "season": ["season", "seasons"],
+      "day-of-rest": ["day of rest", "days of rest"],
+      "commemoration": ["commemoration", "commemorations"]
+    },
+    "practice": {
+      "rite": ["rite", "rites"],
+      "worship": ["form of worship", "forms of worship"],
+      "pilgrimage": ["pilgrimage", "pilgrimages"],
+      "life-event": ["rite of life", "rites of life"],
+      "rule": ["rule of life", "rules of life"],
+      "meditation": ["form of meditation", "forms of meditation"],
+      "music": ["sung or played tradition", "sung or played traditions"]
     }
   }
 }

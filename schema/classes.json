@@ -16,6 +16,10 @@
     "work": {"label": "work", "plural": "works", "page": true},
     "source": {"label": "source", "plural": "sources", "page": true},
     "topic": {"label": "subject", "plural": "subjects", "page": true},
-    "story": {"label": "story", "plural": "stories", "page": true}
+    "story": {"label": "story", "plural": "stories", "page": true},
+    "tradition": { "label": "tradition or community of faith", "plural": "traditions and communities", "page": true },
+    "passage": { "label": "passage", "plural": "passages", "page": true },
+    "feast": { "label": "feast or fast", "plural": "feasts and fasts", "page": true },
+    "practice": { "label": "practice", "plural": "practices", "page": true }
   }
 }

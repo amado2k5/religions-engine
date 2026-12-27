@@ -208,14 +208,14 @@ test('the back of a card is never linked', () => {
 
 test('a hieroglyphic sign gets no pictures, and a god, a subject, a group and an object get them only by hand', () => {
   const pictures = [pic(1, { categories: ['Amun'] }), pic(2, { categories: ['Amun'] })];
-  const all = ['sign/a1', 'deity/amun', 'topic/x', 'group/x', 'object/x'].map((id) => target(id, { commonscat: 'Amun', p18: ['1.jpg'] }));
+  const all = ['sign/a1', 'feast/amun', 'topic/x', 'group/x', 'object/x'].map((id) => target(id, { commonscat: 'Amun', p18: ['1.jpg'] }));
   assert.deepEqual(linkPictures(pictures, all).links, [], 'no category and no image statement gives them one');
-  const by = linkPictures(pictures, all, [], [], [], [{ id: 'deity/amun', img: 'media/commons-2', why: 'x' }, { id: 'object/x', img: 'media/commons-2', why: 'x' }]);
+  const by = linkPictures(pictures, all, [], [], [], [{ id: 'feast/amun', img: 'media/commons-2', why: 'x' }, { id: 'object/x', img: 'media/commons-2', why: 'x' }]);
   assert.deepEqual(by.links, [
-    { id: 'deity/amun', img: ['media/commons-2'], by: ['hand'] }, { id: 'object/x', img: ['media/commons-2'], by: ['hand'] },
+    { id: 'feast/amun', img: ['media/commons-2'], by: ['hand'] }, { id: 'object/x', img: ['media/commons-2'], by: ['hand'] },
   ], 'only the given picture, and a thing may share it');
-  const two = linkPictures(pictures, all, [], [], [], [{ id: 'deity/amun', img: 'media/commons-2', why: 'x' }, { id: 'topic/x', img: 'media/commons-2', why: 'x' }]);
-  assert.deepEqual(two.links.map((l) => l.id), ['deity/amun'], 'two pages that are no things do not share a lead picture');
+  const two = linkPictures(pictures, all, [], [], [], [{ id: 'feast/amun', img: 'media/commons-2', why: 'x' }, { id: 'topic/x', img: 'media/commons-2', why: 'x' }]);
+  assert.deepEqual(two.links.map((l) => l.id), ['feast/amun'], 'two pages that are no things do not share a lead picture');
 });
 
 test('the link files are read back as they were written', () => {
@@ -253,7 +253,7 @@ test('the store gives a record its linked pictures after its own, and ignores a 
 });
 
 test('the check of the link files', () => {
-  const flags = new Map<string, string[]>([['monument/karnak', []], ['monument/philae', []], ['person/a-companion', ['no-depiction']], ['deity/amun', []], ['sign/a1', []]]);
+  const flags = new Map<string, string[]>([['monument/karnak', []], ['monument/philae', []], ['person/a-companion', ['no-depiction']], ['feast/amun', []], ['sign/a1', []]]);
   const media = new Map<string, string[]>([['media/commons-1', []], ['media/commons-2', ['human-remains']], ['media/commons-3', ['prophet-depiction']]]);
   const line = (id: string, img: string[], n: number, x: Partial<LinkLine> = {}): LinkLine =>
     ({ id, img, by: img.map(() => 'category' as const), file: `derived/pictures/${id.slice(0, id.indexOf('/'))}.jsonl`, line: n, ...x });
@@ -274,7 +274,7 @@ test('the check of the link files', () => {
   assert.deepEqual(problems([line('person/a-companion', ['media/commons-1'], 1)]), ['person/a-companion: is a person who is never shown and has a picture link']);
   assert.deepEqual(problems([line('monument/gone', ['media/commons-1'], 1)]), ['monument/gone: is not a record']);
   assert.deepEqual(problems([line('sign/a1', ['media/commons-1'], 1)]), ['sign/a1: the class sign gets no pictures from the linker']);
-  assert.deepEqual(problems([line('deity/amun', ['media/commons-1'], 1)]), ['deity/amun: a record of the class deity gets a picture from the linker only by hand']);
+  assert.deepEqual(problems([line('feast/amun', ['media/commons-1'], 1)]), ['feast/amun: a record of the class feast gets a picture from the linker only by hand']);
   assert.deepEqual(problems([line('monument/philae', ['media/commons-4'], 1), line('monument/karnak', ['media/commons-1'], 2)]), ['monument/karnak: the file is not sorted by id']);
   assert.deepEqual(problems([line('monument/karnak', ['media/commons-1'], 1), line('monument/karnak', ['media/commons-4'], 2)]),
     ['monument/karnak: has two lines', 'monument/karnak: the file is not sorted by id']);

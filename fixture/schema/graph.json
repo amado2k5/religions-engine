@@ -2,7 +2,7 @@
   "about": "The order in which the records of the test museum are loaded into the graph (docs/engineering/05-graph.md, section 3).",
   "steps": [
     { "name": "first rank", "where": { "imp": [1, 2] } },
-    { "name": "people, states, events", "where": { "cls": ["person", "state", "event", "monument", "work", "group", "topic"] } },
+    { "name": "people, states, events", "where": { "cls": ["person", "state", "event", "monument", "work", "group", "topic", "tradition", "passage", "feast", "practice"] } },
     { "name": "objects with a find-spot", "where": { "cls": ["object"], "has": ["found_at"] } },
     { "name": "towns", "where": { "cls": ["place"], "kind": ["city", "town"] } },
     { "name": "other objects", "where": { "cls": ["object"] } },

@@ -62,7 +62,7 @@ ${v.account ?? ''}${framed(v)}
 ${v.texts.length ? h`<section aria-labelledby="h-text"><h2 id="h-text">${t('rec.text')}</h2>${textsOfStone(v.texts)}</section>` : ''}
 ${facts(store, v)}${v.remarks.map((x) => h`<p class="m-derived">${x}</p>`)}
 ${v.stops.length ? h`<section aria-labelledby="h-stops"><h2 id="h-stops">${t('rec.stops')}</h2><ol>${v.stops.map((s) => h`<li>${s.rec ? link(store, s.rec) : s.text}${cites(s.note)}</li>`)}</ol></section>` : ''}
-${v.groups.length ? h`<section aria-labelledby="h-conn"><h2 id="h-conn">${t('rec.connections')}</h2>${v.groups.map((g) => h`<h3>${g.title} <span class="count">${num(g.list.length)}</span></h3>${rows(store, g.shown.map((x) => rowOf(store, x, { from: r.id, cert: g.cert })))}${g.rest ? h`<p><a href="${g.url}">${t('rec.seeAll', num(g.list.length))}</a></p>` : ''}`)}</section>` : ''}
+${v.groups.length ? h`<section aria-labelledby="h-conn"><h2 id="h-conn">${t('rec.connections')}</h2>${v.groups.map((g) => h`<h3>${g.title} <span class="count">${num(g.list.length)}</span></h3>${rows(store, g.shown.map((x) => rowOf(store, x, { from: r.id, cert: g.cert, basis: g.basis })))}${g.rest ? h`<p><a href="${g.url}">${t('rec.seeAll', num(g.list.length))}</a></p>` : ''}`)}</section>` : ''}
 ${v.lines.length ? h`<section aria-labelledby="h-lines"><h2 id="h-lines">${t('rec.lines')}</h2>${agesOfPlace(store, v.lines)}</section>` : ''}
 ${v.near.length ? h`<section aria-labelledby="h-near"><h2 id="h-near">${t('rec.near')}</h2><ul>${v.near.map((x) => h`<li>${link(store, x.rec)} <span class="meta">${t('rec.near.km', x.km < 10 ? x.km.toFixed(1) : String(Math.round(x.km)))}</span></li>`)}</ul></section>` : ''}
 ${v.through.length ? h`<section aria-labelledby="h-through"><h2 id="h-through">${t('rec.through')}</h2><p>${t('rec.through.note', v.area!.label)}</p><ul>${v.through.map((x) => h`<li>${x.count ? h`<a href="/at/${v.area!.id.slice(5)}/${x.chapter.id.slice(7)}/">${x.chapter.label}</a>` : x.chapter.label} ${x.years} <span class="count">${num(x.count)}</span></li>`)}</ul></section>` : ''}
@@ -72,5 +72,5 @@ ${v.credits.map((c) => h`<p class="credit">${c.text}${c.source ? h` <a href="${c
 ${ways.length ? h`<nav aria-label="${t('compass.label')}"><ul>${ways}</ul></nav>` : ''}
 ${sourcesSection(v.sources, v.citeName, r.url)}${wayOut(v.quiet)}</article>`;
   ctx.page(r.url, frame(store, { url: r.url, title: v.fullTitle, desc: v.description, jsonLd: v.jsonLd, ...(v.card ? { card: v.card } : {}) }, body), { family: 'record' });
-  for (const g of v.groups) if (g.rest) writeList(ctx, { family: 'connections', base: g.url, title: `${v.title}: ${g.title}`, items: g.list, from: r.id, cert: g.cert, crumbs: [[r.url, r.label]] });
+  for (const g of v.groups) if (g.rest) writeList(ctx, { family: 'connections', base: g.url, title: `${v.title}: ${g.title}`, items: g.list, from: r.id, cert: g.cert, basis: g.basis, crumbs: [[r.url, r.label]] });
 }

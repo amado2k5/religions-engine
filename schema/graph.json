@@ -9,6 +9,6 @@
     "example_of": { "name": "example_of", "list": true }
   },
   "node": ["id", "cls", "kind", "label", "key", "imp", "start", "end", "lat", "lon", "own", "period", "area", "material", "example_of", "h"],
-  "relationship": ["from", "to", "role", "h"],
+  "relationship": ["from", "to", "role", "basis", "h"],
   "meta": ["id", "stamp", "engine", "commit", "rev", "at", "nodes", "rels", "loading"]
 }

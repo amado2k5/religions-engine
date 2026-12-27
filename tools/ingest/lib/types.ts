@@ -1,10 +1,17 @@
 // The shape of a record. See docs/engineering/02-architecture.md, section 5.
+import { schema } from '../../lib/schema.ts';
 
 /** `ka` is a date of deep time, known in thousands of years before today: the year stands for it, the page prints "about 300,000 years ago". */
 export type Precision = 'day' | 'month' | 'year' | 'circa' | 'decade' | 'century' | 'millennium' | 'ka';
 
 /** A date. `y` is the year: negative is BCE as historians count it (-30 is 30 BCE). There is no year 0. `s` is an index into the record's `src`, where the date has another source than the record. */
 export type DateV = { y: number; m?: number; d?: number; p?: Precision; cal?: string; note?: string; s?: number };
+
+/**
+ * A date in the calendar and in the words of its source ("3 Tishri 5787"). It is never converted here and never on the line of time: a year of the common era
+ * stands in `start` or `end`, and only where a source or a table gives it.
+ */
+export type Dated = { k: 'start' | 'end' | 'on'; cal: string; t: string; s?: number };
 
 /**
  * One form of a name. `lang` is a BCP 47 tag (ar, he, syc, fr, la, grc, akk);
@@ -43,6 +50,8 @@ export type Rec = {
   tie?: string;
   start?: DateV;
   end?: DateV;
+  /** Dates as the sources write them, in their own calendars. */
+  dated?: Dated[];
   geo?: [number, number];
   geop?: 'exact' | 'approx' | 'centroid';
   rel?: Rel[];
@@ -69,16 +78,16 @@ export type Rec = {
   x?: Record<string, unknown>;
 };
 
-export const CLASSES = [
-  'period', 'state', 'event', 'area', 'place', 'route', 'monument', 'person', 'group', 'object', 'holder',
-  'media', 'work', 'source', 'topic', 'story',
-] as const;
-export type ClassName = (typeof CLASSES)[number];
+/**
+ * The classes of the museum: those of the engine's schema/classes.json and the ones that the museum adds in its own. There is no list of them in the code, so a class
+ * is added in one place.
+ */
+export const CLASSES: readonly string[] = Object.keys(schema('classes').classes as object);
 
-export function classOf(id: string): ClassName {
+export function classOf(id: string): string {
   const c = id.slice(0, id.indexOf('/'));
-  if (!(CLASSES as readonly string[]).includes(c)) throw new Error(`Unknown class in id "${id}"`);
-  return c as ClassName;
+  if (!CLASSES.includes(c)) throw new Error(`Unknown class in id "${id}"`);
+  return c;
 }
 
 /**

@@ -82,6 +82,7 @@ export type Store = {
     classes: Record<string, { label: string; plural: string; page: boolean; path?: string }>;
     kinds: Record<string, Record<string, [singular: string, plural: string]>>;
     predicates: Record<string, { out: string; in: string; sym?: boolean }>;
+    calendars: Record<string, string>;
     licences: Record<string, { label: string; copy: boolean; url?: string; attribution?: boolean; share_alike?: boolean }>;
   };
 };
@@ -102,6 +103,7 @@ export function schemaWords(): Store['schema'] {
     classes: schema('classes').classes,
     kinds: each(kinds, (cls, rows) => each(rows, (kind, [one, many]) => [say(`kind.${cls}.${kind}`, one), say(`kind.${cls}.${kind}.plural`, many)])),
     predicates: each(schema('predicates').predicates as Store['schema']['predicates'], (id, p) => ({ ...p, out: say(`relation.${id}`, p.out), in: say(`relation.${id}.in`, p.in) })),
+    calendars: each(schema('calendars').calendars as Store['schema']['calendars'], (id, label) => say(`calendar.${id}`, label)),
     licences: each(schema('licences').classes as Store['schema']['licences'], (id, l) => ({ ...l, label: say(`licence.${id}`, l.label) })),
   };
 }

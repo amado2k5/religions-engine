@@ -57,7 +57,7 @@ function storeOf(recs: Partial<R>[]): Store {
   }
   return {
     byId, byClass, chapters: CHAPTERS, areas: [], admin: { levels: [] }, inChapter: new Map(), inArea: new Map(), inCrossing: new Map(),
-    schema: { classes: schema('classes').classes, kinds: schema('kinds').kinds, predicates: schema('predicates').predicates, licences: schema('licences').classes },
+    schema: { classes: schema('classes').classes, kinds: schema('kinds').kinds, predicates: schema('predicates').predicates, calendars: schema('calendars').calendars, licences: schema('licences').classes },
     stories: new Map(), unread: new Map(), texts: [], library: new Map(),
   };
 }

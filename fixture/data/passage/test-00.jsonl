@@ -1,0 +1,1 @@
+{"id":"passage/test-verse","kind":"verse","label":"Test Verse 1:1","rel":[["passage_of","work/test-chronicle"],["read_at","feast/test-lantern-day"]],"src":[{"id":"source/test-dataset","loc":"test-faith"}],"prov":{"by":"tests/fixture","v":1}}
