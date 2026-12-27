@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import './safety/guard.ts';
 import { MUSEUMS } from '../workers/site/src/common.js';
 
 const ENGINE = join(dirname(fileURLToPath(import.meta.url)), '..');
