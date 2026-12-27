@@ -2,12 +2,12 @@
 // hash of the file that was imported: a file is found by its path and trusted by its hash (tools/ingest/lib/manifest.ts).
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEDGER, OWN_MANIFEST, OWN_RAW } from '../../ingest/lib/harvest.ts';
+import { Harvest, LEDGER, OWN_MANIFEST, OWN_RAW } from '../../ingest/lib/harvest.ts';
 import { readJsonl } from '../../ingest/lib/jsonl.ts';
 import { readLedger } from '../../ingest/lib/ledger.ts';
 import { fileIn, pathKey, readChecked, WrongFile } from '../../ingest/lib/manifest.ts';
 import type { Rec } from '../../ingest/lib/types.ts';
-import { RAW } from '../../lib/paths.ts';
+import { RAW, RAW_SHARED } from '../../lib/paths.ts';
 import { MEDIA_WORK } from './probe.ts';
 import { originalOf, publishedKeys } from './published.ts';
 
@@ -16,7 +16,9 @@ export type LedgerOriginal = { path: string; sha256: string; raw: string };
 /** The originals that the ledger knows, by their path. The files of the museum's own manifest lie in a folder of their own. */
 export function ledgerOriginals(): Map<string, LedgerOriginal> {
   const own = new Set(existsSync(OWN_MANIFEST) ? [...readJsonl<{ local_path: string }>(OWN_MANIFEST)].map((l) => pathKey(l.local_path)) : []);
-  return new Map(readLedger(LEDGER).map(({ line: { path, sha256 } }) => [path, { path, sha256, raw: own.has(path) ? OWN_RAW : RAW }]));
+  // A file of the shared folder is looked up there. Its manifests are read only when the museum names the folder.
+  const shared = RAW_SHARED !== undefined && existsSync(RAW_SHARED) ? new Harvest() : undefined;
+  return new Map(readLedger(LEDGER).map(({ line: { path, sha256 } }) => [path, { path, sha256, raw: own.has(path) ? OWN_RAW : shared?.find(path)?.raw ?? RAW }]));
 }
 /** The bytes of an original: a link that leads out of the folder and a file with another hash are refused. */
 export const readOriginal = (o: LedgerOriginal): Buffer => readChecked(o.raw, o.path, { sha256: o.sha256 });

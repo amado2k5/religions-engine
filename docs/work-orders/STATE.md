@@ -4,8 +4,8 @@ Written by whoever takes or ends an order, in the same pull request. States: ope
 
 | Order | Engine | Christianity | Judaism | Hinduism | Buddhism |
 |---|---|---|---|---|---|
-| R-01 Settings | | open | open | open | open |
-| R-02 Manifest | open | open | open | open | open |
+| R-01 Settings | [done](https://github.com/amado2k5/religions-engine/pull/21) | [done](https://github.com/amado2k5/christianity-museum/pull/9) | [done](https://github.com/amado2k5/judaism-museum/pull/9) | [done](https://github.com/amado2k5/hinduism-museum/pull/9) | [done](https://github.com/amado2k5/buddhism-museum/pull/10) |
+| R-02 Manifest | [done](https://github.com/amado2k5/religions-engine/pull/22) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) |
 | R-03 Places | open | open | open | open | open |
 | R-04 Communities | | open | open | open | open |
 | R-05 Texts | | open | open | open | open |

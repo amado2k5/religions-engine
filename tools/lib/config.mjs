@@ -124,6 +124,7 @@ export function checkConfig(raw) {
     fail('"scripts" must list the scripts that the museum shows as text: [{ "id", "lang" }, …]');
   }
   if (raw.raw !== undefined && !(isText(raw.raw) && raw.raw.startsWith('/'))) fail('"raw" must be the whole path of the folder of the harvest');
+  if (raw.raw_shared !== undefined && !(isText(raw.raw_shared) && raw.raw_shared.startsWith('/'))) fail('"raw_shared" must be the whole path of the folder of the harvest that several museums share');
   // How the museum shows human remains: behind a notice and a blurred preview (the default), or not at all. There is no third way, and no key
   // of "pictures" that the rule of the pictures does not read (tools/safety/pictures/rule.ts).
   if (raw.pictures !== undefined) {
