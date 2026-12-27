@@ -28,7 +28,7 @@ How the four differ, and all test results: `docs/engineering/03-four-designs-com
 
 | # | Question | Recommendation |
 |---:|---|---|
-| 1 | Do the four names stay? | Yes, always with "a museum of ..." beside them |
+| 1 | Do the four names stay? | **Decided by the founder, 26 December 2026: "Keep the names"** |
 | 2 | Hebrew texts show the divine name on the screen as the edition prints it. A visitor can shorten it; print leaves it out. Is that right as the default? | Keep it, and ask a rabbi before the opening |
 | 3 | Who reads each museum before it opens? | At least one person from inside for each of the four, found by the founder |
 | 4 | A recorded Chaldean prayer stands on a Christianity page under an open licence. Ask the ensemble too? | Yes: a licence is not the same as being asked |

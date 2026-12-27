@@ -69,7 +69,7 @@ part may make two museums look alike.
 They do not stop the work. Each has my choice, which is reversible until the first deploy.
 
 1. **The names.** "Side by Side", "Judaism in Time", "Crossings" and "Handed On" stand beside the plain words "a museum
-   of Christianity" and so on. If the founder prefers plain names only, the names become subtitles.
+   of Christianity" and so on. The founder decided on 26 December 2026: they stay.
 2. **No drawn threshold pattern for Hinduism.** The first prototype had one, after the *kolam*. A fresh reader saw ornament in it, so it went, as this document had said it would.
 3. **Red in Christianity and pink in Hinduism** were measured against each other and against Pakistan's crimson. They are far enough apart (`03-four-designs-compared.md`).
 

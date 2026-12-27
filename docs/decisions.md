@@ -25,3 +25,4 @@ One line for each decision, with its reason. The decisions of one museum are in 
 | S19 | 2026-12-26 | A person who lived through something has a kind of sentence of their own | "One view" beside the words of a victim would make a crime look like an opinion |
 | S20 | 2026-12-26 | The stylesheet is the only home of a museum's colours; `prototype-kit/colours.py` writes them into `site/design.json` and measures the contrast | Two lists that must be equal will differ one day |
 | S21 | 2026-12-26 | Names of private givers and dealers are left out of all pages and content files | They may be living, and their names teach a visitor nothing |
+| S22 | 2026-12-26 | The four names stay: Side by Side, Judaism in Time, Crossings, Handed On, each with "a museum of ..." beside it | The founder decided it at STOP 1 ("Keep the names"). It is an answer to one question, not the green light |
