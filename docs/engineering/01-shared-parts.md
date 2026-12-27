@@ -1,7 +1,7 @@
 # The interface parts that all four museums use
 
 What each part does, the data it needs, its states, how it behaves for keyboard and screen reader, and what a museum may change. The parts
-are in `ui/`: small plain modules, 26,179 bytes in all (budget 35,000), without colour, typeface, layout or visible words of their own.
+are in `ui/`: small plain modules, 27,184 bytes in all (budget 35,000), without colour, typeface, layout or visible words of their own.
 
 **Three rules for all of them**
 
@@ -124,3 +124,14 @@ As the device says, light, or dark; kept on the device. The page never flashes i
 - **Drawings:** the week of seven, the band at the threshold, the leaves and their cords.
 - **The names of the moves:** "Set beside", "To its day", "Ways on", "Received from".
 - **How a page that has little says so.** Each museum says it in its own words.
+
+## The layout of a museum (R-09)
+
+| File of the engine | What it does |
+|---|---|
+| `site/design/blocks.ts` | cuts a record into named parts, without a heading: the template puts them in its order |
+| `site/design/layout.ts` | `museumOf(design)`: writes every page, the lists, the names from A to Z, the sounds library |
+| `site/design/map.ts` | the map, drawn at the build, with names that do not cover each other |
+
+A museum has `site/museum.ts`, `site/templates/{shell,record,lists,home}.ts` and `site/styles/layout.css`. A small script of its own stands in `site/ui/<name>.js`;
+the page asks for it with `data-ui="<name>"`. A list without a record is not written, and its word leaves the header until it has one.

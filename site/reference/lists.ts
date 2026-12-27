@@ -7,11 +7,12 @@ import { capital, kindLabel } from '../lib/labels.ts';
 import { pathOf } from '../lib/address.ts';
 import { byImportance, type R, type Store } from '../lib/store.ts';
 import { t } from '../lib/strings.ts';
-import { crumbs, frame } from './shell.ts';
+import { crumbs, frame, theLook } from './shell.ts';
 
 /** The address of the list of each class: also `classIndex` of the museum. */
 export const CLASSES = ['person', 'group', 'place', 'monument', 'route', 'object', 'holder', 'state', 'event', 'work', 'tradition', 'passage', 'feast', 'practice', 'source', 'topic'] as const;
-export const classIndex = (): Record<string, string> => ({ ...Object.fromEntries(CLASSES.map((c) => [c, `/all/${pathOf(c)}/`])), period: '/chapters/', area: '/areas/', story: '/stories/' });
+export const classIndex = (): Record<string, string> => ({ ...(theLook().index ?? {
+  ...Object.fromEntries(CLASSES.map((c) => [c, `/all/${pathOf(c)}/`])), period: '/chapters/', area: '/areas/', story: '/stories/' }) });
 
 export function rowItem(store: Store, row: Row): Raw {
   const meta = join([row.kind, row.where, row.when, row.doubt], ' · ');
@@ -64,4 +65,4 @@ export function writeIndexes(ctx: Ctx): void {
   }
   ctx.page('/all/', frame(store, { url: '/all/', title: t('nav.records') }, h`${crumbs([])}<h1>${t('nav.records')}</h1>${classLinks(store)}`), { family: 'index' });
 }
-export const classLinks = (store: Store): Raw => h`<ul>${CLASSES.filter((c) => store.byClass.get(c)?.length).map((c) => h`<li><a href="/all/${pathOf(c)}/">${capital(store.schema.classes[c]!.plural)}</a></li>`)}</ul>`;
+export const classLinks = (store: Store): Raw => theLook().links?.(store) ?? h`<ul>${CLASSES.filter((c) => store.byClass.get(c)?.length).map((c) => h`<li><a href="/all/${pathOf(c)}/">${capital(store.schema.classes[c]!.plural)}</a></li>`)}</ul>`;

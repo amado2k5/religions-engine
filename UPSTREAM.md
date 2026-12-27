@@ -37,6 +37,9 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `tools/ingest/lib/{names-guard,gaps,gate}.ts`, `tools/check/gaps.ts`, `site/scripts/search-keys.js` | names that opponents gave to a community (`hostile`), a name approved for one record, the must-have list (`wanted`) with a launch check, Coptic strokes in the search |
 | `tools/ingest/{selected,passages,run}.ts`, `tools/ingest/lib/{harvest,licence-class,gate}.ts`, `tools/lib/paths.ts` | `file` on a record and on a passage, a licence for one part of a file, the shared folder of the harvest (`raw_shared`) |
 | `tools/check/browser.ts` | pages that ask search engines to wait are looked at too: the list came from the sitemap, which leaves them out (a repair that upstream could use too) |
+| `site/design/`, `site/reference/{shell,lists,pages}.ts`, `site/kit/views.ts` | the layouts of our museums: a record in parts, the pages, the map; `theLook().frame` lets a museum's own shell take the place of the plain one |
+| `tools/check/contrast.ts` | `decor`: colours of lines without a meaning |
+| `tools/fonts/{ranges,subset}.ts`, `tools/check/fonts.ts` | a sign that is drawn on both sides of its letter brings its parts into the cut font (a repair that upstream could use too: it breaks Bengali, Malayalam and Tamil names) |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 
