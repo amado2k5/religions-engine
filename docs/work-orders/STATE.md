@@ -15,7 +15,7 @@ Written by whoever takes or ends an order, in the same pull request. States: ope
 | R-09 Layouts | | open | open | open | open |
 | R-10 Hard pages | | open | open | open | open |
 | R-11 Search | open | open | open | open | open |
-| R-12 Robots and pages | open | waits: QUESTIONS | waits: QUESTIONS | waits: QUESTIONS | waits: QUESTIONS |
+| R-12 Robots and pages | open | open | open | open | open |
 | R-13 Going live | open | open | open | open | open |
 | R-14 Doors | waits: all four live | | | | |
 | R-15 Upstream | open | | | | |

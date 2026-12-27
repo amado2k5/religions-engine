@@ -9,7 +9,7 @@ is done, stands in [STATE.md](STATE.md). An order that says "each museum" is don
    merge into islam.museum; open `/Users/ahmedabdelaal/Secrets/`. The founder does these.
 2. **No text from memory.** A sacred text comes from a file of the harvest by `museum texts:import`. A date, a number, a quotation or a name comes from a source that was opened. No source: the page says what is missing.
 3. **Every sentence of belief has an owner** (`said`), every relation a basis (`told` or `evidence`) and a source. The museum takes no side.
-4. **No picture of Muhammad or a Companion, ever.** Holy figures of any tradition: rule S52 in `docs/decisions.md`. No picture stands in git.
+4. **No picture of Muhammad or a Companion, ever.** Other holy figures may be shown: rule S57 in `docs/decisions.md`. No picture stands in git.
 5. **A listed armed organisation is never named,** in any language or file: write "an armed group". The private lists are never printed, quoted or committed. Before every commit:
    `python3 /Volumes/LaCie/religion-museums/scripts/hard_block.py <folder>`, and the commit message through the same script with `-`. No hit, 0 not read. Only the three files that `UPSTREAM.md` names may hit.
 6. **The drive is slow and shared.** Copy what you need to the Mac's own disk. No search over whole folders, four heavy processes at most, and look at the load first. A file without a finished manifest line does not exist; the last line for a path wins.
@@ -53,7 +53,7 @@ The first piece of each museum went through every layer. Copy its form: `ingest/
 | [R-09](R-09-layouts.md) | The layouts of the four designs | each museum | nothing; fills as records arrive |
 | [R-10](R-10-hard-pages.md) | Painful histories | each museum | R-04, R-09 |
 | [R-11](R-11-search.md) | Search in the words of the texts | engine | R-05 |
-| [R-12](R-12-robots-and-pages.md) | Robots header, emblem, About, Volunteer, Shop, Donate | engine, each museum | answers in QUESTIONS.md |
+| [R-12](R-12-robots-and-pages.md) | Robots header, emblem, About, Volunteer, Shop, Donate | engine, each museum | |
 | [R-13](R-13-going-live.md) | From prototype to museum in the deploy; graph; launch numbers | engine, each museum | R-09 |
 | [R-14](R-14-doors.md) | Four banners on islam.museum | a pull request there | all four sites live |
 | [R-15](R-15-upstream.md) | Repairs of `museum-engine` | engine | before each release, and once a month |

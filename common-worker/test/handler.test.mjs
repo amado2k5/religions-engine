@@ -18,7 +18,6 @@ const at = (m, p, init) => get(`https://${m}.islam.museum${p}`, init);
 test('each host answers with its own museum only', async () => {
   for (const m of MUSEUMS) {
     assert.equal(await (await at(m, '/')).text(), `${m} /index.html`);
-    assert.equal(await (await get(`https://uat-${m}.islam.museum/`, {}, 'test')).text(), `${m} /index.html`);
     for (const other of MUSEUMS.filter((o) => o !== m)) {
       for (const p of [`/only-${other}/`, `/${other}/index.html`, `/../${other}/index.html`, `/..%2F${other}/index.html`, `/%2e%2e/${other}/`, `//${other}/index.html`, `/..%5C${other}/index.html`]) {
         const r = await at(m, p);
@@ -33,7 +32,7 @@ test('every question to the store begins with the folder of the host', async () 
   await at('judaism', '/'); await at('judaism', '/nothing'); await at('judaism', '/../hinduism/');
   assert.ok(asked.length === 3 && asked.every((p) => p.startsWith('/judaism/')), asked.join(' '));
 });
-test('an unknown host, a test host in production and a missing stage get nothing', async () => {
+test('an unknown host, a former test host and a missing stage get nothing', async () => {
   for (const [u, stage] of [['https://islam.museum/', 'production'], ['https://uat-judaism.islam.museum/', 'production'], ['https://judaism.islam.museum/', 'test'],
     ['https://judaism.islam.museum.example.org/', 'production'], ['https://egypt.islam.museum/', 'production'], ['https://judaism.islam.museum/', undefined], ['https://judaism.islam.museum/', 'constructor']]) {
     const r = await handle(new Request(u), { ASSETS, STAGE: stage });
@@ -50,9 +49,20 @@ test('http is led to https', async () => {
   assert.equal(r.status, 301); assert.equal(r.headers.get('location'), 'https://judaism.islam.museum/about/');
 });
 test('nothing can be written', async () => { assert.equal((await at('judaism', '/', { method: 'POST', body: 'x' })).status, 405); });
-test('the museums stay out of search engines, and robots may read that', async () => {
-  for (const p of ['/', '/nothing', '/assets/site.css', '/robots.txt', '/version.json']) assert.match((await at('hinduism', p)).headers.get('x-robots-tag'), /noindex/);
-  assert.match(await (await at('hinduism', '/robots.txt')).text(), /Allow: \//);
+test('every robot and AI agent is let in, and an address without a page is not kept', async () => {
+  for (const p of ['/', '/assets/site.css', '/robots.txt', '/sitemap.xml']) {
+    const h = (await at('hinduism', p)).headers;
+    assert.equal(h.get('x-robots-tag'), 'all', p); assert.equal(h.get('content-signal'), 'ai-train=yes, search=yes, ai-input=yes', p);
+  }
+  assert.equal((await at('hinduism', '/nothing')).headers.get('x-robots-tag'), 'noindex');
+  const robots = await (await at('hinduism', '/robots.txt')).text();
+  assert.match(robots, /^Allow: \/$/m); assert.match(robots, /^Content-Signal: ai-train=yes, search=yes, ai-input=yes$/m);
+  assert.match(robots, /^Sitemap: https:\/\/hinduism\.islam\.museum\/sitemap\.xml$/m); assert.doesNotMatch(robots, /Disallow/);
+});
+test('the sitemap names every page of its museum and none of another', async () => {
+  const r = await at('judaism', '/sitemap.xml'); assert.match(r.headers.get('content-type'), /application\/xml/);
+  const at_ = [...(await r.text()).matchAll(/<loc>([^<]+)</g)].map((x) => x[1]);
+  assert.deepEqual(at_, ['/', '/about/', '/only-judaism/'].map((p) => `https://judaism.islam.museum${p}`));
 });
 test('the version names the museum and the stage', async () => { assert.deepEqual(await (await at('judaism', '/version.json')).json(), { museum: 'judaism', stage: 'production', id: 'v' }); });
 test('sound can be asked for in parts', async () => {
@@ -66,10 +76,10 @@ test('a store that does not answer gives 503, not another page', async () => {
   const r = await handle(new Request('https://judaism.islam.museum/'), { STAGE: 'production', ASSETS: { fetch: async () => new Response('', { status: 500 }) } });
   assert.equal(r.status, 503);
 });
-test('the settings name exactly our eight hosts, no bucket, and no other Worker', () => {
+test('the settings name exactly our four real hosts, no bucket, and no other Worker', () => {
   const t = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const hosts = [...t.matchAll(/pattern = "([^"]+)"/g)].map((x) => x[1]).sort();
-  assert.deepEqual(hosts, MUSEUMS.flatMap((m) => [`${m}.islam.museum`, `uat-${m}.islam.museum`]).sort());
+  assert.deepEqual(hosts, MUSEUMS.map((m) => `${m}.islam.museum`).sort());
   assert.ok(!/r2_buckets|kv_namespaces|services/.test(t));
-  assert.deepEqual([...t.matchAll(/^name = "([^"]+)"/gm)].map((x) => x[1]), ['religion-museums-none', 'religion-museums-test', 'religion-museums']);
+  assert.deepEqual([...t.matchAll(/^name = "([^"]+)"/gm)].map((x) => x[1]), ['religion-museums-none', 'religion-museums']);
 });

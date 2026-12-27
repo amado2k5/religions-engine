@@ -187,6 +187,7 @@ async function hostChecks({ origin, get, robots, families, build, dist, sample, 
   let sitemapPath = '/sitemap.xml';
   if (open) {
     check('/robots.txt allows every crawler', /^User-agent:\s*\*\s*$/mi.test(robotsText) && !/^Disallow:\s*\/\s*$/mi.test(robotsText), robotsText.slice(0, 200));
+    check('the pages and /robots.txt say that AI is welcome', header(home, 'content-signal') === 'ai-train=yes, search=yes, ai-input=yes' && /^Content-Signal: ai-train=yes, search=yes, ai-input=yes$/m.test(robotsText), `content-signal: ${header(home, 'content-signal')}`);
     const named = /^Sitemap:\s*(\S+)\s*$/mi.exec(robotsText)?.[1] ?? null;
     check('/robots.txt names the sitemap', Boolean(named), 'no "Sitemap:" line');
     try {

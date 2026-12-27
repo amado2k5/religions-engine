@@ -19,12 +19,12 @@ const { Miniflare, convertV4MiniflareOptions } = ofWrangler('miniflare');
 const { buildSync } = ofWrangler('esbuild');
 
 const script = buildSync({ entryPoints: [join(ENGINE, 'workers/site/src/common-index.js')], bundle: true, format: 'esm', write: false }).outputFiles[0].text;
-const bindings = { ENVIRONMENT: 'production', ...Object.fromEntries(MUSEUMS.map((m) => [`${m.toUpperCase()}_ROBOTS`, 'noindex'])) };
+const bindings = { ENVIRONMENT: 'production', ...Object.fromEntries(MUSEUMS.map((m) => [`${m.toUpperCase()}_ROBOTS`, 'allow'])) };
 const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script, compatibilityDate: '2026-12-01', r2Buckets: ['SITE_BUCKET'], bindings }));
 const dist = (m) => join(FOLDER, `${m}-museum`, 'dist');
 const files = Object.fromEntries(MUSEUMS.map((m) => [m, readdirSync(dist(m), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(dist(m), join(e.parentPath, e.name)))]));
 const address = (m, f) => `https://${m}.islam.museum/${f.replace(/(^|\/)index\.html$/, '$1').split('/').map(encodeURIComponent).join('/')}`;
-const ask = async (url) => { const r = await mf.dispatchFetch(url, { redirect: 'manual' }); return { status: r.status, bytes: Buffer.from(await r.arrayBuffer()), robots: r.headers.get('x-robots-tag') ?? '' }; };
+const ask = async (url) => { const r = await mf.dispatchFetch(url, { redirect: 'manual' }); return { status: r.status, bytes: Buffer.from(await r.arrayBuffer()), robots: r.headers.get('x-robots-tag') ?? '', signal: r.headers.get('content-signal') ?? '' }; };
 
 const faults = [];
 let asked = 0, crossed = 0;
@@ -34,9 +34,8 @@ try {
   for (const m of MUSEUMS) await Promise.all(files[m].filter((f) => !f.startsWith('_meta/') && f !== '404.html').map(async (f) => {
     const r = await ask(address(m, f)); asked++;
     if (r.status !== 200) faults.push(`${address(m, f)} answered ${r.status}`);
-    // The Worker writes robots.txt itself, by whether the museum is open.
-    else if (f !== 'robots.txt' && !r.bytes.equals(readFileSync(join(dist(m), f)))) faults.push(`${address(m, f)} has other bytes than the build`);
-    if (!r.robots.includes('noindex')) faults.push(`${address(m, f)} is open to search engines`);
+    else if (!r.bytes.equals(readFileSync(join(dist(m), f)))) faults.push(`${address(m, f)} has other bytes than the build`);
+    if (r.robots !== 'all' || !r.signal) faults.push(`${address(m, f)} does not let every robot in`);
   }));
   for (const m of MUSEUMS) for (const other of MUSEUMS) if (other !== m) await Promise.all(files[other].filter((f) => f.endsWith('index.html') && !files[m].includes(f)).map(async (f) => {
     const r = await ask(address(m, f)); crossed++;

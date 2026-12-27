@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join as path } from 'node:path';
 import { config, family } from '../../tools/lib/config.mjs';
-import { ROOT } from '../../tools/lib/paths.ts';
+import { ENGINE, ROOT } from '../../tools/lib/paths.ts';
 import type { Ctx } from '../kit/museum.ts';
 import { cites, figure } from '../kit/parts.ts';
 import { frameView, quietNotice, tensionView } from '../kit/frames.ts';
@@ -92,9 +92,12 @@ export function searchPage(ctx: Ctx): void {
 <section aria-labelledby="h-az"><h2 id="h-az">${t('search.page.az')}</h2><p>${t('search.page.az.lede')}</p>${classLinks(store)}</section>`), { family: 'search' });
 }
 
+/** The donation channels of islam.museum, which every museum of ours shows (registry/support.json). */
+const SUPPORT = JSON.parse(readFileSync(path(ENGINE, 'registry', 'support.json'), 'utf8')) as { channels: { name: string; url: string; how: string }[] };
+
 export function aboutPages(ctx: Ctx): void {
   const { store } = ctx;
-  const { title, tagline } = config();
+  const { title, tagline, email, support } = config();
   const { parent } = family();
   const sources = (store.byClass.get('source') ?? []).filter((s) => ['dataset', 'museum-collection'].includes(s.kind));
   const page = (key: string, body: Raw, family = 'about') => {
@@ -103,7 +106,9 @@ export function aboutPages(ctx: Ctx): void {
     ctx.page(url, frame(store, { url, title: name }, h`${crumbs(key ? [['/about/', t('about.title')]] : [])}<h1>${name}</h1>${body}`), { family });
   };
   const total = [...store.byClass].filter(([c]) => c !== 'media').reduce((n, [, l]) => n + l.length, 0);
-  page('', h`<p class="lede">${tagline}</p><p>${title} is a museum of the family of <a href="${parent.url}" rel="external">${parent.name}</a>. It holds <span data-claim="records">${num(total)}</span> records.</p><ul>${['method', 'sources', 'licences', 'privacy'].map((k) => h`<li><a href="/about/${k}/">${t(`about.${k}.title`)}</a></li>`)}</ul>`);
+  page('', h`<p class="lede">${tagline}</p><p>${title} is a museum of the family of <a href="${parent.url}" rel="external">${parent.name}</a>. It holds <span data-claim="records">${num(total)}</span> records.</p><ul>${['method', 'sources', 'licences', 'privacy'].map((k) => h`<li><a href="/about/${k}/">${t(`about.${k}.title`)}</a></li>`)}${support ? h`<li><a href="/about/support/">${t('about.support.title')}</a></li>` : ''}</ul>${email ? h`<h2>${t('about.contact')}</h2><p><a href="mailto:${email}">${email}</a></p>` : ''}`);
+  // The channels are those of the parent museum, and the page says so: a giver must know where the money goes.
+  if (support) page('support', h`<p>This museum is free. It has no accounts and no advertisements. It belongs to the family of <a href="${parent.url}" rel="external">${parent.name}</a>, and the channels below are those of ${parent.name}: what you give goes there.</p><ul>${SUPPORT.channels.map((c) => h`<li><a href="${c.url}" rel="external">${c.name}</a>: ${c.how}</li>`)}</ul><p>Giving is your choice. It gives no say over what the museum shows.</p>`);
   page('method', h`<p>Every record names its sources, and every statement points to one of them by a number. AI agents built this museum: they wrote its programs, which collect the records from open data and books, and they wrote its texts. Each text names who wrote it and on which day. A person can read every record and every program in the open repository of the museum.</p>`, 'method');
   page('sources', h`<p>The museum takes data from <span data-claim="data-sources">${num(sources.length)}</span> open collections of data.</p><ul>${sources.map((s) => h`<li><a href="${s.url}">${s.label}</a>${licenceName(store, s) ? `: ${licenceName(store, s)}` : ''}</li>`)}</ul>`);
   const shared = dataFiles(store).filter((f) => f.terms === 'by-sa');

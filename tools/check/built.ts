@@ -474,6 +474,7 @@ async function readBuild(): Promise<Found> {
   for (const f of files.filter((x) => x.startsWith('sitemaps/'))) if (!index.includes(`${origin}/${f}`)) found.sitemaps.push({ file: 'dist/sitemap.xml', message: `${f} is not in the sitemap index` });
   const robots = have.has('robots.txt') ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
   if (!/^User-agent: \*$/m.test(robots) || !/^Allow: \/$/m.test(robots)) found.sitemaps.push({ file: 'dist/robots.txt', message: 'robots.txt must allow every crawler' });
+  if (!/^Content-Signal: ai-train=yes, search=yes, ai-input=yes$/m.test(robots)) found.sitemaps.push({ file: 'dist/robots.txt', message: 'robots.txt must carry the Content-Signal line that lets AI in' });
   if (/^Disallow: \S/m.test(robots)) found.sitemaps.push({ file: 'dist/robots.txt', message: 'robots.txt closes a path to crawlers' });
   if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) found.sitemaps.push({ file: 'dist/robots.txt', message: 'robots.txt does not name the sitemap' });
   if (!have.has('llms.txt')) found.sitemaps.push({ file: 'dist/llms.txt', message: 'llms.txt is missing' });

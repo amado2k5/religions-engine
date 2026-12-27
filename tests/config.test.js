@@ -39,7 +39,7 @@ test('every value of the hosting follows from the slug', () => {
     assert.deepEqual([p.worker, u.worker, p.graphWorker, u.graphWorker], ['religion-museums', 'religion-museums-test', `${slug}-museum-graph`, `${slug}-museum-graph-uat`]);
     assert.equal(p.prefix, h.prefix);
     assert.equal(u.prefix, h.prefix);
-    assert.equal(p.robots, 'noindex', 'the founder opens a museum to search engines, one by one');
+    assert.equal(p.robots, 'allow', 'the founder let all robots and AI agents in on 27 December 2026');
     assert.equal(h.stamp, `${slug}-museum`);
     assert.equal(u.robots, 'noindex');
     assert.match(p.rateLimitNamespace, /^75[1-4][12]$/);

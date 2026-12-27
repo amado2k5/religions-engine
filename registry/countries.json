@@ -16,10 +16,10 @@
     "url": "https://islam.museum/"
   },
   "museums": [
-    {"slug": "christianity", "name": "Christianity", "wikidata": "Q5043", "order": 21, "live": false, "open": false},
-    {"slug": "judaism", "name": "Judaism", "wikidata": "Q9268", "order": 22, "live": false, "open": false},
-    {"slug": "hinduism", "name": "Hinduism", "wikidata": "Q9089", "order": 23, "live": false, "open": false},
-    {"slug": "buddhism", "name": "Buddhism", "wikidata": "Q748", "order": 24, "live": false, "open": false}
+    {"slug": "christianity", "name": "Christianity", "wikidata": "Q5043", "order": 21, "live": false, "open": true},
+    {"slug": "judaism", "name": "Judaism", "wikidata": "Q9268", "order": 22, "live": false, "open": true},
+    {"slug": "hinduism", "name": "Hinduism", "wikidata": "Q9089", "order": 23, "live": false, "open": true},
+    {"slug": "buddhism", "name": "Buddhism", "wikidata": "Q748", "order": 24, "live": false, "open": true}
   ],
   "sisters": [],
   "test_museum": {"slug": "testland", "name": "Testland", "wikidata": "Q0"},

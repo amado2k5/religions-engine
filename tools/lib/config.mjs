@@ -132,6 +132,9 @@ export function checkConfig(raw) {
     const how = raw.pictures.human_remains;
     if (how !== undefined && how !== 'behind-notice' && how !== 'none') fail(`"pictures.human_remains" must be "behind-notice" or "none", not ${JSON.stringify(how)}`);
   }
+  // The address on the page about the museum: the founder's rule is <slug>@islam.museum, so another one is a slip.
+  if (raw.email !== undefined && raw.email !== `${c.slug}@islam.museum`) fail(`"email" must be "${c.slug}@islam.museum"`);
+  if (raw.support !== undefined && typeof raw.support !== 'boolean') fail('"support" is true or false: whether the museum shows the donation channels of registry/support.json');
   checkAdded(raw);
   return raw;
 }

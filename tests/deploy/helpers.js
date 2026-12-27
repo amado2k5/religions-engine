@@ -40,7 +40,7 @@ export function siteFiles() {
     'assets/site.js': 'document.documentElement.dataset.ready = "1";\n',
     'assets/fonts/test-regular.woff2': bytesOf(2048, 3),
     'data/search/al.json': '{"v":1,"names":["Aldham"]}\n',
-    'robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
+    'robots.txt': 'User-agent: *\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
     'llms.txt': '# testland.islam.museum\n\nA free, open museum of the whole history of Testland.\n',
     'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>https://testland.islam.museum/sitemaps/pages-1.xml</loc></sitemap>\n</sitemapindex>\n',
     'sitemaps/pages-1.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://testland.islam.museum/</loc></url>\n<url><loc>https://testland.islam.museum/place/aldham/</loc></url>\n<url><loc>https://testland.islam.museum/place/lindham/</loc></url>\n<url><loc>https://testland.islam.museum/person/anna-walker/</loc></url>\n<url><loc>https://testland.islam.museum/story/the-road/</loc></url>\n</urlset>\n',

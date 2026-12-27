@@ -1,0 +1,44 @@
+{
+ "about": "The donation channels of islam.museum, copied from its page /en/support/. The founder decided on 27 December 2026 that every one of them is shown in each of the four museums. Change a line only when that page changes.",
+ "read": {
+  "from": "https://islam.museum/en/support/",
+  "on": "2026-12-27"
+ },
+ "channels": [
+  {
+   "name": "Patreon",
+   "url": "https://www.patreon.com/14118699/join",
+   "how": "a monthly membership"
+  },
+  {
+   "name": "GitHub Sponsors",
+   "url": "https://github.com/sponsors/amado2k5",
+   "how": "monthly or one time; sponsors are listed on the GitHub profile of the project"
+  },
+  {
+   "name": "LaunchGood",
+   "url": "https://www.launchgood.com/v4/campaign/build_the_worlds_first_open_digital_museum_of_islam_islammuseum?src=1096683",
+   "how": "a fundraising campaign"
+  },
+  {
+   "name": "PayPal",
+   "url": "https://www.paypal.com/donate/?business=KHXBWQAVZK3VE&no_recurring=0&item_name=Support+islam.museum%21+An+ad-free%2C+open-source+archive+mapping+14+centuries+of+Islamic+history%2C+figures%2C+and+heritage.&currency_code=CAD",
+   "how": "a one-time donation, without a subscription"
+  },
+  {
+   "name": "Raisely",
+   "url": "https://build-islam-museum.raiselysite.com",
+   "how": "once or monthly"
+  },
+  {
+   "name": "GoFundMe",
+   "url": "https://www.gofundme.com/f/help-keep-islammuseum-free-for-everyone",
+   "how": "a campaign; give once"
+  },
+  {
+   "name": "Buy Me a Coffee",
+   "url": "https://buymeacoffee.com/islammuseum",
+   "how": "a small one-time gift"
+  }
+ ]
+}

@@ -11,7 +11,7 @@ The founder starts every deploy. No agent does.
 
 1. Merge what should go live into `main` of the museums.
 2. GitHub, `religions-engine`, Actions, "Deploy the four museums", Run workflow, `production`. Or: `gh workflow run deploy-museums.yml -R amado2k5/religions-engine -f target=production`.
-3. The run builds, puts the version on `uat-<religion>.islam.museum`, asks every file there, and only then does the same on the real addresses. A new address needs some
+3. The run builds, serves the build inside the run and asks every file there, and only then puts it on the real addresses and asks again. There are no test addresses. A new address needs some
    minutes for its certificate; the run waits up to 15.
 
 If the last check fails, the run takes production back to the version before by itself. By hand: Cloudflare, Workers, `religion-museums`, Deployments, choose the older version, Rollback.
@@ -20,10 +20,10 @@ If the last check fails, the run takes production back to the version before by 
 
 | Thing | Name |
 |---|---|
-| Workers | `religion-museums`, `religion-museums-test` |
-| Addresses | the eight of `common-worker/wrangler.toml`, and no other |
+| Worker | `religion-museums` |
+| Addresses | the four of `common-worker/wrangler.toml`, and no other |
 | Buckets, databases | none |
-| Search engines | closed: every answer says `noindex`. Opening them is the founder's decision |
+| Robots | all let in, AI agents too, by header and `robots.txt`: the founder's decision of 27 December 2026 |
 
 ## Pictures
 

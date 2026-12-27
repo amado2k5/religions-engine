@@ -114,7 +114,7 @@ test('a sentence of belief has an owner and a source, and the museum does not sa
   assert.equal(of(undefined, 'A fast in Holy Week.'), '');
 });
 
-test('a page without a source from inside its tradition asks search engines to wait', () => {
+test('a page without a source from inside its tradition is known, so that it can say so', () => {
   const r = (cls: string, id: string) => ({ cls, src: [{ id }] }) as never;
   const s = { byId: new Map([['source/in', { x: { inside: ['tradition/a'] } }], ['source/out', {}]]) } as never;
   assert.equal(fromInside(s, r('feast', 'source/in')), true);

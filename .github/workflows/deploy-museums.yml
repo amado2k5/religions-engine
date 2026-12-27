@@ -3,9 +3,9 @@
 # ONLY THE FOUNDER STARTS THIS. It is started by hand, by the owner or an admin, and only from main. No agent starts it.
 # One run does everything in order and stops at the first fault:
 #   1. builds from main of the four museums and runs the tests;
-#   2. puts the version on the four test addresses, https://uat-<religion>.islam.museum, and asks every file there;
-#   3. only when all of that is right, and only if "production" was chosen: the same files go to the four real addresses,
-#      and every file is asked there too. If that fails, production goes back to the version before.
+#   2. serves the build inside this run, in Cloudflare's own runtime, and asks every file there. Nothing is online yet;
+#   3. puts the same files on the four real addresses and asks every file there too. If that fails, production goes back
+#      to the version before. There are no test addresses (the founder, 27 December 2026).
 # It writes to no bucket and no database. It needs two secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
 name: Deploy the four museums
 
@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "How far to go"
+        description: "The four real addresses"
         type: choice
-        options: [production, test addresses only]
+        options: [production]
         default: production
 
 permissions:
@@ -31,7 +31,7 @@ env:
 
 jobs:
   deploy:
-    name: Build, test addresses, production
+    name: Build, try, production
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -104,24 +104,20 @@ jobs:
       - name: Test the rules of the Worker
         run: npm test
 
-      - name: Bundle both stages without a deploy
+      - name: Bundle without a deploy
+        run: npx wrangler deploy --dry-run --env production --outdir "$RUNNER_TEMP/bundle"
+
+      # The look before visitors see it. Nothing leaves this machine.
+      - name: Serve the build here, ask every file, and look for one museum under another's address
         run: |
           set -euo pipefail
-          for e in test production; do npx wrangler deploy --dry-run --env "$e" --outdir "$RUNNER_TEMP/bundle-$e"; done
-
-      # The first deploy makes the addresses and their certificates. Nobody adds a DNS record by hand.
-      - name: Put it on the four test addresses
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --env test --message "run $GITHUB_RUN_ID"
-
-      - name: Ask every file on the test addresses, and look for one museum under another's address
-        run: node tools/check-live.mjs --stage test --wait 900
+          npm run try > "$RUNNER_TEMP/local.log" 2>&1 &
+          server=$!
+          node tools/check-live.mjs --stage production --local http://127.0.0.1:8787 --wait 120 || { tail -40 "$RUNNER_TEMP/local.log"; kill "$server"; exit 1; }
+          kill "$server"
 
       - name: Remember the version that is live now
         id: before
-        if: ${{ inputs.target == 'production' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -136,16 +132,15 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "live before: ${id:-nothing}"
 
+      # The first deploy makes the addresses and their certificates. Nobody adds a DNS record by hand.
       - name: Put the same files on the four real addresses
         id: production
-        if: ${{ inputs.target == 'production' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --env production --message "run $GITHUB_RUN_ID"
 
       - name: Ask every file on the real addresses
-        if: ${{ inputs.target == 'production' }}
         run: node tools/check-live.mjs --stage production --wait 900
 
       - name: Go back to the version before
@@ -160,13 +155,10 @@ jobs:
 
       - name: Say what is live
         if: ${{ success() }}
-        env:
-          TARGET: ${{ inputs.target }}
         run: |
           {
             echo "### The four museums"
-            if [ "$TARGET" = production ]; then p=""; else p="uat-"; fi
-            for m in christianity judaism hinduism buddhism; do echo "- https://$p$m.islam.museum/"; done
+            for m in christianity judaism hinduism buddhism; do echo "- https://$m.islam.museum/"; done
             echo
-            echo "Every file was asked and compared. They are closed to search engines."
+            echo "Every file was asked and compared. All robots and AI agents are let in."
           } >> "$GITHUB_STEP_SUMMARY"
