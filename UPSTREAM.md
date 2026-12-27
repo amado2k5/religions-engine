@@ -29,6 +29,12 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `schema/`, `tools/ingest/lib/{types,pictures}.ts`, `tools/check/records.ts` | classes from the schema; four classes, six relations, `calendars.json`, `dated` and `basis` are new |
 | `workers/graph/`, `tools/graph/project.ts`, `tests/graph/` | the relations of ours, and `basis` on a relation |
 | `site/kit/views.ts`, `site/reference/` | dates in the source's calendar, the basis of a connection, no Hijri year unless a museum asks |
+| `site/faith/museum.ts`, `site/reference/shell.ts` | the plain page structure in the look of each of our museums, for the first pieces; own scripts folder by `sharedScripts` |
+| `site/lib/scripts.ts`, `tools/check/fonts.ts`, `tools/lib/config.mjs` | 17 more scripts; `"device": true` leaves a script to the reader's own typefaces |
+| `tools/ingest/lib/chronology.ts`, `site/reference/{pages,axes,lists}.ts` | a museum without chapters or areas; no link to an empty list |
+| `tools/fonts/licence.ts` | a reserved name between angle brackets (a repair that upstream could use too) |
+| `tools/ingest/base.ts` | `inside` of a source in `schema/sources.json` reaches the record |
+| `tools/check/browser.ts` | pages that ask search engines to wait are looked at too: the list came from the sitemap, which leaves them out (a repair that upstream could use too) |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 
