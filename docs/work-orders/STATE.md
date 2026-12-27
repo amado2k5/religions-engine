@@ -14,8 +14,8 @@ Written by whoever takes or ends an order, in the same pull request. States: ope
 | R-08 Wikidata | taken (religions-build, 27 Dec) | waits: the engine's part | – | – | – |
 | R-09 Layouts | [done](https://github.com/amado2k5/religions-engine/pull/23) | [done](https://github.com/amado2k5/christianity-museum/pull/12) | [done](https://github.com/amado2k5/judaism-museum/pull/12) | [done](https://github.com/amado2k5/hinduism-museum/pull/11) | [done](https://github.com/amado2k5/buddhism-museum/pull/12) |
 | R-10 Hard pages | | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) | taken (religions-build, 27 Dec) |
-| R-11 Search | done 27 Dec | taken | taken | taken | taken |
-| R-12 Robots and pages | open | open | open | open | open |
+| R-11 Search | [done](https://github.com/amado2k5/religions-engine/pull/25) | open: five words wait for the next pin | open: the same | open: the same | open: the same |
+| R-12 Robots and pages | [done](https://github.com/amado2k5/religions-engine/pull/27) | open: emblem and shop link wait for the next pin | open: the same | open: the same | open: the same |
 | R-13 Going live | steps 1, 2, 5, 6 done 27 Dec; floors after the content | open | open | open | open |
-| R-14 Doors | waits: all four live | | | | |
-| R-15 Upstream | done 27 Dec, up to `51af532`; the open API is off | | | | |
+| R-14 Doors | proposed: [islam-museum 12002](https://github.com/amado2k5/islam-museum/pull/12002); the founder merges | | | | |
+| R-15 Upstream | [done](https://github.com/amado2k5/religions-engine/pull/28), up to `51af532`; the open API is off | | | | |

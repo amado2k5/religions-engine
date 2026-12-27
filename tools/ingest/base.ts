@@ -65,7 +65,7 @@ const areas: Rec[] = museumSchema<{ areas: AreaRow[] }>('areas').areas.map((a) =
 
 const sources: Rec[] = museumSchema<{ sources: any[] }>('sources').sources.map((s) => ({
   id: s.id, kind: s.kind, label: s.label, desc: s.desc, lic: s.lic, page: s.url,
-  facts: [...(s.facts ?? []).map(([k, v]: [string, string | number]) => ({ k, v })), { k: 'publisher', v: s.publisher }],
+  facts: [...(s.facts ?? []).map(([k, v]: [string, string | number]) => ({ k, v })), ...(s.publisher ? [{ k: 'publisher', v: s.publisher }] : [])],
   // The exact licence, as the source states it, where the museum has read it (schema/sources.json, "terms").
   // `inside`: the traditions from whose own hands the source comes (docs/decisions.md): it opens their pages to search engines.
   ...(s.terms || s.inside ? { x: { ...(s.terms ? { terms: s.terms } : {}), ...(s.inside ? { inside: s.inside } : {}) } } : {}),
