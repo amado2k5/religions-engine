@@ -45,3 +45,10 @@ One dated entry for each set of work. Newest last.
 - 611 gaps now say only what is missing. The reasons stand once at the end of a page, and in `docs/engineering/07-placeholders.md` of each museum.
 - Colours have one home, the stylesheet; `colours.py` carries them into `design.json` and measures.
 - 33 points on facts, names and care were looked up one by one, each in an opened source, or became a marked gap.
+
+## After STOP 1: the questions go to Gemini (26 December 2026)
+
+- The founder decided that the four names stay, and that no human reads the museums before launch. Questions go to Gemini: `questions-to-gemini.md`.
+- The first question about a recording was asked with a wrong fact. Asked again with the true one, Gemini gave the opposite advice. **A model's advice is only as good as the facts in the question.**
+- Myanmar was an empty page because two sites refuse our programs. A search found that the court had given its judgment on 19 November 2026, and that a news site publishes the document openly.
+- A second agent then compared the new Myanmar page with the judgment. It found two wrong sentences and nine that were too weak, too strong or incomplete, although the writer had read the paragraphs. This is the third check of S24, and it earned its place on the first day.

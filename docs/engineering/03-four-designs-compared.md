@@ -42,7 +42,7 @@ became "Where it lives". The look at the live pages of islam.museum and egypt.is
 |---|---|---|---|---|
 | Pages, with the not-found page | 26 | 28 | 30 | 30 |
 | Records in the search | 56 | 57 | 44 | 52 |
-| Marked placeholders | 236 | 158 | 110 | 107 |
+| Marked placeholders | 234 | 156 | 110 | 102 |
 | Dead links; requests to another host; script errors | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 |
 | Wider than the screen, at 8 sizes from 320×640 to 3840×2160 | 0 | 0 | 0 | 0 |
 | axe-core, WCAG 2.2 A and AA and best practice, light and dark at 1280, light at 360 | 0 | 0 | 0 | 0 |
@@ -73,8 +73,7 @@ person who belongs to the community it tells of. Sound: nobody has listened to a
 
 ## 5. The fresh look
 
-Three helpers that had no part in the designs read the prototypes on 26 December 2026. **They are models, not believers.** Their reading finds faults; it does not
-replace a person of any of the communities.
+Three helpers that had no part in the designs read the prototypes on 26 December 2026. **They are models, not believers.** Their reading finds faults; it proves nothing.
 
 **The first compared the designs** with each other and with islam.museum and egypt.islam.museum. It found that the first screens were four, but the inner pages, phones,
 maps, searches and not-found pages were one template in four tints. What changed:

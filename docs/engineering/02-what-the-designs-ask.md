@@ -12,14 +12,14 @@ Every record, of any museum, needs these fields. A field in **bold** is one that
 | `id`, `slug`, `kind` | the address; kinds below |
 | **`names[]`: text, language, script, role, source** | role: own name, name in English, historical name, name given by others, spelling for search. A record can have several own names. No name without a source. |
 | `text blocks[]`: words, **kind**, **owner**, sources[] | kind: *teaching* or *tradition*, *finding*, *view*, *record*, *what a text tells*. Owner: the church, school, scholar or body that says it. A block without an owner cannot be drawn. |
-| `sources[]`: title, author, place in the work, address, licence, opened on, **checked by a person** (yes, no, who) | shown under each block |
+| `sources[]`: title, author, place in the work, address, licence, opened on, **checked by** (which program or model, when, with what result) | shown under each block |
 | **`gaps[]`: what is missing, why** | drawn as a placeholder; counted for the report |
 | `dates[]`: value, precision, calendar as stated, **stated in**, disputed with whom | one record can have two dates that disagree |
 | `points[]`: latitude, longitude, precision, **stated in**, name by whom | a place with several claims has several points or none |
 | **`care[]`**: the nine flags, with a sentence for each | decides what is shown, what stands behind a choice, and what never appears in a preview |
 | **`membership`**: undisputed or disputed, how they see themselves, who disagrees | decision 17 |
 | `pictures[]`: file, size, words for those who cannot see it, holder, maker, licence, address, looked at by, care | never in git |
-| `not yet checked by a person` | once at the foot of every page, not beside each source |
+| `no person has checked this` | once at the foot of every page, not beside each source |
 
 **Kinds of records.** Shared: community, text, person, place, object, festival or practice, shared subject, hard page. Each museum maps them to its own
 addresses (`standsFor` in its `design.json`), so the kind is never read from the address.
@@ -94,7 +94,10 @@ directions; every community on one question. Two or three steps are enough. If t
 
 ## 10. Checks that a build must run
 
-The hard block on every file and message; held ids; dead links; every image with words, holder and licence; every text with an edition; every placeholder listed; no
+**Three come first (S24):** every sentence has a source that was opened; every quotation equals its edition letter by letter; a second model reads the page against its
+sources. A page without a source from inside its community carries `noindex` (S25).
+
+Then: the hard block on every file and message; held ids; dead links; every image with words, holder and licence; every text with an edition; every placeholder listed; no
 picture with a care flag in a preview; contrast in both themes; bytes for scripts, styles, fonts and pages; words between neighbouring elements separated by a space.
 
 ## 11. Material that the designs wait for
@@ -105,6 +108,6 @@ In the order in which it would change the pages most:
 2. The calendar tables of section 7.
 3. Open translations beside originals: Chinese and Tibetan parallels of SN 56.11; Perpetua's diary; the Tevaram; a Jewish commentary.
 4. Voices for the hard pages: testimony in public archives.
-5. Documents behind the hard pages whose hosts refuse our client (the United Nations human rights office, the International Court of Justice).
-6. Sound, listened to by a person, with the names of those who recite and their consent.
+5. Documents behind the hard pages whose hosts refuse our client: another host may publish the same document openly, as with the judgment on Myanmar.
+6. Sound whose makers clearly agreed to an open licence, with the names of those who recite.
 7. Points for Jewish centres outside the window from Rome to Babylon, and for Hindu and Buddhist places in the diaspora.
