@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUCKETS, ENGINE, MUSEUMS, ZONE } from '../lib/config.mjs';
 import { isMain, parseArgs } from './lib/args.mjs';
-import { hosting, museumOf } from './lib/environments.mjs';
+import { assertOpenEnvironment, hosting, museumOf } from './lib/environments.mjs';
 
 export const WORKERS = Object.freeze(['site', 'graph']);
 const usage = (message) => Object.assign(new Error(message), { usage: true });
@@ -41,6 +41,7 @@ export function wranglerConfig({ slug, environmentName, worker }) {
     PREFIX: env.prefix,
     BUCKET: env.bucket,
     ROBOTS: env.robots,
+    API: museum.api ? 'open' : 'none',
     WORKER: env.worker,
     GRAPH_WORKER: env.graphWorker,
     STAMP: museum.stamp,
@@ -72,7 +73,7 @@ export function commonConfig({ environmentName, graphs = [] }) {
     ENVIRONMENT: environmentName, WORKER: envs[0].worker, BUCKET: BUCKETS[environmentName],
     MAIN: join(ENGINE, 'workers', 'site', 'src', 'common-index.js'),
     ROUTES: envs.map((e) => `  { pattern = "${e.host}", custom_domain = true },`).join('\n'),
-    ROBOTS_LINES: envs.map((e) => `${e.slug.toUpperCase()}_ROBOTS = "${e.robots}"`).join('\n'),
+    ROBOTS_LINES: envs.map((e) => `${e.slug.toUpperCase()}_ROBOTS = "${e.robots}"\n${e.slug.toUpperCase()}_API = "${hosting(e.slug).api ? 'open' : 'none'}"`).join('\n'),
     GRAPH_BINDINGS: envs.filter((e) => graphs.includes(e.slug)).map((e) => `[[services]]\nbinding = "${e.slug.toUpperCase()}_GRAPH"\nservice = "${e.graphWorker}"`).join('\n\n'),
   };
   return readFileSync(join(ENGINE, 'workers', 'site', 'wrangler.common.template.toml'), 'utf8').replace(/\{\{([A-Z_]+)\}\}/g, (_, name) => {
@@ -85,12 +86,14 @@ export function main(argv, { log = console.log } = {}) {
   const options = parseArgs(argv, { values: ['country', 'environment', 'worker', 'out', 'graphs'] });
   for (const name of ['environment', 'worker', 'out']) if (!options[name]) throw usage(`--${name} is needed`);
   if (options.worker === 'common') {
+    assertOpenEnvironment(options.environment, 'the common Worker');
     writeFileSync(options.out, commonConfig({ environmentName: options.environment, graphs: options.graphs ? options.graphs.split(',') : [] }));
     log(`${options.out}: the common Worker of the four museums, ${options.environment}`);
     return;
   }
   const { slug, config } = museumOf(options.country);
   assertNoInstance(config);
+  assertOpenEnvironment(options.environment, slug);
   writeFileSync(options.out, wranglerConfig({ slug, environmentName: options.environment, worker: options.worker }));
   log(`${options.out}: the ${options.worker} Worker of ${slug}, ${options.environment}`);
 }

@@ -66,11 +66,11 @@ test('the same records give the same bytes, in whatever order they come', () => 
 
 test('a row holds no source, no description, no picture and no media: only the properties that the schema names', () => {
   const r = rec('person/a', { desc: 'A description', img: ['media/m'], names: [{ t: 'اسم', lang: 'ar' }], facts: [{ k: 'k', v: 'v' }], ext: { wikidata: 'Q1' }, x: { a: 1 }, flags: ['contested'], own: 'im', start: { y: -30, note: 'a note' }, geo: [1.5, 2],
-    rel: [['related_to', 'person/b', { s: 0, cert: 'probable', from: 1, to: { y: 2 }, role: 'friend', by: 'text' }]] });
+    rel: [['related_to', 'person/b', { s: 0, cert: 'probable', from: 1, to: { y: 2 }, role: 'friend', note: 'the years are disputed', by: 'text' }]] });
   const p = project([r, rec('person/b')], ALL, FREE);
   assert.deepEqual(Object.keys(p.nodes[0]!.props), ['id', 'cls', 'kind', 'label', 'key', 'imp', 'start', 'lat', 'lon', 'own', 'h']);
   const { h: _h, ...edge } = p.rels[0]!.props;
-  assert.deepEqual(edge, { from: 1, to: 2, role: 'friend' });
+  assert.deepEqual(edge, { from: 1, to: 2, role: 'friend', cert: 'probable', note: 'the years are disputed' }, 'the doubt goes with the tie');
   for (const n of projectData().nodes) for (const k of Object.keys(n.props)) assert.ok(BASE.node.includes(k), k);
 });
 
@@ -81,6 +81,12 @@ test('a fact that every record has is a property: the chapter, the area, the mat
   assert.deepEqual({ period, area, material, example_of }, { period: 'period/p', area: 'area/x', material: ['topic/gold', 'topic/silver'], example_of: ['topic/dinar'] });
   assert.deepEqual(p.rels.map((r) => r.type), ['HELD_BY']);
   assert.deepEqual(p.properties, { in_period: 1, in_area: 1, made_of: 2, example_of: 1 });
+});
+
+test('a rough year of a tie keeps its precision and its note', () => {
+  const p = project([rec('person/a', { rel: [['related_to', 'person/b', { from: { y: 820, p: 'circa', note: 'disputed' }, to: 856 }]] }), rec('person/b')], ALL, FREE);
+  const { h: _h, ...props } = p.rels[0]!.props;
+  assert.deepEqual(props, { from: 820, from_precision: 'circa', from_note: 'disputed', to: 856 });
 });
 
 test('one edge that is written twice is one relationship, two terms of one office are two, and an edge to nothing is counted', () => {

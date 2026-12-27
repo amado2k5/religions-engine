@@ -185,7 +185,10 @@ export function project(records: readonly Placed[], s: GraphSchema, budget: Size
       const type = s.types[predicate];
       if (!type) throw new Error(`${r.id}: "${predicate}" is no predicate of schema/predicates.json`);
       const props: Record<string, Value> = {};
-      for (const key of ['from', 'to', 'role', 'basis'] as const) { const v = qualifier(q?.[key]); if (v !== undefined) props[key] = v; }
+      // `cert` and `note` go with the tie: without them a doubtful statement would come out of the graph as a fact.
+      for (const key of ['from', 'to', 'role', 'basis', 'cert', 'note'] as const) { const v = qualifier(q?.[key]); if (v !== undefined) props[key] = v; }
+      // A year of a tie can be as rough as the year of a record: "about 820" must not become 820.
+      for (const key of ['from', 'to'] as const) { const { p, note } = (q?.[key] ?? {}) as { p?: string; note?: string }; if (p) props[`${key}_precision`] = p; if (note) props[`${key}_note`] = note; }
       const h = hash([r.id, type, b, props]);
       if (!mine.has(h)) mine.set(h, { a: r.id, type, b, props: { ...props, h } });
     }

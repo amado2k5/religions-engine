@@ -10,8 +10,8 @@
 //      table, the page for an address that is not there, and the size of files that are read in parts.
 //   4. The only bindings are the bucket (SITE_BUCKET) and the graph service (GRAPH).
 import {
-  NO_CACHE, NO_STORE, REDIRECT_CACHE, ROBOTS_DISALLOW_TEXT, ROBOTS_NOINDEX, cachePolicy, contentType, etagMatches,
-  hostProblem, indexNowKey, indexingAllowed, layout, parseRange, parseRedirects, redirectFor, resolve, securityHeaders,
+  API_LINK, MCP_PATH, NO_CACHE, NO_STORE, OPEN_CORS, REDIRECT_CACHE, ROBOTS_DISALLOW_TEXT, ROBOTS_NOINDEX, cachePolicy, contentType, etagMatches,
+  hostProblem, indexNowKey, indexingAllowed, fromPack, isOpenPath, layout, packOf, parseRange, parseRedirects, recordAsked, redirectFor, resolve, securityHeaders,
 } from './route.js';
 
 const TEXT = 'text/plain; charset=utf-8';
@@ -103,21 +103,28 @@ const edgeCache = () => globalThis.caches?.default ?? null;
 async function handle(request, env, ctx) {
   const head = request.method === 'HEAD';
   const open = indexingAllowed(env);
+  const path = new URL(request.url).pathname;
+  // The files of the open API may be read by a page of any origin. They and every page say where the API is described.
+  const shared = isOpenPath(path);
+  // Only the exact word "open" says that this museum has the open API and the MCP server (docs/decisions.md, S71).
+  const api = env.API === 'open';
   const respond = (body, status, headers = {}) => {
     const html = (headers['content-type'] ?? '').startsWith('text/html');
-    return new Response(head || status === 304 ? null : body, { status, headers: { ...headers, ...securityHeaders({ open, html }) } });
+    return new Response(head || status === 304 ? null : body, { status, headers: { ...headers, ...(api && (html || shared) ? { link: API_LINK } : {}), ...(shared ? OPEN_CORS : {}), ...securityHeaders({ open, html }) } });
   };
   // A Worker that does not know its museum, or was given the folder of another one, serves nothing at all.
   const problem = hostProblem(env);
   if (problem) return new Response(head ? null : `This museum is not set up: ${problem}.\n`, { status: 500, headers: { 'content-type': TEXT, 'cache-control': NO_STORE, ...securityHeaders() } });
   const at = layout(env.PREFIX);
   const mem = memoryOf(at.prefix);
-  // Anything that is not a read is refused before the bucket is touched.
-  if (request.method !== 'GET' && !head) return respond('Method not allowed\n', 405, { allow: 'GET, HEAD', 'content-type': TEXT, 'cache-control': NO_STORE });
+  // The question of a browser before it reads a file of the open API from another origin.
+  if (request.method === 'OPTIONS' && shared) return respond(null, 204);
+  // Anything that is not a read is refused before the bucket is touched. Below /v1/graph the graph Worker answers OPTIONS, and the MCP server takes a POST.
+  const passes = api && (request.method === 'OPTIONS' ? /^\/v1\/graph(?:\/|$)/.test(path) : request.method === 'POST' && path === MCP_PATH);
+  if (request.method !== 'GET' && !head && !passes) return respond('Method not allowed\n', 405, { allow: 'GET, HEAD', 'content-type': TEXT, 'cache-control': NO_STORE });
 
   const bucket = env.SITE_BUCKET;
   const url = new URL(request.url);
-  const path = url.pathname;
   const now = Date.now();
 
   // While search engines are kept out, robots.txt is the host's own, whatever the bucket holds.
@@ -140,10 +147,12 @@ async function handle(request, env, ctx) {
   };
 
   const target = resolve(path, at);
+  // The open name of the graph service exists only where the museum has the open API.
+  if (target.type === 'graph' && !api && path.startsWith('/v1/')) return movedOrMissing();
   if (target.type === 'graph') {
     // The graph service is a second Worker. Every page is complete without it.
     if (typeof env.GRAPH?.fetch !== 'function') {
-      return respond('{"error":"graph_unavailable","message":"The graph service is not connected."}\n', 503, { 'content-type': JSON_TYPE, 'cache-control': NO_STORE, 'retry-after': '300' });
+      return respond('{"error":"graph_unavailable","message":"The graph service is not connected."}\n', 503, { 'content-type': JSON_TYPE, 'cache-control': NO_STORE, 'retry-after': '300', ...(path.startsWith('/v1/') ? { 'access-control-allow-origin': '*' } : {}) });
     }
     const answer = await env.GRAPH.fetch(request);
     if (open) return answer;
@@ -204,7 +213,16 @@ async function handle(request, env, ctx) {
   }
 
   // Only a page has former addresses. A picture or a tile archive that is not there is simply not there.
-  const absent = () => (policy.ranges ? notFound() : movedOrMissing());
+  const absent = async () => {
+    if (policy.ranges) return notFound();
+    // A record of a large museum lies in a pack. The ETag is that of the pack: a change of a neighbour costs one more download and is never wrong.
+    const id = recordAsked(path);
+    const pack = id && await bucket.get(`${at.site}${packOf(id)}`);
+    const text = pack ? fromPack(await pack.text(), id) : null;
+    if (text === null) return movedOrMissing();
+    const headers = { ...base, etag: pack.httpEtag };
+    return etagMatches(ifNoneMatch, pack.httpEtag) ? respond(null, 304, headers) : respond(`${text}\n`, 200, headers);
+  };
 
   // HEAD, and a browser that asks only whether its copy changed where there is no edge: answer from the file's
   // label, not its bytes.

@@ -5,6 +5,8 @@
 // source changes the statement on the day its records arrive.
 import { config } from '../../tools/lib/config.mjs';
 import { withheldOf } from '../../tools/media/lib/withheld.ts';
+import { copiedFromIm } from '../../tools/ingest/lib/types.ts';
+import { wordsOf } from '../../tools/ingest/lib/words-of.ts';
 import { ruleOf } from './rule.ts';
 import type { R, Store } from './store.ts';
 import { t } from './strings.ts';
@@ -30,15 +32,27 @@ export function textSources(r: Pick<R, 'x' | 'src'>): Set<string> {
   return new Set([...lists.flatMap((x) => of(x?.s)), ...(r.x?.ds === undefined ? [] : of(r.x.ds))]);
 }
 
-/** The sources of a record that count for its terms: every data source, but those under CC BY-SA from which it takes facts alone, and whatever its kind the source of a text that the record holds: an edition can be a book. */
+/**
+ * The sources whose words a tool put on the record: a description, a summary, the fact "translation". A record that names its writer (`prov.model`) has its
+ * sentences in the museum's own words, as `contracts/selected.md` asks; a text that is copied there says so with `x.text`, `x.texts` or `x.ds`.
+ */
+/** The licences that ask for nothing. */
+const FREE: ReadonlySet<string> = new Set(['pd', 'cc0', 'us-gov', 'official', 'law-text']);
+const wordSources = (r: R): Set<string> => new Set(r.prov?.model ? [] : wordsOf(r).flatMap((w) => w.sources));
+
+/**
+ * The sources of a record that count for its terms: every data source, but those under CC BY-SA from which it takes facts alone; whatever its kind the source of
+ * a text that the record holds, since an edition can be a book; and a source that is not free whose words a tool put on the record in any other field.
+ */
 export function dataSources(store: Store, r: R): R[] {
   const out: R[] = [];
   const facts = factsOnly(r);
   const texts = textSources(r);
+  const words = wordSources(r);
   for (const s of r.src) {
     const x = store.byId.get(s.id);
     // The record that describes a source names itself; it is the museum's own text, not data of that source.
-    if (x && x !== r && (DATA_KINDS.has(x.kind) || texts.has(x.id)) && !out.includes(x) && !(x.lic === SHARE_ALIKE && facts.includes(x.id))) out.push(x);
+    if (x && x.id !== r.id && (DATA_KINDS.has(x.kind) || texts.has(x.id) || (!FREE.has(x.lic ?? '') && words.has(x.id))) && !out.includes(x) && !(x.lic === SHARE_ALIKE && facts.includes(x.id))) out.push(x);
   }
   return out;
 }
@@ -55,12 +69,20 @@ const EXACT_URL: Record<string, string> = {
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
   'ODbL 1.0': 'https://opendatacommons.org/licenses/odbl/1-0/',
 };
+/** The countries that have a version 3.0 of their own ("CC BY-SA 3.0 DE"). A country that is not here gets no link: the page would not be there. */
+const PORTED = new Set('AT AU BR CH CL CN CR CZ DE EC EE EG ES FR GR GT HK HR IE IT LU NL NO NZ PH PL PR PT RO RS SG TH TW UG US VE VN ZA'.split(' '));
+const urlOf = (exact: string): string | undefined => {
+  const [, kind, land] = /^CC (BY|BY-SA) 3\.0 ([A-Z]{2})$/.exec(exact) ?? [];
+  return EXACT_URL[exact] ?? (kind && PORTED.has(land!) ? `https://creativecommons.org/licenses/${kind.toLowerCase()}/3.0/${land!.toLowerCase()}/` : undefined);
+};
 
 /** The licence of a source with the page of that licence, for a link. */
 export function licenceOf(store: Store, source: R): { label: string; url?: string } | undefined {
   const exact = (source.x as { terms?: string } | undefined)?.terms;
-  if (exact) return { label: exact, url: EXACT_URL[exact] };
+  if (exact) return { label: exact, url: urlOf(exact) };
   const cls = source.lic ? store.schema.licences[source.lic] : undefined;
+  // Each version of CC BY-SA is a licence of its own. Where the museum has not read which one it is, no page of one is shown.
+  if (cls && source.lic === SHARE_ALIKE) return { label: cls.label };
   return cls ? { label: cls.label, url: cls.url } : undefined;
 }
 
@@ -70,9 +92,28 @@ export function licenceName(store: Store, source: R): string {
   return exact ?? (source.lic ? store.schema.licences[source.lic]?.label : undefined) ?? '';
 }
 
+export const closedFault = (r: Pick<R, 'id'>, s: R): string => `${r.id}: the licence of its source ${s.id} is ${s.lic ? `"${s.lic}"` : 'not stated'}, and that is closed: the record cannot be published as open data. Find the licence of the source, or take what rests on it out of the record`;
+
+/**
+ * The sources of a record whose licence is closed, where the record may hold more of them than the museum may give away. Unknown is closed: a source without a
+ * licence, with one that nobody could sort or with one that was withdrawn is never free, whatever is taken from it. From a source that may only be read, a record
+ * that names its writer has facts, in the museum's own words; any other record, and any copied text, counts.
+ */
+export function closedSources(store: Pick<Store, 'byId' | 'schema'>, r: R): R[] {
+  const texts = textSources(r);
+  return dataSources(store as Store, r).filter((s) => {
+    const l = s.lic ? store.schema.licences[s.lic] : undefined;
+    if (l && (l.copy || l.attribution)) return false;
+    return !l || s.lic === 'unknown' || s.lic === 'withdrawn' || !r.prov?.model || texts.has(s.id);
+  });
+}
+
 /** The terms that a record carries: share-alike (ODbL, CC BY-SA) before credit (CC BY and the like) before none (CC0). */
 export function termsOf(store: Store, r: R): Terms {
   const sources = dataSources(store, r);
+  // Closed is closed: no file and no answer may say "free" of it. `museum check` says the same before a build.
+  const closed = closedSources(store, r)[0];
+  if (closed) throw new Error(closedFault(r, closed));
   const lics = sources.map((s) => (s.lic ? store.schema.licences[s.lic] : undefined));
   // The data files have a rule for two share-alike licences, the ODbL and CC BY-SA. Another one must not pass as credit only.
   const other = sources.find((s) => s.lic && s.lic !== 'odbl' && s.lic !== SHARE_ALIKE && store.schema.licences[s.lic]?.share_alike);
@@ -84,6 +125,30 @@ export function termsOf(store: Store, r: R): Terms {
   if (lics.some((l) => l?.attribution)) return 'by';
   return 'cc0';
 }
+
+/**
+ * True when the description of a record is the text of a source that asks for credit (`x.ds`). It stands on the page of the record, with the credit beside it;
+ * a row of a list and the data for search engines have no place for a credit, so they leave it out.
+ */
+export function creditedText(store: Store, r: R): boolean {
+  if (r.x?.ds === undefined) return false;
+  return [r.x.ds].flat().some((i) => { const lic = store.byId.get(r.src[i as number]?.id ?? '')?.lic; return Boolean(lic && store.schema.licences[lic]?.attribution); });
+}
+
+/**
+ * True when the description of a record has to stand with a credit, whoever says so: `x.ds`, a tool that copied it from a source which asks for credit, or
+ * islam.museum. A list of the open API has no place for the credit, so it leaves the description to the file of the record.
+ */
+export function mustCredit(store: Store, r: R): boolean {
+  if (creditedText(store, r) || holdsImText(r)) return true;
+  if (r.prov?.model) return false;
+  return wordsOf(r).some((w) => w.what === 'the description' && w.sources.some((id) => { const lic = store.byId.get(id)?.lic; return id !== r.id && Boolean(lic && store.schema.licences[lic]?.attribution); }));
+}
+
+/** The licence of the texts that were copied from islam.museum: the descriptions and the summaries of its records (docs/work-orders/QUESTIONS.md, E-11). */
+export const IM_TEXT_LICENCE = 'CC BY-SA 4.0';
+/** A record with a text of islam.museum on it. A record that this museum wrote itself for islam.museum has its own words. */
+export const holdsImText = (r: Pick<R, 'own' | 'prov' | 'desc' | 'x'>): boolean => copiedFromIm(r) && Boolean(r.desc || r.x?.summary);
 
 export type DataFile = {
   cls: string;
@@ -140,6 +205,8 @@ export function dataFiles(store: Store): DataFile[] {
     for (const f of [main, ...[...shared.values()].sort((a, b) => (a.name < b.name ? -1 : 1)), odbl]) {
       f.credit = [...count.get(f)!].map(([source, records]) => ({ source, records })).sort((a, b) => b.records - a.records || (a.source.id < b.source.id ? -1 : 1));
       if (f.terms === 'by') f.licence = [...new Set(f.credit.map((c) => licenceName(store, c.source)))].sort().join(' and ');
+      // A file says in its licence that texts under another one stand in it.
+      if ([...f.ids].some((id) => holdsImText(store.byId.get(id)!))) f.licence += `; the descriptions and summaries of islam.museum in it: ${IM_TEXT_LICENCE}`;
       if (f.ids.size) files.push(f);
     }
   }
@@ -159,5 +226,6 @@ export function dataTermsLine(store: Store): string {
 const PARTS = ['by', 'by-sa', 'odbl'] as const;
 function termsLine(store: Store): string {
   const files = dataFiles(store);
-  return `${[t('data.terms.cc0'), ...PARTS.filter((p) => files.some((f) => f.terms === p)).map((p) => t(`data.terms.${p}`))].join('; ')}.`;
+  const im = files.some((f) => [...f.ids].some((id) => holdsImText(store.byId.get(id)!)));
+  return `${[t('data.terms.cc0'), ...PARTS.filter((p) => files.some((f) => f.terms === p)).map((p) => t(`data.terms.${p}`)), ...(im ? [t('data.terms.im')] : [])].join('; ')}.`;
 }

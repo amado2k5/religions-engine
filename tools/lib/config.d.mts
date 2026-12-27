@@ -54,6 +54,8 @@ export type Hosting = {
   prefix: string;
   /** What the sync writes into the graph database of the museum. */
   stamp: string;
+  /** Whether the museum has the open API and the MCP server (docs/decisions.md, S71). */
+  api: boolean;
   repository: string;
   mediaRelease: string;
   indexnowSecret: string;
@@ -65,8 +67,9 @@ export const USER_AGENT: string;
 export const ZONE: string;
 export const OWNER: string;
 export const BUCKETS: Readonly<{ production: string; uat: string }>;
+export const CLOSED_ENVIRONMENTS: Readonly<Record<string, { since: string; by: string }>>;
 export const CLOSED_PREFIXES: readonly string[];
-export const MUSEUMS: Readonly<Record<string, Readonly<Country & { order?: number; live?: boolean }>>>;
+export const MUSEUMS: Readonly<Record<string, Readonly<Country & { order?: number; live?: boolean; api?: boolean }>>>;
 export const FLOORS: Readonly<Record<string, 'count' | 'share'>>;
 export function museumRoot(from?: string): string;
 export function checkConfig(raw: unknown): MuseumConfig;

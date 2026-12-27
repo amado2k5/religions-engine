@@ -18,12 +18,14 @@ const fields = (html: string) => html.split('\n').map((l) => {
 });
 const START = ['charset', 'viewport', 'title', 'description'];
 const CARD = ['og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card', 'twitter:image', 'twitter:image:alt'];
-const END = ['color-scheme', 'theme-color', 'theme-color', 'icon', 'apple-touch-icon'];
+const END = ['color-scheme', 'theme-color', 'theme-color', 'icon', 'apple-touch-icon', 'api-catalog', 'service-desc', 'service-doc', 'mcp-server'];
 
 test('the fields of the head stand in their fixed order', () => {
   assert.deepEqual(fields(of()), [...START, 'canonical', 'og:site_name', 'og:type', 'og:title', 'og:description', 'og:url', ...CARD, 'stylesheet', ...END]);
   assert.deepEqual(fields(of({ jsonLd: { '@type': 'Thing' }, styles: ['/assets/story.css'], early: ['/assets/theme.js'] })),
     [...START, 'canonical', 'og:site_name', 'og:type', 'og:title', 'og:description', 'og:url', ...CARD, 'json-ld', 'stylesheet', 'stylesheet', ...END, 'early script']);
+  // The page of a record names the file of the open API that holds it (decision E36).
+  assert.deepEqual(fields(of({ data: '/api/v1/object/test.json', early: ['/assets/theme.js'] })).slice(-3), ['mcp-server', 'alternate', 'early script']);
   // A page that search engines must not list has no address of its own.
   assert.deepEqual(fields(of({ url: '/404.html', index: false })), [...START, 'robots', 'og:site_name', 'og:type', 'og:title', 'og:description', ...CARD, 'stylesheet', ...END]);
 });

@@ -22,7 +22,7 @@ const wait = () => new Promise((r) => setTimeout(r, (turn = (turn * 7 + 3) % 11)
 const object = (key) => { const t = store.get(key); if (t === undefined) return null; const b = new TextEncoder().encode(t); return { size: b.length, httpEtag: `"${key}"`, body: new Response(b).body, text: async () => t, arrayBuffer: async () => { await wait(); return b.buffer; } }; };
 const SITE_BUCKET = { get: async (k) => { read.push(k); await wait(); return object(k); }, head: async (k) => { read.push(k); await wait(); return object(k); } };
 const graph = (m) => ({ fetch: async () => new Response(JSON.stringify({ graph: m }), { headers: { 'content-type': 'application/json' } }) });
-const ENV = { SITE_BUCKET, ENVIRONMENT: 'production', CHRISTIANITY_ROBOTS: 'noindex', JUDAISM_ROBOTS: 'allow' };
+const ENV = { SITE_BUCKET, ENVIRONMENT: 'production', CHRISTIANITY_ROBOTS: 'noindex', JUDAISM_ROBOTS: 'allow', JUDAISM_API: 'open' };
 for (const m of MUSEUMS) { ENV[`${m.toUpperCase()}_GRAPH`] = graph(m); ENV[`${m.toUpperCase()}_INDEXNOW_KEY`] = `key-of-${m}`; }
 const ask = async (m, path, env = ENV, init) => { const r = await answerForAll(new Request(`https://${m}.islam.museum${path}`, init), env); return { status: r.status, text: await r.text(), headers: r.headers }; };
 const names = (text) => MUSEUMS.filter((m) => text.includes(m));
@@ -74,11 +74,20 @@ test('each museum is opened to search engines by itself, and a test address neve
   const r = await answerForAll(new Request('https://uat-judaism.islam.museum/'), { ...ENV, ENVIRONMENT: 'uat' });
   assert.match(r.headers.get('x-robots-tag'), /noindex/);
 });
+test('each museum has the open API by itself: the pages of the others do not speak of it, and their MCP address takes no POST', async () => {
+  for (const m of MUSEUMS) {
+    const r = await ask(m, '/'), post = await ask(m, '/v1/graph/mcp', ENV, { method: 'POST', body: '{}' });
+    assert.deepEqual([r.headers.get('link') !== null, post.status], m === 'judaism' ? [true, 200] : [false, 405], m);
+  }
+  // Until a decision, no museum of ours has it, and the configuration says so for each.
+  const text = commonConfig({ environmentName: 'production' });
+  for (const m of MUSEUMS) { assert.equal(hosting(m).api, false); assert.ok(text.includes(`${m.toUpperCase()}_API = "none"`)); }
+});
 test('a museum sees its own key, graph and folder, and no value of another', async () => {
   for (const m of MUSEUMS) {
     const e = envOf(m, ENV);
     assert.deepEqual([e.PREFIX, e.HOST, e.INDEXNOW_KEY, e.GRAPH], [`${m}/`, `${m}.islam.museum`, `key-of-${m}`, ENV[`${m.toUpperCase()}_GRAPH`]]);
-    assert.deepEqual(Object.keys(e).sort(), ['GRAPH', 'HOST', 'INDEXNOW_KEY', 'PREFIX', 'ROBOTS', 'SITE_BUCKET']);
+    assert.deepEqual(Object.keys(e).sort(), ['API', 'GRAPH', 'HOST', 'INDEXNOW_KEY', 'PREFIX', 'ROBOTS', 'SITE_BUCKET']);
     for (const o of MUSEUMS) assert.equal((await ask(m, `/key-of-${o}.txt`)).status, o === m ? 200 : 404);
   }
 });

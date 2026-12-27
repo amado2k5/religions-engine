@@ -26,6 +26,8 @@ export const OWNER = REGISTRY.owner;
 export const ENGINE_REPOSITORY = `${REGISTRY.owner}/${REGISTRY.engine}`;
 /** The two shared buckets, by environment. */
 export const BUCKETS = Object.freeze({ ...REGISTRY.buckets });
+/** The environments that the founder has closed: name → { since, by }. No other place says so (docs/decisions.md, S56 and S70). */
+export const CLOSED_ENVIRONMENTS = Object.freeze({ ...REGISTRY.closed_environments });
 /** Bucket folders that no tool of this engine may touch. */
 export const CLOSED_PREFIXES = Object.freeze([...REGISTRY.closed]);
 
@@ -197,6 +199,8 @@ export function hosting(slug = country().slug) {
     prefix,
     // What the sync writes into the graph database of the museum, so that a deploy knows whose it is.
     stamp: `${slug}-museum`,
+    // Whether it has the open API and the MCP server (docs/decisions.md, S71).
+    api: museum.api === true,
     repository: `${OWNER}/${slug}-museum`,
     mediaRelease: 'media-packs',
     indexnowSecret: `${slug.toUpperCase()}_INDEXNOW_KEY`,

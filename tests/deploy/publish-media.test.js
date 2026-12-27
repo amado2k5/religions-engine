@@ -371,7 +371,7 @@ test('the check before a deploy: every media file of the index must be in the bu
   const fx = await mediaFixture(t);
   const s3 = fakeS3();
   const index = await loadMediaIndex(fx.index);
-  await assert.rejects(publishMedia({ store: testStore(s3), index, download: fx.download, requireComplete: true, ...quiet }), /6 media file\(s\) of the index are not in the bucket\. .* run the Media workflow for uat first/);
+  await assert.rejects(publishMedia({ store: testStore(s3), index, download: fx.download, requireComplete: true, ...quiet }), /6 media file\(s\) of the index are not in the bucket\. .* run the Media workflow for production first/);
   assert.deepEqual(fx.downloads, []);
   assert.equal(s3.objects.size, 0);
   await publishMedia({ store: testStore(s3), index, download: fx.download, ...quiet });

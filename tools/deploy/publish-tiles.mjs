@@ -139,7 +139,7 @@ function changedArchives(plan) {
  * refused }. With `requireComplete`, nothing is written and the run fails when an archive is not in the bucket.
  */
 export async function publishTiles({
-  store, archives, download, environmentName = 'uat', planOnly = false, requireComplete = false, maxWrites = null, commit = null,
+  store, archives, download, environmentName = 'production', planOnly = false, requireComplete = false, maxWrites = null, commit = null,
   time = new Date().toISOString(), workDir = null, log = console.log,
 }) {
   const { slug } = store;

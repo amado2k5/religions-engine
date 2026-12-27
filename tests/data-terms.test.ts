@@ -1,8 +1,9 @@
 // The terms of the open data follow from the data sources of the records (site/lib/licence.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dataFiles, dataSources, dataTermsLine, licenceOf, termsOf } from '../site/lib/licence.ts';
-import { factsOnlyFaults, sourceFaults } from '../tools/check/records.ts';
+import { wordsOf } from '../tools/ingest/lib/words-of.ts';
+import { creditedText, dataFiles, dataSources, dataTermsLine, licenceOf, termsOf } from '../site/lib/licence.ts';
+import { factsOnlyFaults, sourceFaults, versionFaults } from '../tools/check/records.ts';
 import { withoutRows } from '../tools/ingest/lib/ledger.ts';
 import type { Rec } from '../tools/ingest/lib/types.ts';
 import type { R, Store } from '../site/lib/store.ts';
@@ -156,6 +157,63 @@ test('x.facts_only is false when a text of the record rests on that source', () 
   const two = rec({ text: [{ t: 'A', s: 0 }, { t: 'B' }] });
   assert.match(sourceFaults(two, new Set(['source/o', 'source/e'])).join(), /the text x\.text\[1\] names no source/);
   assert.deepEqual(withoutRows(rec({ text: [{ t: 'A', s: 0 }, { t: 'B', s: 1 }] }), new Set([0]))!.x, { text: [{ t: 'B', s: 0 }] });
+});
+
+test('ours: a sentence of `said` and a long date of `dated` are words of their source (docs/decisions.md, S38 and S46)', () => {
+  const rec = (more: object) => ({ id: 'feast/a', src: [{ id: 'source/o' }, { id: 'source/e' }], ...more }) as Parameters<typeof wordsOf>[0];
+  assert.deepEqual(wordsOf(rec({ said: [{ k: 'told', t: 'The sea opened.', s: 1 }] })), [{ what: 'the sentence in "said" (told)', sources: ['source/e'] }]);
+  assert.deepEqual(wordsOf(rec({ dated: [{ k: 'on', cal: 'hebrew', t: '3 Tishri 5787', s: 1 }] })), []);
+  assert.equal(wordsOf(rec({ dated: [{ k: 'on', cal: 'hebrew', t: 'on the third day after the new moon that follows the harvest in the year of the king', s: 1 }] })).length, 1);
+});
+
+test('x.facts_only is proved for every field and every fact', () => {
+  const lic = (id: string) => ({ 'source/e': 'cc-by-sa', 'source/o': 'cc0' })[id];
+  const rec = (x: object, more: object = {}, note?: string) => ({ id: 'object/a', kind: 'inscription', label: 'A', src: [{ id: 'source/o' }, { id: 'source/e', ...(note ? { note } : {}) }], prov: { by: 't', v: 1 }, x: { facts_only: ['source/e'], ...x }, ...more }) as Rec;
+  const fact = (k: string, v: string | number, s = 1) => ({ facts: [{ k, v, s }] });
+  const long = 'the stone was found in two pieces beside the gate of the lower town and was brought to the museum';
+  for (const [r, words] of [
+    [rec({}, fact('translation', 'To the god')), /the fact "translation" rests on source\/e/], [rec({ summary: 'A stone.', s: { summary: 1 } }), /x\.summary/], [rec({ summary: 'A stone {cite:e p.3}.' }), /x\.summary/],
+    [rec({ chapter_lines: { rome: 'A line.' }, s: { chapter_lines: { rome: 1 } } }), /the line of rome/], [rec({ s: { tie: 1 } }, { tie: 'Found here.' }), /the line "tie"/], [rec({}, {}, 'The stone was reused.'), /the note of the source/],
+    // A field that nobody thought of, a fact with a long text, and a text without a number are closed too.
+    [rec({}, fact('remark', 'Reused')), /the fact "remark"/], [rec({}, fact('material', long)), /the fact "material"/], [rec({ commentary: long }), /x\.commentary/], [rec({ summary: 'A stone.' }), /x\.summary/],
+    [rec({}, { rel: [['found_at', 'place/a', { s: 1, note: 'Near the gate.' }]] }), /"note" of the edge/], [rec({}, { start: { y: 200, note: 'Dated by the letters.', s: 1 } }), /the note of the date/],
+    [rec({}, { names: [{ t: 'Epitaph of Zoilos', lang: 'en', type: 'title', s: 1 }] }), /the name/],
+  ] as const) assert.match(factsOnlyFaults(r, lic).join('\n'), words);
+  // Bare facts pass, and so do words of the other source.
+  for (const r of [rec({}, fact('height', 28)), rec({}, fact('height', 'about 28 m')), rec({}, fact('place of finding', 'Palmyra, near the theatre')), rec({}, fact('translation', 'To the god', 0)),
+    rec({}, { names: [{ t: 'Tadmur', lang: 'ar', s: 1 }], geo: [34.5, 38.2], ext: { edh: 'HD044000' }, start: { y: 907, p: 'circa', note: '829 Śaka, which is 907 or 908', s: 1 }, rel: [['found_at', 'place/a', { s: 1 }]] })]) assert.deepEqual(factsOnlyFaults(r, lic), []);
+});
+
+test('words that a tool copied from a book under CC BY-SA take the record out of the file of the museum', () => {
+  const book: Partial<R> = { id: 'source/shared-book', kind: 'book', lic: 'cc-by-sa', x: { terms: 'CC BY-SA 4.0' } };
+  const rec = (id: string, more: object, model?: string): Partial<R> => ({ id, kind: 'village', src: src('source/open-list', 'source/shared-book'), prov: { by: 'ingest/test', v: 1, ...(model ? { model } : {}) }, ...more });
+  const s = store([...SOURCES, book, rec('place/desc', { desc: 'A village.', x: { s: { desc: 1 } } }), rec('place/fact', { facts: [{ k: 'translation', v: 'To the god', s: 1 }] }),
+    rec('place/bare', { facts: [{ k: 'population', v: 900, s: 1 }] }), rec('place/only', { facts: [{ k: 'remark', v: 'Old', s: 1 }], x: { facts_only: ['source/shared-book'] } }),
+    // The museum's own sentence, which rests on the book: x.ds would say that it is copied.
+    rec('place/own', { desc: 'A village.', x: { s: { desc: 1 } } }, 'A model'), rec('place/copied', { desc: 'A village.', x: { ds: 1 } }, 'A model')]);
+  assert.deepEqual(['desc', 'fact', 'bare', 'own', 'copied'].map((x) => termsOf(s, s.byId.get(`place/${x}`)!)), ['by-sa', 'by-sa', 'cc0', 'cc0', 'by-sa']);
+});
+
+test('a source under CC BY-SA without its version is a fault as soon as a record stands under it, and no page of a version is shown', () => {
+  const sources = new Map([['source/bare', { id: 'source/bare', kind: 'dataset', lic: 'cc-by-sa' }], ['source/four', { id: 'source/four', kind: 'dataset', lic: 'cc-by-sa', x: { terms: 'CC BY-SA 4.0' } }]]) as unknown as Map<string, Rec>;
+  const rec = (id: string, x: object = {}) => ({ id: 'object/a', kind: 'coin', label: 'A', src: [{ id }], prov: { by: 't', v: 1 }, x }) as Rec;
+  assert.match(versionFaults(rec('source/bare'), sources).join(), /source\/bare, CC BY-SA, and x\.terms of that source does not say which version/);
+  assert.deepEqual(versionFaults(rec('source/bare', { facts_only: ['source/bare'] }), sources), []);
+  assert.deepEqual(versionFaults(rec('source/four'), sources), []);
+  const s = store([{ id: 'source/bare', kind: 'dataset', lic: 'cc-by-sa' }, { id: 'source/de', kind: 'dataset', lic: 'cc-by-sa', x: { terms: 'CC BY-SA 3.0 DE' } }, { id: 'source/xx', kind: 'dataset', lic: 'cc-by-sa', x: { terms: 'CC BY-SA 3.0 XX' } }]);
+  assert.deepEqual(['bare', 'de', 'xx'].map((x) => licenceOf(s, s.byId.get(`source/${x}`)!)), [{ label: 'CC BY-SA' }, { label: 'CC BY-SA 3.0 DE', url: 'https://creativecommons.org/licenses/by-sa/3.0/de/' }, { label: 'CC BY-SA 3.0 XX', url: undefined }]);
+});
+
+test('a file with descriptions of islam.museum says their licence, and a record that the museum wrote itself does not count', () => {
+  const im = (id: string, by: string): Partial<R> => ({ id, kind: 'person', own: 'im', desc: 'A poet.', src: src('source/open-list'), prov: { by, v: 1 } });
+  const s = store([SOURCES[0], im('person/a', 'ingest/im'), im('work/b', 'ingest/selected-first')]);
+  assert.deepEqual(dataFiles(s).map((f) => [f.name, f.licence]), [['person.jsonl.gz', 'CC0 1.0; the descriptions and summaries of islam.museum in it: CC BY-SA 4.0'], ['source.jsonl.gz', 'CC0 1.0'], ['work.jsonl.gz', 'CC0 1.0']]);
+  assert.equal(dataTermsLine(s), 'Data: CC0; descriptions and summaries copied from islam.museum are CC BY-SA 4.0.');
+});
+
+test('a copied description that asks for credit is known, so that rows and data for search engines leave it out', () => {
+  const s = store([...SOURCES, ...EDITIONS, { id: 'object/a', kind: 'coin', src: src('source/open-list', 'source/edition-four'), x: { ds: 1 } }, { id: 'object/b', kind: 'coin', src: src('source/open-list'), x: { ds: 0 } }, { id: 'object/c', kind: 'coin', src: src('source/edition-four') }]);
+  assert.deepEqual(['a', 'b', 'c'].map((x) => creditedText(s, s.byId.get(`object/${x}`)!)), [true, false, false]);
 });
 
 test('the line of the terms is true for every combination, and is built from parts', () => {

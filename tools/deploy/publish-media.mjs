@@ -252,7 +252,7 @@ export async function hashOf(file) {
  * With `requireComplete`, nothing is written and the run fails when a file of the index is not in the bucket.
  */
 export async function publishMedia({
-  store, index, whyNot, download, environmentName = 'uat', planOnly = false, requireComplete = false, maxWrites = null,
+  store, index, whyNot, download, environmentName = 'production', planOnly = false, requireComplete = false, maxWrites = null,
   concurrency = 32, commit = null, time = new Date().toISOString(), workDir = null, sameKeySpacingMs = SAME_KEY_SPACING_MS,
   log = console.log, now = Date.now, pause = sleep,
 }) {

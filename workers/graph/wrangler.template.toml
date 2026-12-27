@@ -3,7 +3,7 @@
 # It is deployed only by the reusable workflow {{WORKFLOW}}, which the founder starts. No agent deploys it.
 #
 # This Worker has no address of its own: no route, no workers.dev address, no preview address. The site Worker
-# (workers/site/) calls it through the service binding GRAPH and passes /api/graph/* to it, so a visitor only ever
+# (workers/site/) calls it through the service binding GRAPH and passes /api/graph/* and /v1/graph/* to it, so a visitor only ever
 # talks to {{HOST}}.
 #
 # Secrets (never in this file, never in git): NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, NEO4J_DATABASE. The deploy
@@ -27,7 +27,15 @@ enabled = false
 [triggers]
 crons = ["{{CRON}}"]
 
+# The files of the open API (<slug>/site/api/v1/), which the MCP server reads for a record, its sources and its terms. The Worker only reads: no code of it
+# writes to this binding (tests/workers/graph-mcp.test.js).
+[[r2_buckets]]
+binding = "SITE_BUCKET"
+bucket_name = "{{BUCKET}}"
+
 [vars]
+# The folder of the museum in the bucket.
+PREFIX = "{{PREFIX}}"
 # The stamp of this museum. It is part of every cache key, so that an answer kept for this museum is never given for
 # another whose Workers run in the same account and on the same zone. It is also the stamp that the sync writes into
 # the database: the Worker answers from, and writes its heartbeat into, a database with this stamp or with none yet.

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import { EDGE_MARK, EDGE_TIME, MEMORY_MS, forget } from '../../workers/site/src/handler.js';
 import worker from '../../workers/site/src/index.js';
-import { CLOSED_PREFIXES, FILE_CSP, IMMUTABLE, PAGE_CSP, PERMISSIONS_POLICY, layout, resolve } from '../../workers/site/src/route.js';
+import { API_LINK, CLOSED_PREFIXES, FILE_CSP, IMMUTABLE, PAGE_CSP, PERMISSIONS_POLICY, fromPack, isShadowed, layout, packOf, recordAsked, resolve } from '../../workers/site/src/route.js';
 import { memoryBucket } from '../deploy/local-host.js';
 
 const ORIGIN = 'https://testland.islam.museum';
@@ -21,7 +21,7 @@ function site(extra = {}) {
     'testland/site/assets/site.js': 'void 0;',
     'testland/site/assets/fonts/a.woff2': 'font-bytes',
     'testland/site/data/a.json': '{"a":1}',
-    'testland/site/robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
+    'testland/site/robots.txt': 'User-agent: *\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\nAllow: /\n\nSitemap: https://testland.islam.museum/sitemap.xml\n',
     'testland/site/sitemap.xml': '<sitemapindex></sitemapindex>',
     'testland/site/llms.txt': '# the museum\n',
     'testland/site/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -36,8 +36,8 @@ function site(extra = {}) {
 }
 
 const PREFIX = 'testland/';
-const production = (bucket = site(), extra = {}) => ({ SITE_BUCKET: bucket, PREFIX, HOST: 'testland.islam.museum', ROBOTS: 'allow', ...extra });
-const closed = (bucket = site(), extra = {}) => ({ SITE_BUCKET: bucket, PREFIX, HOST: 'uat-testland.islam.museum', ROBOTS: 'noindex', ...extra });
+const production = (bucket = site(), extra = {}) => ({ SITE_BUCKET: bucket, PREFIX, HOST: 'testland.islam.museum', ROBOTS: 'allow', API: 'open', ...extra });
+const closed = (bucket = site(), extra = {}) => ({ SITE_BUCKET: bucket, PREFIX, HOST: 'uat-testland.islam.museum', ROBOTS: 'noindex', API: 'open', ...extra });
 const ask = (env, path, init = {}) => worker.fetch(new Request(`${ORIGIN}${path}`, init), env, { waitUntil() {} });
 
 /** A stand-in for Cloudflare's edge cache: it keeps what it is given and counts the calls. */
@@ -73,6 +73,7 @@ test('a page answers 200 with the page headers', async () => {
   assert.equal(response.headers.get('cache-control'), 'no-cache');
   assert.match(response.headers.get('etag'), /^"[0-9a-f]{32}"$/);
   assert.equal(response.headers.get('x-robots-tag'), 'all');
+  assert.equal(response.headers.get('content-signal'), 'ai-train=yes, search=yes, ai-input=yes');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
   assert.equal(response.headers.get('permissions-policy'), PERMISSIONS_POLICY);
@@ -272,7 +273,7 @@ test('the folder of a sister museum in the same bucket, and the root of the buck
   // The Worker asks the bucket for one object by its key, or for its label. It never lists, writes or deletes.
   const handler = readFileSync(new URL('../../workers/site/src/handler.js', import.meta.url), 'utf8');
   assert.deepEqual([...new Set([...handler.matchAll(/\bbucket\.(\w+)\(/g)].map((m) => m[1]))].sort(), ['get', 'head']);
-  assert.deepEqual([...new Set([...handler.matchAll(/\bbucket\.(?:get|head)\(([^,)]+)/g)].map((m) => m[1]))].sort(), ['at.notFound', 'at.redirects', 'key', 'target.key']);
+  assert.deepEqual([...new Set([...handler.matchAll(/\bbucket\.(?:get|head)\(([^,)]+)/g)].map((m) => m[1]))].sort(), ['`${at.site}${packOf(id', 'at.notFound', 'at.redirects', 'key', 'target.key']);
   assert.equal([...handler.matchAll(/SITE_BUCKET/g)].length, 2, 'the bucket is named once in a comment and once in the handler');
 });
 
@@ -381,6 +382,7 @@ test('when ROBOTS is not exactly "allow", every answer says noindex and robots.t
     const env = { SITE_BUCKET: bucket, PREFIX, ROBOTS };
     for (const path of ['/', '/place/aldham/', '/assets/site.css', '/media/met/1-960.avif', '/nothing/', '/place/aldham', '/api/graph/x']) {
       assert.equal((await ask(env, path)).headers.get('x-robots-tag'), 'noindex, nofollow', `${ROBOTS} ${path}`);
+      assert.equal((await ask(env, path)).headers.get('content-signal'), null, `${ROBOTS} ${path}`);
     }
     assert.equal((await ask(env, '/', { method: 'POST' })).headers.get('x-robots-tag'), 'noindex, nofollow');
     bucket.reads.length = 0;
@@ -434,6 +436,77 @@ test('with the GRAPH binding /api/graph goes to the graph Worker', async () => {
   const uat = await ask(closed(site(), { GRAPH }), '/api/graph/x');
   assert.equal(uat.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal(await uat.text(), '{"ok":true}');
+});
+
+test('the open API: any origin may read it, OPTIONS is answered, and every page and every file of it says where it is described', async () => {
+  const bucket = site({ 'testland/site/api/v1/place/aldham.json': '{"id":"place/aldham"}', 'testland/site/api/v1/graph/nodes.ndjson': '{}\n', 'testland/site/openapi/v1.json': '{}', 'testland/site/.well-known/api-catalog': '{"linkset":[]}' });
+  const env = production(bucket);
+  for (const [path, type] of [['/api/v1/place/aldham.json', 'application/json; charset=utf-8'], ['/api/v1/graph/nodes.ndjson', 'application/x-ndjson; charset=utf-8'], ['/openapi/v1.json', 'application/vnd.oai.openapi+json; charset=utf-8'],
+    ['/.well-known/api-catalog', 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'], ['/data/a.json', 'application/json; charset=utf-8'], ['/llms.txt', 'text/plain; charset=utf-8']]) {
+    const res = await ask(env, path, { headers: { origin: 'https://somebody.example', cookie: 'a=b' } });
+    assert.deepEqual([res.status, res.headers.get('content-type'), res.headers.get('access-control-allow-origin'), res.headers.get('access-control-allow-credentials'), res.headers.get('set-cookie')], [200, type, '*', null, null], path);
+    assert.equal(res.headers.get('link'), API_LINK, path);
+    assert.equal((await ask(env, path, { headers: { 'if-none-match': res.headers.get('etag') } })).headers.get('access-control-allow-origin'), '*', path);
+    bucket.reads.length = 0;
+    const options = await ask(env, path, { method: 'OPTIONS' });
+    assert.deepEqual([options.status, options.headers.get('access-control-allow-methods'), bucket.reads.length], [204, 'GET, HEAD, OPTIONS', 0], path);
+    assert.equal((await ask(env, path, { method: 'POST' })).status, 405, path);
+  }
+  for (const rel of ['api-catalog', 'service-desc', 'service-doc']) assert.match(API_LINK, new RegExp(`rel="${rel}"`));
+  // A page says it too, and stays closed to the scripts of other origins; a style or a picture says nothing.
+  const page = await ask(env, '/place/aldham/');
+  assert.deepEqual([page.headers.get('link'), page.headers.get('access-control-allow-origin')], [API_LINK, null]);
+  assert.equal((await ask(env, '/assets/site.css')).headers.get('link'), null);
+  assert.equal((await ask(env, '/', { method: 'OPTIONS' })).status, 405);
+  // What is not in the API is not there, and a program of another origin can read that too.
+  const none = await ask(env, '/api/v1/place/nothing.json');
+  assert.deepEqual([none.status, none.headers.get('access-control-allow-origin')], [404, '*']);
+});
+
+test('a museum without the open API says nothing of it: no Link header, no open name of the graph service, no POST', async () => {
+  const seen = [];
+  const GRAPH = { fetch: async (request) => { seen.push(new URL(request.url).pathname); return new Response('{}'); } };
+  // Only the exact word opens it.
+  for (const API of ['none', 'true', 'Open', '', undefined]) {
+    const env = production(site(), { GRAPH, API });
+    for (const path of ['/', '/place/aldham/', '/llms.txt', '/nothing/']) assert.equal((await ask(env, path)).headers.get('link'), null, `${API} ${path}`);
+    assert.deepEqual([(await ask(env, '/v1/graph/health')).status, (await ask(env, '/v1/graph/mcp', { method: 'POST', body: '{}' })).status, (await ask(env, '/v1/graph/mcp', { method: 'OPTIONS' })).status], [404, 405, 405]);
+    assert.equal((await ask(env, '/api/graph/health')).status, 200);
+  }
+  assert.deepEqual([...new Set(seen)], ['/api/graph/health']);
+});
+
+test('a record of a large museum comes out of its pack, a file of its own comes first, and a former id leads to the id of today', async () => {
+  // Two names of packs by hand: the build, this Worker and the museum of Egypt must agree on them for ever.
+  assert.deepEqual(['person/hatshepsut', 'place/aldham'].map(packOf), ['api/v1/packs/c7d.txt', 'api/v1/packs/e12.txt']);
+  assert.equal(fromPack('\na/b\t{"x":1}\na/bc\t{"x":2}\n', 'a/bc'), '{"x":2}');
+  assert.equal(fromPack('\na/b\t{}\n', 'a/c'), null);
+  for (const [path, id] of [['/api/v1/place/aldham.json', 'place/aldham'], ['/api/v1/place/index.json', null], ['/api/v1/meta/words.json', null], ['/api/v1/packs/x.json', null], ['/api/v1/shards/class/x.json', null], ['/api/v1/a/../b.json', null], ['/api/v1/place/a%2fb.json', null]]) assert.equal(recordAsked(path), id, path);
+  const pack = `testland/site/${packOf('place/aldham')}`;
+  const env = production(site({ [pack]: '\nplace/aldham\t{"id":"place/aldham"}\n', 'testland/_meta/redirects.json': '{"v":1,"map":{"/api/v1/place/old-aldham.json":"/api/v1/place/aldham.json","/openapi.json":"/openapi/v1.json"}}' }));
+  const res = await ask(env, '/api/v1/place/aldham.json');
+  assert.deepEqual([res.status, await res.text(), res.headers.get('content-type'), res.headers.get('access-control-allow-origin')], [200, '{"id":"place/aldham"}\n', 'application/json; charset=utf-8', '*']);
+  assert.equal((await ask(env, '/api/v1/place/aldham.json', { headers: { 'if-none-match': res.headers.get('etag') } })).status, 304);
+  assert.deepEqual([(await ask(env, '/api/v1/place/aldham.json', { method: 'HEAD' })).status, (await ask(env, '/api/v1/place/none.json')).status], [200, 404]);
+  for (const [from, to] of [['/api/v1/place/old-aldham.json', '/api/v1/place/aldham.json'], ['/openapi.json', '/openapi/v1.json']]) {
+    const moved = await ask(env, from);
+    assert.deepEqual([moved.status, moved.headers.get('location'), moved.headers.get('access-control-allow-origin')], [301, to, '*'], from);
+  }
+  const both = production(site({ [pack]: '\nplace/aldham\t{"old":1}\n', 'testland/site/api/v1/place/aldham.json': '{"new":1}' }));
+  assert.equal(await (await ask(both, '/api/v1/place/aldham.json')).text(), '{"new":1}');
+});
+
+test('/v1/graph goes to the graph Worker: a POST for the MCP server alone, and OPTIONS', async () => {
+  const seen = [];
+  const GRAPH = { fetch: async (request) => { seen.push(`${request.method} ${new URL(request.url).pathname} ${await request.text()}`); return new Response('{}'); } };
+  const env = production(site(), { GRAPH });
+  for (const [path, method, body, status] of [['/v1/graph/health', 'GET', undefined, 200], ['/v1/graph/mcp', 'POST', '{"a":1}', 200], ['/v1/graph/mcp', 'OPTIONS', undefined, 200], ['/v1/graph/search', 'OPTIONS', undefined, 200],
+    ['/v1/graph/search', 'POST', '{}', 405], ['/v1/graph/mcp', 'PUT', '{}', 405], ['/v1/graph/mcp/', 'POST', '{}', 405], ['/api/graph/mcp', 'POST', '{}', 405], ['/v1/graphs', 'OPTIONS', undefined, 405]]) assert.equal((await ask(env, path, { method, body })).status, status, `${method} ${path}`);
+  assert.deepEqual(seen, ['GET /v1/graph/health ', 'POST /v1/graph/mcp {"a":1}', 'OPTIONS /v1/graph/mcp ', 'OPTIONS /v1/graph/search ']);
+  const none = await ask(production(), '/v1/graph/mcp', { method: 'POST', body: '{}' });
+  assert.deepEqual([none.status, none.headers.get('access-control-allow-origin')], [503, '*']);
+  assert.equal(isShadowed('v1/graph/x.json'), true, 'the build can write no file where the graph Worker answers');
+  assert.equal(isShadowed('api/v1/place/x.json'), false);
 });
 
 test('when the bucket cannot be read the answer is 503, never a page that says "found"', async () => {
@@ -676,7 +749,7 @@ test('the source keeps its promises: no log, no cookie, no visitor data', () => 
   assert.deepEqual(names(/(\w+)\.headers\.get\(/g), ['found', 'kept', 'request']);
   // No loop over the headers of a request. `for[E]ach` is the name of that method, written so for the word check of this folder.
   assert.doesNotMatch(handler, /request\.headers\.(for[E]ach|entries|keys|values)|\.\.\.request\.headers|new Headers\(request/);
-  assert.deepEqual([...new Set([...handler.matchAll(/env\??\.([A-Z_]+)/g)].map((m) => m[1]))].sort(), ['GRAPH', 'PREFIX', 'SITE_BUCKET']);
+  assert.deepEqual([...new Set([...handler.matchAll(/env\??\.([A-Z_]+)/g)].map((m) => m[1]))].sort(), ['API', 'GRAPH', 'PREFIX', 'SITE_BUCKET']);
 });
 
 test('the entry file exports the handler and nothing else', async () => {

@@ -3,9 +3,12 @@
 import { forbiddenTies } from '../ingest/lib/living.ts';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { licenceDisagreements } from '../ingest/lib/licence.ts';
+import { closedFault, closedSources, dataSources } from '../../site/lib/licence.ts';
+import type { R, Store } from '../../site/lib/store.ts';
+import { licenceDisagreements, normaliseLicence } from '../ingest/lib/licence.ts';
 import { sourceRecordFaults } from './source-records.ts';
 import { unflaggedProphet } from '../ingest/lib/no-depiction.ts';
+import { wordsOf } from '../ingest/lib/words-of.ts';
 import { recordLine } from '../ingest/lib/jsonl.ts';
 import { isSlug } from '../ingest/lib/slug.ts';
 import { CLASSES, type Rec } from '../ingest/lib/types.ts';
@@ -318,7 +321,7 @@ export function sourceFaults(rec: Rec, known: ReadonlySet<string>): string[] {
 
 /**
  * `x.facts_only` lists the sources under CC BY-SA from which a record takes facts alone, so that they do not count for the terms of its data file
- * (contracts/inscriptions.md, section 1a). A text of such a source in the record makes the list false. `licence` gives the class of a source. Pure.
+ * (contracts/inscriptions.md, section 1a). Any words of such a source in the record make the list false, in whatever field they stand (`wordsOf`). `licence` gives the class of a source. Pure.
  */
 export function factsOnlyFaults(rec: Rec, licence: (id: string) => string | undefined): string[] {
   const only = rec.x?.facts_only;
@@ -329,23 +332,39 @@ export function factsOnlyFaults(rec: Rec, licence: (id: string) => string | unde
     if (!rec.src.some((s) => s.id === id)) out.push(`${rec.id}: x.facts_only names ${id}, which is no source of the record`);
     else if (licence(id) !== 'cc-by-sa') out.push(`${rec.id}: x.facts_only names ${id}, which is not under CC BY-SA: the key is for such sources alone`);
   }
-  const from = (what: string, s: unknown) => { for (const n of Array.isArray(s) ? s : [s ?? 0]) { const id = rec.src[n as number]?.id; if (id && only.includes(id)) out.push(`${rec.id}: ${what} rests on ${id}, and x.facts_only says that the record takes facts alone from it`); } };
-  for (const k of ['text', 'texts'] as const) if (Array.isArray(rec.x![k])) (rec.x![k] as { s?: unknown }[]).forEach((x, i) => from(`x.${k}[${i}]`, x?.s));
-  if (rec.x!.ds !== undefined) from('the text of the description (x.ds)', rec.x!.ds);
-  else if (rec.desc) from('the description', (rec.x!.s as { desc?: unknown } | undefined)?.desc);
+  for (const w of wordsOf(rec)) for (const id of w.sources) if (only.includes(id)) out.push(`${rec.id}: ${w.what} rests on ${id}, and x.facts_only says that the record takes facts alone from it`);
   return out;
+}
+
+/**
+ * A record that stands under CC BY-SA because of a source, when that source does not say which version (`x.terms`, "CC BY-SA 4.0"): the name of the data file
+ * and the credit would say less than the licence asks, or a version that nobody stated. A source that no such record uses may wait. Pure.
+ */
+export function versionFaults(rec: Rec, sources: ReadonlyMap<string, Rec>): string[] {
+  return dataSources({ byId: sources } as unknown as Store, rec as unknown as R).filter((s) => {
+    if (s.lic !== 'cc-by-sa') return false;
+    const said = normaliseLicence((s.x as { terms?: string } | undefined)?.terms);
+    return said.cls !== 'cc-by-sa' || !said.version;
+  }).map((s) => `${rec.id}: its data is under the licence of ${s.id}, CC BY-SA, and x.terms of that source does not say which version (for example "CC BY-SA 4.0")`);
+}
+
+/** A record that takes more than facts from a source whose licence is closed or unknown. The build refuses it too (site/lib/licence.ts). Pure. */
+export function closedFaults(rec: Rec, sources: ReadonlyMap<string, Rec>): string[] {
+  if (rec.id.startsWith('source/') || rec.id.startsWith('media/')) return [];
+  const store = { byId: sources, schema: { licences: schema('licences').classes } } as unknown as Store;
+  return closedSources(store, rec as unknown as R).map((s) => closedFault(rec, s as unknown as R));
 }
 
 export const sourcesCheck: Check = {
   name: 'sources',
-  about: 'every record has a source that exists; with two sources or more, every name, fact, edge, stop, date, description, position and identifier says which one it comes from; a source record has a title and a way to find the source; a record that takes facts alone from a source holds no text of it',
+  about: 'every record has a source that exists; with two sources or more, every name, fact, edge, stop, date, description, position and identifier says which one it comes from; a source record has a title and a way to find the source; a record that takes facts alone from a source holds no words of it; a source under CC BY-SA that gives data or texts says the version',
   run() {
     const problems: Problem[] = [];
-    const licences = new Map<string, string | undefined>();
-    eachLine((_f, _n, _t, rec, cls) => { if (cls === 'source' && rec?.id) licences.set(rec.id, rec.lic); });
-    const sources = new Set(licences.keys());
+    const known = new Map<string, Rec>();
+    eachLine((_f, _n, _t, rec, cls) => { if (cls === 'source' && rec?.id) known.set(rec.id, rec); });
+    const sources = new Set(known.keys());
     eachLine((file, line, _t, rec, cls) => {
-      if (rec?.id) for (const message of [...sourceFaults(rec, sources), ...factsOnlyFaults(rec, (id) => licences.get(id)), ...(cls === 'source' ? sourceRecordFaults(rec) : [])]) problems.push({ file, line, message });
+      if (rec?.id) for (const message of [...sourceFaults(rec, sources), ...factsOnlyFaults(rec, (id) => known.get(id)?.lic), ...(rec.src ? [...versionFaults(rec, known), ...closedFaults(rec, known)] : []), ...(cls === 'source' ? sourceRecordFaults(rec) : [])]) problems.push({ file, line, message });
     });
     return problems;
   },

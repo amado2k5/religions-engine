@@ -18,4 +18,4 @@ Written by whoever takes or ends an order, in the same pull request. States: ope
 | R-12 Robots and pages | open | open | open | open | open |
 | R-13 Going live | steps 1, 2, 5, 6 done 27 Dec; floors after the content | open | open | open | open |
 | R-14 Doors | waits: all four live | | | | |
-| R-15 Upstream | taken (religions-build, 27 Dec) | | | | |
+| R-15 Upstream | done 27 Dec, up to `51af532`; the open API is off | | | | |

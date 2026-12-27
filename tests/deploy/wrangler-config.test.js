@@ -10,7 +10,7 @@ import { isAbsolute, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { assertNoInstance, commonConfig, main, wranglerConfig } from '../../tools/deploy/wrangler-config.mjs';
-import { CLOSED_PREFIXES, MUSEUMS } from '../../tools/lib/config.mjs';
+import { BUCKETS, CLOSED_PREFIXES, MUSEUMS } from '../../tools/lib/config.mjs';
 import { MUSEUM, SLUG } from './helpers.js';
 
 const EIGHT = ['christianity', 'judaism', 'hinduism', 'buddhism'];
@@ -61,8 +61,9 @@ test('every museum, both environments: each value of its graph Worker is the one
       assert.equal(graph.cron, `${(minute + order) % 60} 4 * * *`, label);
       assert.equal(graph.namespace, String(7300 + order * 10 + n), label);
       assert.equal(graph.ALLOWED_ORIGINS, `https://${slug}.islam.museum,https://uat-${slug}.islam.museum,localhost`, label);
-      // Only the site Worker calls it: no route, no bucket, no service of its own.
-      assert.deepEqual([graph.route, graph.bucket, graph.service], [null, null, null], label);
+      // Only the site Worker calls it: no route, no service of its own. Its bucket and its folder are those of the museum, for the files of the open API (S71).
+      assert.deepEqual([graph.route, graph.bucket, graph.service], [null, environmentName === 'uat' ? BUCKETS.uat : BUCKETS.production, null], label);
+      assert.equal(graph.PREFIX, `${slug}/`, label);
       assert.doesNotMatch(graph.lines, /^\s*(routes?|pattern)\s*=|custom_domain/m);
 
       for (const [worker, facts] of [['graph', graph]]) {

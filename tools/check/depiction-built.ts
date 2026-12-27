@@ -2,7 +2,7 @@
 // part reads every other text file of the build: the open data (packed too), the index files of the search, the sitemaps, llms.txt, the scripts.
 import { gunzipSync } from 'node:zlib';
 
-const TEXT = /\.(?:json|jsonl|xml|txt|js|mjs|css|svg|webmanifest|csv|md)(?:\.gz)?$/;
+const TEXT = /\.(?:json|jsonl|ndjson|xml|txt|js|mjs|css|svg|webmanifest|csv|md)(?:\.gz)?$|^\.well-known\/[a-z-]+$/;
 
 /** What a file of the build says of a withheld picture. `named` finds the names of such pictures in a text (`namer` of tools/media/lib/withheld.ts). Pure. */
 export function leaksIn(file: string, bytes: Buffer, named: (text: string) => string | undefined): string[] {

@@ -2,6 +2,7 @@
 // rewrites every page (Egypt's handover, mistake 8: one such deploy wrote 146,803 files). It holds no version, no date,
 // no commit and no count. tests/head.test.ts fixes the order.
 import { config } from '../../tools/lib/config.mjs';
+import { API_PAGE, apiFileOf, hasApi, CATALOG, MCP, OPENAPI, OPENAPI_TYPE } from '../lib/api-address.ts';
 import { firstFontFiles, preloads } from '../lib/assets.ts';
 import { CARD_SIZE, MUSEUM_CARD } from '../lib/cards.ts';
 import { h, isolate, raw, type Raw } from '../lib/html.ts';
@@ -24,9 +25,13 @@ export type HeadOpts = {
   listed?: boolean;
   /** Further styles of one page family, from `styles.own`: "/assets/story.css". */
   styles?: readonly string[];
+  /** The file of the open API for the record of this page. Left out, the kit finds it by the address of the page. */
+  data?: string;
   /** Scripts that must run before the first paint ("/assets/theme.js"). */
   early?: readonly string[];
 };
+
+const API_LINKS = `<link rel="api-catalog" href="${CATALOG}">\n<link rel="service-desc" type="${OPENAPI_TYPE}" href="${OPENAPI}">\n<link rel="service-doc" href="${API_PAGE}">`;
 
 const fonts = new WeakMap<object, string>();
 
@@ -42,6 +47,7 @@ export function head(museum: Pick<Museum, 'firstFonts' | 'themeColour'>, o: Head
   const desc = isolate((o.desc ?? c.tagline).replace(/\s+/g, ' ').trim().slice(0, 300));
   const card = o.card ?? MUSEUM_CARD;
   const alt = o.card ? name : t('share.alt', c.title);
+  const data = o.index === false ? undefined : o.data ?? apiFileOf(o.url);
   let first = fonts.get(museum);
   if (first === undefined) { first = preloads(firstFontFiles(museum.firstFonts)); fonts.set(museum, first); }
   const lines: (Raw | '')[] = [
@@ -74,6 +80,9 @@ export function head(museum: Pick<Museum, 'firstFonts' | 'themeColour'>, o: Head
     h`<meta name="theme-color" media="(prefers-color-scheme: light)" content="${museum.themeColour.light}">`,
     raw('<link rel="icon" href="/favicon.svg" type="image/svg+xml">'),
     raw('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'),
+    // Where a program finds the open API of the museum (docs/decisions.md, S71). The site Worker sends the first three as a header too.
+    ...(hasApi() ? [raw(API_LINKS), h`<meta name="mcp-server" content="${origin()}${MCP}">`] : []),
+    data ? h`<link rel="alternate" type="application/json" href="${data}">` : '',
     ...(o.early ?? []).map((s) => h`<script src="${s}"></script>`),
   ];
   return raw(lines.filter((l) => l !== '' && l.s !== '').map(String).join('\n'));

@@ -1,6 +1,6 @@
 // Pure functions of the library ingest: cleaning titles, reading volume numbers and years, finding the licence
 // class of a scan, and grouping scans into books. The tool that uses them is tools/ingest/library.ts.
-import { normaliseLicence } from './licence.ts';
+import { asksShareAlike, normaliseLicence } from './licence.ts';
 
 /** One scan (one PDF or one text) as tools/ingest/library_export.py writes it. */
 export type Scan = {
@@ -240,12 +240,13 @@ export function langCodes(raw: string | undefined): string[] {
 }
 
 // Licence classes from the most open to the least. A book takes the least open class of its volumes.
-const RANK = ['pd', 'cc0', 'official', 'law-text', 'cc-by', 'cc-by-sa', 'ogl', 'us-gov', 'odbl', 'open-attribution', 'no-known-restrictions', 'read-only', 'nc',
+const RANK = ['pd', 'cc0', 'us-gov', 'official', 'law-text', 'open-attribution', 'ogl', 'cc-by', 'cc-by-sa', 'odbl', 'no-known-restrictions', 'read-only', 'nc',
   'link-only', 'unknown'];
 const rank = (cls: string): number => { const i = RANK.indexOf(cls); return i === -1 ? RANK.length : i; };
 
-/** The less open of two licence classes. */
+/** The less open of two licence classes. CC BY-SA and the ODbL do not fit together: nothing is open under both. */
 export function stricter(a: string, b: string): string {
+  if ((a === 'cc-by-sa' && b === 'odbl') || (a === 'odbl' && b === 'cc-by-sa')) return 'unknown';
   return rank(b) > rank(a) ? b : a;
 }
 
@@ -291,6 +292,11 @@ export function licenceOf(scan: Scan, classes: Record<string, unknown>): { cls: 
     const r = restriction(s);
     if (r && rank(r) > rank(cls)) { cls = r; basis += `; restricted by the rights statement "${String(s).slice(0, 80)}"`; }
     else if (r && cls === 'unknown') { cls = r; basis = `rights statement "${String(s).slice(0, 80)}"`; }
+    else if (!r && s && cls !== 'unknown' && asksShareAlike(s)) {
+      // The uploader asks to share alike: the class is never more open than what that statement reads as.
+      const c = stricter(cls, normaliseLicence(s).cls);
+      if (c !== cls) { cls = c; basis += `; the rights statement asks to share alike: "${String(s).slice(0, 80)}"`; }
+    }
   }
   return { cls, basis };
 }

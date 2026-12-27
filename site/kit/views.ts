@@ -18,7 +18,7 @@ import { hasPage } from '../lib/floor.ts';
 import { frameOf, hasViews, splitViews } from '../lib/frames.ts';
 import { num, type Raw } from '../lib/html.ts';
 import { capital, hasThumb, keptBy, kindLabel, latinTag, markOf, museumNumber, picturesOf, saysNothing, years, langName } from '../lib/labels.ts';
-import { licenceOf } from '../lib/licence.ts';
+import { creditedText, licenceOf, mustCredit } from '../lib/licence.ts';
 import { accountSection, leavesOf, locWords, Notes, opensWith, plain, splitFront, stripCites, writtenLine } from '../lib/prose.ts';
 import { partAt } from '../lib/source-parts.ts';
 import { volumeAndPage } from '../lib/scan.ts';
@@ -470,7 +470,8 @@ const LD_TYPE: Record<string, string> = {
 function jsonLdOf(store: Store, r: R, desc: string, card: string | undefined, within: R[]): Record<string, unknown> {
   const at = origin();
   const o: Record<string, unknown> = { '@context': 'https://schema.org', '@type': LD_TYPE[r.cls] ?? 'Thing', name: r.label, url: `${at}${r.url}` };
-  if (desc) o.description = desc;
+  // For search engines, so there is no place for a credit, and none for a doubt: words that need the one and a point that needs the other stay on the page.
+  if (desc && !mustCredit(store, r)) o.description = desc;
   if (card) o.image = `${at}${card}`;
   if (r.names?.length) o.alternateName = r.names.map((n) => n.t);
   const home = homeOf(r)?.url;
@@ -478,7 +479,7 @@ function jsonLdOf(store: Store, r: R, desc: string, card: string | undefined, wi
   if (same.length) o.sameAs = same;
   const holder = within.at(-1);
   if (holder) o.containedInPlace = { '@type': 'Place', name: holder.label, url: `${at}${holder.url}` };
-  if (r.geo && (r.cls === 'place' || r.cls === 'monument')) o.geo = { '@type': 'GeoCoordinates', latitude: r.geo[0], longitude: r.geo[1] };
+  if (r.geo && exactPoint(r) && (r.cls === 'place' || r.cls === 'monument')) o.geo = { '@type': 'GeoCoordinates', latitude: r.geo[0], longitude: r.geo[1] };
   return o;
 }
 
@@ -630,7 +631,7 @@ export function rowOf(store: Store, r: R, o: RowOpts = {}): Row {
   return {
     r, label: r.label, ...(hasPage(store, r) ? { url: r.url } : {}), names: plateOf(nameRows(r, () => undefined)).map((n) => ({ text: n.text, lang: n.lang })),
     kind: r.kind === r.cls ? '' : kind, when: years(r), where, doubt: [doubt ? t('rec.cert', doubt) : '', o.basis?.get(r.id) ?? ''].filter(Boolean).join(' · '),
-    desc: o.lines?.[r.id] ?? (r.desc && !saysNothing(kind, r.desc) ? stripCites(r.desc) : ''), thumb: hasThumb(store, r),
+    desc: o.lines?.[r.id] ?? (r.desc && !creditedText(store, r) && !saysNothing(kind, r.desc) ? stripCites(r.desc) : ''), thumb: hasThumb(store, r),
   };
 }
 

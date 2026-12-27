@@ -38,7 +38,7 @@ function graphBinding(origin) {
   return {
     fetch(request) {
       const url = new URL(request.url);
-      return fetch(new URL(`${url.pathname}${url.search}`, base), { method: request.method, headers: request.headers });
+      return fetch(new URL(`${url.pathname}${url.search}`, base), { method: request.method, headers: request.headers, ...(request.body ? { body: request.body, duplex: 'half' } : {}) });
     },
   };
 }
@@ -49,8 +49,9 @@ function graphBinding(origin) {
  * keeps the Worker's memory between requests, as production does.
  */
 export function createDevServer({ slug, dist, media = null, tiles = null, robots = 'allow', indexNowKey = '', graph = null, bucket = null, remember = false, log = null } = {}) {
-  const { prefix, host } = hosting(slug).environments[robots === 'noindex' ? 'uat' : 'production'];
-  const env = { SITE_BUCKET: bucket ?? folderBucket({ prefix, dist, media, tiles }), PREFIX: prefix, HOST: host, ROBOTS: robots };
+  const { api, environments } = hosting(slug);
+  const { prefix, host } = environments[robots === 'noindex' ? 'uat' : 'production'];
+  const env = { SITE_BUCKET: bucket ?? folderBucket({ prefix, dist, media, tiles }), PREFIX: prefix, HOST: host, ROBOTS: robots, API: api ? 'open' : 'none' };
   if (indexNowKey) env.INDEXNOW_KEY = indexNowKey;
   if (graph) env.GRAPH = graphBinding(graph);
   const pending = new Set();
@@ -64,7 +65,7 @@ export function createDevServer({ slug, dist, media = null, tiles = null, robots
   return createServer(async (req, res) => {
     try {
       if (!remember) forget();
-      const request = new Request(`http://${req.headers.host ?? '127.0.0.1'}${req.url}`, { method: req.method, headers: req.headers });
+      const request = new Request(`http://${req.headers.host ?? '127.0.0.1'}${req.url}`, { method: req.method, headers: req.headers, ...(req.method === 'POST' ? { body: Readable.toWeb(req), duplex: 'half' } : {}) });
       const response = await worker.fetch(request, env, ctx);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body && req.method !== 'HEAD') await pipeline(Readable.fromWeb(response.body), res);

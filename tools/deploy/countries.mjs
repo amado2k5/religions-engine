@@ -3,15 +3,17 @@
 // Every slug must be a museum of registry/countries.json. One wrong name stops the whole list: a run that quietly
 // left one museum out would look finished.
 //
-//   node tools/deploy/countries.mjs --countries turkey,iraq
+//   node tools/deploy/countries.mjs --countries turkey,iraq [--environment <production|uat>]
 //   node tools/deploy/countries.mjs --country turkey --indexnow-secret TURKEY_INDEXNOW_KEY
+//
+// With --environment it stops for an environment that the founder has closed, before any job of the list starts.
 //
 // The output `matrix` (GITHUB_OUTPUT) is a JSON list of { country, upper, repository }. With --country it is one museum,
 // for the check of the secrets: the output is `country`, and the name of the secret must be that museum's own.
 import { appendFileSync } from 'node:fs';
 import { MUSEUMS } from '../lib/config.mjs';
 import { isMain, parseArgs } from './lib/args.mjs';
-import { hosting } from './lib/environments.mjs';
+import { assertOpenEnvironment, environment, hosting } from './lib/environments.mjs';
 import { TEST_MUSEUM } from './lib/guard.mjs';
 
 /** The matrix of a list such as "turkey, iraq". */
@@ -36,7 +38,7 @@ export function oneMuseum(slug, indexnowSecret) {
 }
 
 export function main(argv, { env = process.env, log = console.log } = {}) {
-  const options = parseArgs(argv, { values: ['countries', 'country', 'indexnow-secret'] });
+  const options = parseArgs(argv, { values: ['countries', 'country', 'environment', 'indexnow-secret'] });
   if (options.country !== undefined) {
     const country = oneMuseum(options.country, options['indexnow-secret']);
     log(`museum: ${country}`);
@@ -44,6 +46,7 @@ export function main(argv, { env = process.env, log = console.log } = {}) {
     return country;
   }
   const matrix = matrixOf(options.countries);
+  if (options.environment !== undefined) for (const { country } of matrix) assertOpenEnvironment(environment(options.environment, country).name, country);
   log(`${matrix.length} museum(s): ${matrix.map((one) => one.repository).join(', ')}`);
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `matrix=${JSON.stringify(matrix)}\n`);
   return matrix;

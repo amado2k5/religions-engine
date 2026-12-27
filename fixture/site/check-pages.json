@@ -19,6 +19,7 @@
   "search": "/search/"
  },
  "also": [
+  "/about/api/",
   "/object/test-remains/",
   "/object/test-manuscript/",
   "/object/test-tablet/",

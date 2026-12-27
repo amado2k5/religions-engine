@@ -23,6 +23,8 @@ export function envOf(museum, env) {
     // Only the exact word "allow" opens a museum to search engines, each one by itself, and never a test address.
     ROBOTS: env.ENVIRONMENT === 'production' ? env[`${up}_ROBOTS`] : 'noindex',
     GRAPH: env[`${up}_GRAPH`],
+    // Whether this museum has the open API and the MCP server. Each by itself, like the search engines.
+    API: env[`${up}_API`],
     INDEXNOW_KEY: env.ENVIRONMENT === 'production' ? env[`${up}_INDEXNOW_KEY`] : undefined,
   };
 }
