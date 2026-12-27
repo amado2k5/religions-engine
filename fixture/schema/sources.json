@@ -42,6 +42,7 @@
    "kind": "book",
    "label": "Test Book",
    "desc": "A made-up book with pages",
+   "inside": ["tradition/test-faith"],
    "lic": "pd",
    "url": "https://book.example/",
    "publisher": "Test Publisher"
