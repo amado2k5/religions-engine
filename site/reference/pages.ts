@@ -22,7 +22,9 @@ import type { Story } from '../lib/story.ts';
 import { t } from '../lib/strings.ts';
 import { classLinks } from './lists.ts';
 import { sourcesSection, wayOut } from './record.ts';
-import { crumbs, frame } from './shell.ts';
+import { crumbs, frame, theLook } from './shell.ts';
+
+const storyList = (): readonly [string, string] => theLook().stories ?? ['/stories/', t('nav.stories')];
 
 export function homePage(ctx: Ctx): void {
   const { store } = ctx;
@@ -54,7 +56,7 @@ function storyPage(ctx: Ctx, story: Story, r: R): void {
   });
   const kind = capital(kindLabel(store, r));
   const card = cardOf(store, r);
-  ctx.page(r.url, frame(store, { url: r.url, title: story.title, desc: story.line, ...(card ? { card } : {}) }, h`<article${quiet ? raw(` data-tone="${quiet.tone}"`) : ''}>${crumbs([['/stories/', t('nav.stories')]])}<p class="kicker">${kind}</p>
+  ctx.page(r.url, frame(store, { url: r.url, title: story.title, desc: story.line, ...(card ? { card } : {}) }, h`<article${quiet ? raw(` data-tone="${quiet.tone}"`) : ''}>${crumbs([[...storyList()]])}<p class="kicker">${kind}</p>
 <h1>${story.title}</h1><p class="lede">${story.line}</p>${intro}${parts}<p class="m-written">${t('story.written', story.front.by, date(story.front.written))}</p>${sourcesSection(sourceRows(store, notes), story.title, r.url)}${wayOut(quiet)}</article>`),
   { family: 'story', text: { title: story.title, kind, parts: texts } });
 }
@@ -62,7 +64,8 @@ function storyPage(ctx: Ctx, story: Story, r: R): void {
 export function storyPages(ctx: Ctx): void {
   const { store } = ctx;
   const list = store.byClass.get('story') ?? [];
-  ctx.page('/stories/', frame(store, { url: '/stories/', title: t('nav.stories') }, h`${crumbs([])}<h1>${t('nav.stories')}</h1>${list.length ? h`<ul>${list.map((r) => h`<li><a href="${r.url}">${r.label}</a> ${r.desc}</li>`)}</ul>` : h`<p>${t('list.empty')}</p>`}${openTensions().size ? h`<p><a href="/tensions/">${t('tension.title')}</a></p>` : ''}`), { family: 'stories' });
+  const [url, words] = storyList();
+  ctx.page(url, frame(store, { url, title: words }, h`${crumbs([])}<h1>${words}</h1>${list.length ? h`<ul>${list.map((r) => h`<li><a href="${r.url}">${r.label}</a> ${r.desc}</li>`)}</ul>` : h`<p>${t('list.empty')}</p>`}${openTensions().size ? h`<p><a href="/tensions/">${t('tension.title')}</a></p>` : ''}`), { family: 'stories' });
   for (const r of list) storyPage(ctx, store.stories.get(r.slug)!, r);
   tensionPage(ctx);
 }
@@ -75,7 +78,7 @@ function tensionPage(ctx: Ctx): void {
   if (!list.length) return;
   const [url, title] = ['/tensions/', t('tension.title')];
   const cards = list.map((c) => h`<section id="t-${c.slug}"><h2>${c.question}</h2><p>${c.agreed.title}: ${c.agreed.text}</p><p>${c.open.title}: ${c.open.text}</p><h3>${c.readings.title}</h3><ul>${c.readings.list.map((x) => h`<li><h4>${x.label}</h4><p>${x.says}${cites(...x.notes)}</p></li>`)}</ul></section>`);
-  ctx.page(url, frame(store, { url, title }, h`${crumbs([['/stories/', t('nav.stories')]])}<h1>${title}</h1>${cards}<p class="m-derived">${t('story.views.note')}</p>${sourcesSection(sourceRows(store, notes), title, url)}`),
+  ctx.page(url, frame(store, { url, title }, h`${crumbs([[...storyList()]])}<h1>${title}</h1>${cards}<p class="m-derived">${t('story.views.note')}</p>${sourcesSection(sourceRows(store, notes), title, url)}`),
     { family: 'tensions', text: { title, kind: t('nav.stories'), parts: list.map((c, i) => ({ id: `t-${c.slug}`, heading: c.question, html: cards[i]!.s })) } });
 }
 
@@ -118,5 +121,5 @@ export function aboutPages(ctx: Ctx): void {
 }
 
 export function notFound(ctx: Ctx): void {
-  ctx.notFound(frame(ctx.store, { url: '/404.html', title: t('notfound.title'), index: false }, h`<h1>${t('notfound.title')}</h1><p>${t('notfound.text')}</p><p><a href="/search/">${t('search.title')}</a> · <a href="/all/">${t('nav.records')}</a></p>${raw('')}`));
+  ctx.notFound(frame(ctx.store, { url: '/404.html', title: t('notfound.title'), index: false }, h`<h1>${t('notfound.title')}</h1><p>${t('notfound.text')}</p><p><a href="/search/">${t('search.title')}</a> · ${theLook().links ? '' : h`<a href="/all/">${t('nav.records')}</a>`}</p>${theLook().links ? classLinks(ctx.store) : ''}`));
 }

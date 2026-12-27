@@ -75,6 +75,6 @@ export function country(): Country;
 export function hosting(slug?: string): Hosting;
 export function environment(name: string, slug?: string): Environment;
 export function ownsKey(key: unknown, slug?: string): boolean;
-export function family(slug?: string): { parent: { name: string; url: string }; sisters: { slug: string; name: string; url: string; order: number }[] };
+export function family(slug?: string): { parent: { name: string; url: string }; sisters: { slug: string; name: string; url: string; order: number }[]; /** The museums that are not open yet. */ closed: { slug: string; name: string; order: number }[] };
 
 export const ENGINE_REPOSITORY: string;

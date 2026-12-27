@@ -100,7 +100,7 @@ export function themeProblems(css: string, names: { light: string; dark: string 
 export type Surface = { name: string; ground: string; text: string[]; ui: string[] };
 export type Theme = 'light' | 'dark';
 /** The part of site/design.json that this check reads. */
-export type Design = { themes?: Partial<Record<Theme, { surfaces?: Surface[] }>> };
+export type Design = { themes?: Partial<Record<Theme, { surfaces?: Surface[]; /** Colours of lines without a meaning. */ decor?: string[] }>> };
 const THEMES: readonly Theme[] = ['light', 'dark'];
 const COLOUR = /^#[0-9a-f]{6}$/i;
 
@@ -205,17 +205,22 @@ export function declarations(css: string): Declared[] {
 /** The colours of the style sheets that no surface of their theme names. A value that the other theme replaces, for the same selector and property, counts in its own theme only. */
 export function undeclaredColours(sheets: readonly { file: string; css: string }[], design: Design): Problem[] {
   const known = new Map(THEMES.map((t) => [t, new Set((design.themes?.[t]?.surfaces ?? []).flatMap((s) => [s?.ground, ...(s?.text ?? []), ...(s?.ui ?? [])]).map((c) => String(c).toLowerCase()))]));
+  // A hairline that says nothing carries no contrast (WCAG 1.4.11 asks for it only where a line has a meaning). `decor` of a theme names such colours; they may
+  // draw a border or a rule and never a letter or a sign.
+  const decor = new Map(THEMES.map((t) => [t, new Set((design.themes?.[t]?.decor ?? []).map((c) => String(c).toLowerCase()))]));
   const all = sheets.flatMap(({ file, css }) => declarations(css).map((d) => ({ ...d, file })));
   const replaced = new Set(all.filter((d) => d.themes.length === 1).map((d) => `${d.themes[0]}|${d.key}|${d.prop}`));
   const seen = new Set<string>();
   const out: Problem[] = [];
+  const thin = new Set(all.filter((d) => d.prop.startsWith('--') && THEMES.some((t) => decor.get(t)!.has(d.value.toLowerCase()))).map((d) => d.prop));
   for (const d of all) {
+    for (const token of thin) if (/^(?:color|fill|background.*|outline.*)$/.test(d.prop) && new RegExp(`var\\(\\s*${token}\\b`).test(d.value)) out.push({ file: d.file, line: d.line, message: `${token} is a decorative line without contrast ("decor" of site/design.json): ${d.prop} may not use it` });
     const colours = coloursIn(d.prop, d.value);
     if (!colours.length) continue;
     const themes = d.themes.length === 1 ? d.themes : d.themes.filter((t) => !replaced.has(`${t}|${d.key}|${d.prop}`));
     for (const colour of colours) for (const theme of themes) {
       const id = `${d.file}:${d.line}|${theme}|${colour}|${d.prop}`;
-      if (known.get(theme)!.has(colour) || seen.has(id)) continue;
+      if (known.get(theme)!.has(colour) || (decor.get(theme)!.has(colour) && /^(?:--|border|column-rule|stroke)/.test(d.prop)) || seen.has(id)) continue;
       seen.add(id);
       const why = COLOUR.test(colour) ? '' : NAMES.has(colour) ? ' (write it as a six-digit colour and name it there)' : ' (a computed or partly transparent colour cannot be measured: write the colour that the visitor sees)';
       out.push({ file: d.file, line: d.line, message: `${theme}: the colour ${colour} of ${d.prop} is in no surface of site/design.json${why}` });

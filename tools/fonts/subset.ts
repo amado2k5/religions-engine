@@ -19,7 +19,7 @@ import { config } from '../lib/config.mjs';
 import { ENGINE } from '../lib/paths.ts';
 import { readCheckPages, SERVICES } from '../check/check-pages.ts';
 import { heldBy, readDesign, readSources, scriptsOf, servedNames, sourceFaults, sourceMark, standIns, type Served } from './faces.ts';
-import { cutNamed, LATIN_CUTS, sortIntoCuts, wholeCut } from './ranges.ts';
+import { cutNamed, LATIN_CUTS, partsOfSign, sortIntoCuts, wholeCut } from './ranges.ts';
 import { addInserted, addMarks, addText, nameOf, readStyles, textOf, withCapitals, type Langs, type Marks, type Need, type StyleFacts, type Text } from './text.ts';
 
 export const langsOf = (scripts: readonly { id: string; lang: string }[]): Langs => new Map(scripts.filter((s) => s.id !== 'latn').map((s) => [s.lang.toLowerCase(), s.id]));
@@ -105,7 +105,7 @@ export async function subsetFonts({ whole = false }: { whole?: boolean } = {}, s
     // A page that waits for its second reader is in no build, and its letters must be there on the day on which it is read.
     for (const text of waitingWords().values()) { addText(wanted, text, 'latn'); addMarks(marks, text); }
     // The joiners shape the letters around them.
-    for (const [script, set] of wanted) if (script !== 'latn') for (let c = 0x200c; c <= 0x200f; c++) set.add(c);
+    for (const [script, set] of wanted) if (script !== 'latn') { for (let c = 0x200c; c <= 0x200f; c++) set.add(c); for (const c of [...set]) for (const part of partsOfSign(c)) set.add(part); }
   }
 
   const plan = faces!.map((face) => {

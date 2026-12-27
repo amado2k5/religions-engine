@@ -25,7 +25,8 @@ export function init(root) {
   root.addEventListener('pointerover', (e) => { const s = e.target.closest?.('[data-seg]'); if (s && s.closest('[data-align]')?.dataset.align !== 'none') light(s.dataset.seg); });
   root.addEventListener('click', (e) => {
     const s = e.target.closest('[data-ref]')?.closest('[data-seg]');
-    if (s) { light(s.dataset.seg, { say: true }); const p = new URLSearchParams(location.hash.slice(1)); p.set('at', s.dataset.seg); history.replaceState(null, '', '#' + p.toString().replace(/%3A/g, ':')); }
+    // The number is a link to its own line; the address keeps the choice of versions beside it.
+    if (s && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); light(s.dataset.seg, { say: true }); const p = new URLSearchParams(location.hash.slice(1)); p.set('at', s.dataset.seg); history.replaceState(null, '', '#' + p.toString().replace(/%3A/g, ':')); }
     const copy = e.target.closest('[data-copy-cite]');
     if (copy) {
       const v = copy.closest('[data-version]'); const text = `${root.dataset.title || document.title}${current ? ' ' + current : ''}. ${v.dataset.cite}. ${location.href.split('#')[0]}${current ? '#at=' + current : ''}`;

@@ -14,6 +14,7 @@ Every page works without them: they only add to HTML that is already complete.
 | `calendars.js` | days | One day in several calendars, each named; nothing is shown as tested that is not |
 | `map.js` | world | Zoom, pan and keys; list and marks stay paired; a time slider; a count that is read aloud |
 | `relations.js` | branches, lineages | Lights what came before and after one node; Escape clears |
+| `find.js` | every page | The words of the search field go behind the sign # and are never sent to the host |
 | `sound.js` | sound | Never starts by itself; the words stay beside it; says so when the sound is away |
 | `care.js` | hard pages, pictures | A picture behind a choice is fetched only after the choice |
 | `search.js` | search | Results, nothing found, service away; folds diacritics and spellings |

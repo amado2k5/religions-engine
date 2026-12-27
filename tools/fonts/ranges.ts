@@ -55,3 +55,16 @@ export function sortIntoCuts(codes: Iterable<number>, scripts: readonly string[]
 }
 /** Every code point of a cut. */
 export const wholeCut = (c: Cut): number[] => c.ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
+
+// A vowel sign that stands on both sides of its letter (Tamil U+0BCA, Bengali U+09CB, Malayalam U+0D4A) is drawn from its two parts: the browser takes it apart
+// before it looks into the font. A cut font without the parts shows a dotted circle.
+const SPLIT: Readonly<Record<number, readonly number[]>> = { 0x0e33: [0x0e4d, 0x0e32], 0x0eb3: [0x0ecd, 0x0eb2], 0x17be: [0x17c1], 0x17bf: [0x17c1], 0x17c0: [0x17c1], 0x17c4: [0x17c1], 0x17c5: [0x17c1] };
+/** The characters from which the browser draws this one, when it is a sign of two parts. */
+export function partsOfSign(code: number): number[] {
+  const split = SPLIT[code];
+  if (split) return [...split];
+  const ch = String.fromCodePoint(code);
+  if (!/^\p{M}$/u.test(ch)) return [];
+  const parts = [...ch.normalize('NFD')].map((c) => c.codePointAt(0)!);
+  return parts.length > 1 ? parts : [];
+}

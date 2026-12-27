@@ -25,6 +25,7 @@
 // - text that a script makes itself, or fetches from the graph service, and whether it marks other scripts with their language as the kit does;
 // - the styles of other makers (assets/vendor/), and typefaces that a script sets;
 // - whether a file arrives, whether marks stand in the right place, and whether letters join. A browser shows that.
+import { partsOfSign } from '../fonts/ranges.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FontFile } from '../../site/lib/assets.ts';
@@ -229,7 +230,8 @@ export function findFontFaults(input: FontInput): FontFindings {
       if (device.has(script)) continue;
       let all = shown.get(script);
       if (!all) shown.set(script, all = new Map());
-      for (const code of codes) { const seen = all.get(code); if (seen) seen.pages++; else all.set(code, { file, pages: 1 }); }
+      // A sign of two parts needs both of them in the font (tools/fonts/ranges.ts).
+      for (const code of new Set([...codes, ...[...codes].flatMap(partsOfSign)])) { const seen = all.get(code); if (seen) seen.pages++; else all.set(code, { file, pages: 1 }); }
     }
     for (const [key, run] of runs) {
       let all = told.get(key);

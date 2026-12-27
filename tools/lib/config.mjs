@@ -229,5 +229,7 @@ export function environment(name, slug = country().slug) {
 export function family(slug = country().slug) {
   const rest = REGISTRY.museums.filter((m) => m.slug !== slug && m.live).map((m) => ({ slug: m.slug, name: m.name, url: `https://${m.slug}.${ZONE}/`, order: m.order }));
   const older = REGISTRY.sisters.filter((m) => m.live).map((m) => ({ slug: m.slug, name: m.name, url: m.url, order: m.order }));
-  return { parent: { ...REGISTRY.parent }, sisters: [...older, ...rest].sort((a, b) => a.order - b.order) };
+  // A museum that the founder has not opened yet is named and not linked.
+  const closed = REGISTRY.museums.filter((m) => m.slug !== slug && !m.live).map((m) => ({ slug: m.slug, name: m.name, order: m.order }));
+  return { parent: { ...REGISTRY.parent }, sisters: [...older, ...rest].sort((a, b) => a.order - b.order), closed };
 }

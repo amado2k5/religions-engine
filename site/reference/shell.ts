@@ -8,11 +8,18 @@ import { t } from '../lib/strings.ts';
 import { head, type HeadOpts } from '../kit/head.ts';
 import { repositoryUrl } from '../kit/views.ts';
 
-export type Look = { firstFonts: readonly string[]; themeColour: { dark: string; light: string }; /** The addresses of the header with their words, when they are not those of the reference theme. */ nav?: readonly (readonly [href: string, words: string])[] };
+export type Look = { firstFonts: readonly string[]; themeColour: { dark: string; light: string }; /** The addresses of the header with their words, when they are not those of the reference theme. */ nav?: readonly (readonly [href: string, words: string])[];
+  /** A shell of the museum's own around every page, also around those that the engine writes: search, about, support, the page for a wrong address (site/design/layout.ts). */
+  frame?: (store: Store, o: FrameOpts, body: Raw) => string;
+  /** The address of the list of each class, and the links to those lists, when they are not `/all/<class>/`. */
+  index?: Readonly<Record<string, string>>; links?: (store: Store) => Raw;
+  /** The address and the name of the list of the stories. */
+  stories?: readonly [href: string, words: string] };
 export const LOOK: Look = { firstFonts: [], themeColour: { dark: '#16181c', light: '#ffffff' } };
 let look: Look = LOOK;
 /** The first pieces of our four museums stand in this frame with their own colours and header (site/faith/museum.ts). */
 export function useLook(own: Look): void { look = own; }
+export const theLook = (): Look => look;
 const ABOUT = ['method', 'sources', 'licences', 'privacy'] as const;
 
 export type FrameOpts = HeadOpts & { scripts?: readonly string[] };
@@ -22,6 +29,7 @@ export { crumbList as crumbs };
 
 /** A whole page around the content of `<main>`. */
 export function frame(store: Store, o: FrameOpts, body: Raw): string {
+  if (look.frame) return look.frame(store, o, body);
   const { title, lang } = config();
   const { parent, sisters } = family();
   const nav = look.nav?.map(([href, words]) => [href, words] as const) ?? ([['/chapters/', 'nav.chapters'], ['/areas/', 'nav.areas'], ['/time/', 'nav.time'], ['/all/', 'nav.records'], ['/stories/', 'nav.stories'], ['/search/', 'nav.search']] as const).map(([href, key]) => [href, t(key)] as const);

@@ -115,7 +115,7 @@ export type RecordView = {
   /** What the page says of itself in plain words: a romanised name, a moved point. */
   remarks: string[];
   /** The sentences that belong to someone: what a tradition tells or teaches, a finding, one side's view. */
-  said: { kind: string; by?: R; text: string; note?: number }[];
+  said: { /** The kind as a word that never changes (`told`, `taught`, `found`, `record`, `view`, `witness`), for the form of the sentence. */ key: string; kind: string; by?: R; text: string; note?: number }[];
   /** For a passage: its words from the text store, with the versions in the order of the museum. `lit` numbers the group of versions that count alike; without it a version is a parallel and is never lit with another. */
   reader?: { title: string; system: string; notes: readonly string[]; versions: { id: string; lang: string; dir: string; edition: string; translator?: string; licence: string; terms: string; url: string; lit?: number; note?: number; lines: readonly Line[] }[]; aligned: { why: string; note?: number }[] };
   /** For a feast: its days from the tables that were made beforehand, one block for each table. */
@@ -517,7 +517,7 @@ export function recordView(store: Store, r: R, o: RecordOpts = {}): RecordView {
   else if (text !== undefined) account = accountSection(text, rel, notes, existsSync(cites) ? readFileSync(cites, 'utf8') : null, take);
   else if (summary && summary !== r.desc) { account = plain(summary, notes); take(account.s); }
 
-  const voices = (r.said ?? []).map((x) => { const by = x.by ? store.byId.get(x.by) : undefined; const note = noteOf(x.s); return { kind: t(`said.${x.k}`), ...(by ? { by } : {}), text: x.t, ...(note ? { note } : {}) }; });
+  const voices = (r.said ?? []).map((x) => { const by = x.by ? store.byId.get(x.by) : undefined; const note = noteOf(x.s); return { key: x.k, kind: t(`said.${x.k}`), ...(by ? { by } : {}), text: x.t, ...(note ? { note } : {}) }; });
   const reader = readerOf(store, r, notes);
   const feastDays = feastDaysOf(store, r, notes);
   const names = nameRows(r, noteOf);

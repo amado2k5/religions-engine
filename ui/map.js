@@ -28,10 +28,12 @@ export function init(fig) {
     if (e.target === svg) e.preventDefault(); clamp(); set();
   });
   let drag = null;
-  svg.addEventListener('pointerdown', (e) => { if (e.target.closest('a')) return; drag = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointerdown', (e) => { if (e.target.closest('a, [data-href]')) return; drag = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', (e) => { if (!drag) return; const k = v.w / svg.clientWidth; v.x = drag.vx - (e.clientX - drag.x) * k; v.y = drag.vy - (e.clientY - drag.y) * k; clamp(); set(); });
   svg.addEventListener('pointerup', () => { drag = null; });
   svg.addEventListener('pointercancel', () => { drag = null; });
+  // a mark without a link of its own opens the page that the list links to
+  svg.addEventListener('click', (e) => { const to = e.target.closest('[data-href]')?.dataset.href; if (to) location.assign(to); });
   // a place in the list and its mark light together
   const pair = (id, on) => { for (const el of fig.querySelectorAll(`[data-place="${CSS.escape(id)}"]`)) el.toggleAttribute('data-on', on); };
   for (const type of ['pointerover', 'focusin']) fig.addEventListener(type, (e) => { const p = e.target.closest?.('[data-place]'); if (p) pair(p.dataset.place, true); });
