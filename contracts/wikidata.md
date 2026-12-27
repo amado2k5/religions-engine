@@ -11,6 +11,43 @@ All counts were measured on 26 December 2026. Indonesia's and Turkey's harvests 
 value, and sometimes *qualifiers*, which say more about the statement (from when, until when). A statement has a *rank*:
 preferred, normal or deprecated.
 
+## 0. What our engine builds of it (order R-08)
+
+Sections 1 to the end are the contract of the country museums. Our importer is smaller: it makes the persons, buildings and events that a list of the museum names, and nothing else.
+Where this section and a later one differ, this one counts.
+
+**The files of the museum.**
+
+| File | What it holds |
+|---|---|
+| `ingest/wikidata.json` | the settings: languages of names, communities, orders, general types, the religion itself, the kinds that say the religion, what "saint" is, honours before a name, occupations and offices with their word |
+| `ingest/wikidata-rows.json` | what the chooser asks for each row of the must-have list, how many of each class, the regions, and items that somebody read and left out with the reason |
+| `ingest/selected/wikidata-ids.json` | the list: number, label, class, and the row or the record that asks for it. The chooser writes it; the importer reads nothing else |
+| `schema/wikidata-types.json`, `schema/values.json` | what the museum adds to the tables of the engine |
+| `ingest/reports/wikidata.md` | what was left out, in numbers and by reason. No item is named |
+
+Each number in a settings file stands beside its name. The name must be the one of the harvest: a wrong number stops the run.
+
+**How to choose.** `museum`'s two tools, in this order: `tools/ingest/wikidata-compact.ts` (the harvest in one small file in the work folder), then `tools/ingest/wikidata-choose.ts --write`.
+The rows take turns. Each gives first what it names itself, then the item that most other items name (kinship does not count). A country or a century that was served waits, and every third person of a row is a
+woman where it has one. The number of Wikipedias is never asked. Nobody whom the private lists, the hard block or the caution rule holds back gets into the list; the tool says how many.
+
+**What an item must prove.** An item that names another religion, and no community or order of the settings, is left out. A building or an event whose type says no religion needs a statement that names a
+community, an order or the religion. A building with the name of a whole church is left out: Wikidata types some churches of many congregations as a "church building".
+
+**What is printed, and what is not.**
+
+| | |
+|---|---|
+| label | the English name, without "Saint" and its like |
+| church or tradition | of a person only from P140 with a source on the statement (`r:1` in the compact form; "imported from" a Wikipedia is no source). Where the museum has a record of the tradition, a relation |
+| religious order | P611, of a person only with a source |
+| "kept as a saint by", "feast day kept by" | P411 and P841, only with the church that a qualifier names (P140, P1027) |
+| occupation, office | only a word that the settings or the harvest name. An occupation that names a church is printed as the plain work |
+| dates | with precision and calendar; "about" for P1480 "circa", P1319 and P1326; a rough date that would stand after the exact one is left out |
+| relations | only to a record that the museum has |
+| never | the description, a Q number as a text, the country of a building (no places yet), other names of a building or an event, a person who may be living unless the row has `"named": true` |
+
 ## 1. The manifest lines that it reads
 
 Source `wikidata`, kind `entities`, licence "CC0 1.0 (Wikidata)", class `cc0`. One line is one part file with 500 items.

@@ -46,7 +46,7 @@ export function fixesFile(): FixFile {
   return file ??= museumSchema<FixFile>('record-fixes', { about: '', leftOut: [], labels: [], words: [], descs: [], dates: [], rels: [], names: [], notes: [], texts: [], wikidataOf: [], imSame: [], onePerson: [], pleiadesOf: [], former: [] });
 }
 
-type Entity = { ar?: string; aar?: string[]; aen?: string[]; q: string; en?: string; den?: string; dar?: string; c: Record<string, unknown[]> };
+type Entity = { ar?: string; aar?: string[]; aen?: string[]; q: string; en?: string; den?: string; dar?: string; l?: Record<string, string>; al?: Record<string, string[]>; c: Record<string, unknown[]> };
 
 const plain = (item: unknown): unknown => {
   const v = item && typeof item === 'object' && !Array.isArray(item) && 'v' in item ? (item as { v: unknown }).v : item;
@@ -94,6 +94,9 @@ export function leftOutReader(rows: string[][] = fixesFile().leftOut) {
           if (e.ar === value) delete e.ar;
           if (e.aar) e.aar = e.aar.filter((x) => x !== value);
           if (e.aen) e.aen = e.aen.filter((x) => x !== value);
+          // The names by language, which the importer of Wikidata reads (wd.ts, `l` and `al`).
+          for (const [k, t] of Object.entries(e.l ?? {})) if (k !== 'en' && t === value) delete e.l![k];
+          for (const [k, of] of Object.entries(e.al ?? {})) e.al![k] = of.filter((x) => x !== value);
           if (all() === before) continue;
         } else {
           const all = e.c[prop] ?? [];

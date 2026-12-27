@@ -13,6 +13,10 @@ export type WdEntity = {
   /** The titles of the articles in English and in Arabic (and in other languages that a museum asks for), and the category of Commons. */
   sl: { en?: string; ar?: string; commons?: string }; nsl: number;
   c: Record<string, unknown[]>;
+  /** The path of the part file in which the item stands: the manifest line of a record that rests on it. */
+  f?: string;
+  /** The labels and the aliases as Wikidata stores them, by language, "mul" among them: only the languages of `name_languages` (ingest/places.json). */
+  l?: Record<string, string>; al?: Record<string, string[]>;
   /** Why this entity is never shown, read before any rule takes a statement away (no-depiction.ts). */
   never?: string[];
 };
@@ -73,9 +77,16 @@ export function needQualifiers(wanted: string[]): void {
   }
 }
 
-export function wdLabels(): Map<string, WdLabel> {
+/** The label and the types of every entity: those of the compact file, and on top those that the harvest fetched for the items that stand in no part file (`wikidata/labels/`), when that folder is there. */
+export function wdLabels(raw: string = RAW, work: string = WORK): Map<string, WdLabel> {
   const out = new Map<string, WdLabel>();
-  const dir = join(RAW, 'wikidata', 'labels');
+  const compact = join(work, 'wd', 'compact.jsonl');
+  if (existsSync(compact)) for (const e of readJsonl<WdEntity>(compact)) {
+    const [P31, P279] = [ids(e, 'P31'), ids(e, 'P279')];
+    out.set(e.q, { q: e.q, ...(e.en ? { en: e.en } : {}), ...(e.ar ? { ar: e.ar } : {}), ...(e.den ? { den: e.den } : {}), ...(P31.length ? { P31 } : {}), ...(P279.length ? { P279 } : {}) });
+  }
+  const dir = join(raw, 'wikidata', 'labels');
+  if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).filter((x) => /^part-\d+\.jsonl\.gz$/.test(x)).sort()) {
     for (const l of readJsonl<WdLabel>(join(dir, f))) out.set(l.q, l);
   }
@@ -154,13 +165,16 @@ const SAYS_MORE = new Set(['tomb', 'temple', 'monastery', 'church', 'mosque', 'f
 /** True for an entity that the source types as an archaeological site, whatever else it is. */
 export const isSite = (e: WdEntity): boolean => ids(e, 'P31').some((t) => TYPE_MAP.get(t)?.[0] === 'monument' && TYPE_MAP.get(t)?.[1] === SAYS_LITTLE);
 
+/** "Protected area" says how a place is kept, and not what it is: the Great Mosque of Samarra has the type too. It counts only when the table knows no other type of the item. */
+const SAYS_LEAST = 'Q473972';
+
 /** The class and kind of an entity, `'skip'` when one of its types is left out on purpose, or null. */
 export function classify(e: WdEntity): { cls: string; kind: string } | 'skip' | null {
   const named = NAMED.get(e.q);
   if (named) return { ...named };
   const types = ids(e, 'P31');
   if (types.some((t) => SKIP.has(t))) return 'skip';
-  const t = TYPE_ORDER.find((x) => types.includes(x));
+  const t = TYPE_ORDER.find((x) => x !== SAYS_LEAST && types.includes(x)) ?? (types.includes(SAYS_LEAST) && TYPE_MAP.has(SAYS_LEAST) ? SAYS_LEAST : undefined);
   if (!t) return null;
   const [cls, kind] = TYPE_MAP.get(t)!;
   if (cls === 'monument' && kind === SAYS_LITTLE) {

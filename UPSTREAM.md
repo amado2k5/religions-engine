@@ -42,6 +42,10 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `tools/fonts/{ranges,subset}.ts`, `tools/check/fonts.ts` | a sign that is drawn on both sides of its letter brings its parts into the cut font (a repair that upstream could use too: it breaks Bengali, Malayalam and Tamil names) |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
+| `tools/ingest/lib/{compact,names-in,wd}.ts`, `tools/ingest/wikidata-compact.ts`, `tests/wikidata-compact.test.ts` | carried over from `665d1b6` with their tests, order R-08. Ours: folders `entities-low`, `entities-low2`; the properties of saints, feasts, orders and dioceses, the qualifiers that name a church, and a mark for a statement with a source; `name_languages` also in `ingest/wikidata.json` |
+| `tools/ingest/{wikidata,wikidata-choose}.ts`, `tools/ingest/lib/wikidata-{build,pick}.ts`, `tests/wikidata.test.ts` | ours: the importer of chosen items (`contracts/wikidata.md`, section 0) |
+| `tools/ingest/lib/fixes.ts` | a name that is left out goes from every language of an item |
+| `tools/ingest/lib/gate.ts` | no search in the files for a number that leads to the record itself (a repair that upstream could use too: it made an import of 800 records from 111 files endless) |
 
 A repair that we carry over goes into the same file there and here, by hand.
 

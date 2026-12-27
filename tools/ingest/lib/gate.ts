@@ -799,7 +799,8 @@ export class Gate {
       if (rec.own || /^(?:media|source|period|area)$/.test(cls) || inner(this.run).shards.shardOf(id) === this.#shard) continue;
       // The files of the record itself must hold its identifiers.
       const files = [...new Set([...(opts.reads ?? []), ...(opts.lines?.flat() ?? [])])];
-      const ext = Object.fromEntries(Object.entries(rec.ext ?? {}).filter(([list, n]) => this.registry.lookup([`${list}:${n}`]) !== undefined).map(([list, n]) =>
+      // A number that leads to the record itself proves nothing, and to look for it would read every file again for every record.
+      const ext = Object.fromEntries(Object.entries(rec.ext ?? {}).filter(([list, n]) => { const has = this.registry.lookup([`${list}:${n}`]); return has !== undefined && has !== id; }).map(([list, n]) =>
         [list, { id: String(n), line: files.find((f) => f !== undefined && this.#proves(list, { id: String(n), line: f }, [rec.label]) === undefined) ?? '' }]));
       const other = this.join(`\`${id}\``, { name: rec.label, start: rec.start, end: rec.end, desc: rec.desc, ext }, [cls], id);
       if (!other) continue;
