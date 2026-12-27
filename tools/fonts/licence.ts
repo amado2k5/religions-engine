@@ -15,7 +15,8 @@ const QUOTED = /^["'“”‘’«»]([^"'“”‘’«»]+)["'“”‘’«»
  */
 export function reservedNames(licence: string): { names: string[]; unread?: string } {
   const names = new Set<string>();
-  const head = headOf(licence);
+  // The Greek Font Society writes its names between angle brackets: "with Reserved Font Name <GFS Didot>."
+  const head = headOf(licence).replace(/(Reserved\s+Font\s+Name\s+)<([^<>\n]+)>/gi, '$1"$2"');
   const quote = (from: number) => head.slice(from, from + 80).replace(/\s+/g, ' ').trim();
   const other = /\bRFNs?\b/.exec(head);
   if (other) return { names: [], unread: quote(other.index) };

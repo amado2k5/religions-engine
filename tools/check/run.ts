@@ -13,7 +13,7 @@ import { contrastCheck } from './contrast.ts';
 import { depictionCheck } from './depiction.ts';
 import { doclinks } from './doclinks.ts';
 import { encoding } from './encoding.ts';
-import { feastDaysCheck, insideCheck, passagesCheck, saidCheck, uncheckedCheck } from './faith.ts';
+import { feastDaysCheck, insideCheck, ownLayoutCheck, passagesCheck, saidCheck, uncheckedCheck } from './faith.ts';
 import { fingerprintCheck } from './fingerprint.ts';
 import { floorCheck, ledesCheck } from './floor.ts';
 import { fontsCheck } from './fonts.ts';
@@ -50,7 +50,7 @@ export const CHECKS: Record<CheckSet, Check[]> = {
     contrastCheck, fingerprintCheck, scriptsCheck, positionsCheck, floorCheck, ledesCheck, claimsCheck, classPathsCheck, registryCheck, ownVoiceCheck,
     framesCheck, secondReaderCheck, passagesCheck, feastDaysCheck, saidCheck, graphCheck],
   built: [...BUILT, insideCheck, uncheckedCheck, writtenBuiltCheck, paintedCheck, fontsCheck, searchCheck, textCheck],
-  launch: LAUNCH,
+  launch: [...LAUNCH, ownLayoutCheck],
 };
 
 /** Runs the checks of one set, or the named ones of it, and prints the result. Returns the exit code: 0 passed, 1 failed, 2 no such check. */

@@ -13,6 +13,10 @@
   { "kind": "header word", "value": "Stories", "museums": ["turkey", "egypt", "morocco"], "why": "A plain noun for a class: the English name of what stands behind the door. Egypt and Morocco use the same plain word, and a museum does not give up plain language to differ." },
   { "kind": "header word", "value": "Writing", "museums": ["iraq", "egypt"], "why": "The plain word for the subject. In Iraq it leads to the scripts of the tablets and of the pen, each at /script/<slug>/; the page behind the word is not Egypt's." },
   { "kind": "footer word", "value": "Open data", "museums": ["turkey", "syria", "indonesia", "pakistan", "yemen", "sudan", "algeria", "egypt", "morocco"], "why": "The name by which people look for the downloads of a site. A museum's own name for it would hide them." },
-  { "kind": "corners (control, panel, figure)", "value": "0 / 0 / 0", "museums": ["pakistan", "morocco"], "why": "A square corner is the lack of a rounding, not a chosen shape. Pakistan's controls and panels are known by their double rule, the ruled frame of a manuscript page." }
+  { "kind": "corners (control, panel, figure)", "value": "0 / 0 / 0", "museums": ["pakistan", "morocco"], "why": "A square corner is the lack of a rounding, not a chosen shape. Pakistan's controls and panels are known by their double rule, the ruled frame of a manuscript page." },
+  { "kind": "header word", "value": "Texts", "museums": ["christianity", "judaism"], "why": "The plain word for what stands behind the door. The two doors open differently: columns side by side in one, a middle axis in the other." },
+  { "kind": "header word", "value": "People", "museums": ["judaism", "egypt", "morocco"], "why": "A plain noun for a class: the English name of what stands behind the door." },
+  { "kind": "focus ring on the accent", "value": "#FFFFFF", "museums": ["christianity", "judaism", "hinduism", "buddhism"], "why": "White is the one ring that can be seen on each of the four dark accents. A ring is there to be seen; the ring on the ground is another colour in each museum." },
+  { "kind": "Arabic-script face", "value": "Noto Serif Ethiopic", "museums": ["christianity", "judaism"], "why": "The Ethiopic letters of a few names in each museum. Few open faces hold the script, and a script that is only named is no part of a look." }
  ]
 }

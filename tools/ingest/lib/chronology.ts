@@ -61,7 +61,7 @@ export function chapterForYear(y: number): Chapter | undefined {
   }
   // The chapters leave no year out. Should a later edit of schema/periods.json open a gap, the last year of a chapter
   // belongs to it, and the years after it to the next chapter.
-  return best ?? CHAPTERS.find((c) => c.end === y) ?? (y > CHAPTERS[0]!.start ? CHAPTERS.filter((c) => c.start > y).sort((a, b) => a.start - b.start)[0] : undefined);
+  return best ?? CHAPTERS.find((c) => c.end === y) ?? (CHAPTERS.length && y > CHAPTERS[0]!.start ? CHAPTERS.filter((c) => c.start > y).sort((a, b) => a.start - b.start)[0] : undefined);
 }
 
 const FIRST_DAY: Record<number, [month: number, day: number]> = PERIODS.first_days ?? {};

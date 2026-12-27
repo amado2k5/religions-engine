@@ -5,7 +5,7 @@ import { isAbsolute, join, normalize } from 'node:path';
 import { ROOT } from '../lib/paths.ts';
 import { hashOf, storedTexts, TEXTS, type Aligned, type Line, type Version } from '../lib/passages.ts';
 
-type Pick1 = { id: string; version: number; lic: string; source: string; /** The first and the last reference, when the store takes a part of the file. */ from?: string; to?: string; /** In the place of the address in the file, when that is not the one of the page that was read. */ url?: string };
+type Pick1 = { /** The language with its letters where the file names the language alone: "sa-Latn" for Sanskrit in Latin letters. */ lang?: string; id: string; version: number; lic: string; source: string; /** The first and the last reference, when the store takes a part of the file. */ from?: string; to?: string; /** In the place of the address in the file, when that is not the one of the page that was read. */ url?: string };
 export type Plan = { passages: { passage: string; file: string; system?: string; title?: string; versions: Pick1[]; aligned: Aligned[]; notes?: string[] }[] };
 type Raw = { title: string; reference_system: string; versions: { lang: string; dir: 'ltr' | 'rtl'; edition: string; translator?: string | null; licence: string; source_url: string; lines: Line[] }[] };
 
@@ -22,7 +22,7 @@ export function versionOf(raw: Raw, file: string, p: Pick1): Version {
   const at = (ref: string | undefined, or: number): number => { if (ref === undefined) return or; const i = v.lines.findIndex((l) => l[0] === ref); if (i < 0) throw new Error(`${file}: version ${p.version} has no passage ${ref}`); return i; };
   const lines = v.lines.slice(at(p.from, 0), at(p.to, v.lines.length - 1) + 1).map(([ref, words]): Line => [ref, words]);
   if (!lines.length) throw new Error(`${file}: no passage from ${p.from} to ${p.to}`);
-  return { v: 1, id: p.id, lang: v.lang, dir: v.dir, edition: v.edition, translator: v.translator ?? null, lic: p.lic, terms: v.licence, source: p.source, url: p.url ?? v.source_url, from: { file, version: p.version }, hash: hashOf(lines), lines };
+  return { v: 1, id: p.id, lang: p.lang ?? v.lang, dir: (v.dir as string) === 'ltr or vertical' ? 'ltr' : v.dir, edition: v.edition, translator: v.translator ?? null, lic: p.lic, terms: v.licence, source: p.source, url: p.url ?? v.source_url, from: { file, version: p.version }, hash: hashOf(lines), lines };
 }
 
 /** Writes the store from the harvest. */
