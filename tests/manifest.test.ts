@@ -164,7 +164,7 @@ test('a letter that lies over the edge of a block of the file is read whole', (t
 });
 
 // The real manifests grow while they are read: only what must always hold is asked. The files are not compared with the disk.
-for (const country of ['turkey', 'iraq']) {
+for (const country of ['christianity', 'judaism']) {
   const raw = `/Volumes/LaCie/${country}-museum-raw`;
   test(`the manifests of ${country} give every path once, sorted, and none that is withdrawn`, existsSync(join(raw, 'manifests')) ? {} : { skip: 'the harvest is not on this machine' }, () => {
     const { lines, withdrawn, counts } = readManifest(raw, { disk: false });

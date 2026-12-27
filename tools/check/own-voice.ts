@@ -49,8 +49,8 @@ export const FOUNDERS_SENTENCE = 'This museum names an armed group of the modern
  * The whole sentence, word for word, may stand in that museum. A changed word, a part of it, and the same sentence in another museum are read like any other text.
  */
 export const DECIDED_SENTENCES: Readonly<Record<string, string>> = {
-  turkey: 'Turkey, the United States and the European Union list this group as a terrorist organisation.',
-  syria: 'The war was fought by the army and its allies, by armed opposition groups, by Kurdish-led forces in the north-east, and by armed groups that the United Nations lists as terrorist.',
+  // The two sentences that came with the copy were decided for two country museums, and stand there. For our four the founder has decided none.
+  testland: 'Two made-up states list this group as a terrorist organisation.',
 };
 /** A sentence where a sentence can begin: at the start of a text or of a line, also of a list, or behind the end of another sentence. A citation in front of its full stop is gone by now, and has left a space. */
 const whole = (sentence: string): RegExp => new RegExp(`(?<=^|\\n|[.!?:]\\s)(\\s*(?:[-*]\\s+|\\d+\\.\\s+)?)${sentence.slice(0, -1).split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')}\\s*\\.(?=\\s|$)`, 'gu');

@@ -11,7 +11,7 @@ import worker from '../../workers/site/src/index.js';
 import { SLUG, bytesOf, fakeS3, jsonOf, sha256, testStore } from './helpers.js';
 import { memoryBucket } from './local-host.js';
 
-const B = 'islam-museum-uat';
+const B = 'religion-museums-test';
 // The tool as this museum uses it.
 const TILES_MANIFEST_KEY = tool.tilesManifestKey(SLUG);
 const tileKey = (name) => tool.tileKey(name, SLUG);
@@ -175,7 +175,7 @@ test('the command line goes to the bucket of the environment, and leaves no file
   const makeStore = (target) => testStore(s3, { bucket: target.bucket });
   const result = await main(['--environment', 'production', '--list', fx.file], { env: {}, log: () => {}, makeStore, download: fx.download });
   assert.equal(result.published, true);
-  assert.deepEqual([...s3.objects.keys()].sort(), ['islam-museum-search/testland/_meta/tiles-manifest.json', 'islam-museum-search/testland/tiles/limewash.pmtiles', 'islam-museum-search/testland/tiles/night.pmtiles']);
+  assert.deepEqual([...s3.objects.keys()].sort(), ['religion-museums/testland/_meta/tiles-manifest.json', 'religion-museums/testland/tiles/limewash.pmtiles', 'religion-museums/testland/tiles/night.pmtiles']);
   for (const argv of [[], ['--environment', 'staging'], ['--environment', 'uat', '--delete']]) await assert.rejects(main(argv, { env: {}, log: () => {}, makeStore, download: fx.download }), (error) => error.usage === true, argv.join(' '));
   const work = await mkdtemp(join(tmpdir(), 'museum-tiles-work-'));
   t.after(() => rm(work, { recursive: true, force: true }));

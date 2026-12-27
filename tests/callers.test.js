@@ -33,9 +33,9 @@ test('every museum gets the three callers, and each names only that museum', () 
 
 test('each caller calls a reusable workflow that exists in the engine and takes its inputs', () => {
   for (const [path, text] of Object.entries(checkCallers(slugs[0]))) {
-    const uses = text.match(/uses: amado2k5\/museum-engine\/(\.github\/workflows\/[a-z0-9-]+\.yml)@main\n/);
+    const uses = text.match(/uses: amado2k5\/religions-engine\/(\.github\/workflows\/[a-z0-9-]+\.yml)@main\n/);
     assert.ok(uses, `${path} calls no engine workflow`);
-    const reusable = readFileSync(join(ENGINE, uses[1]), 'utf8');
+    const reusable = readFileSync(join(ENGINE, 'docs', 'upstream', 'workflows', uses[1].split('/').pop()), 'utf8');
     assert.match(reusable, /\n {2}workflow_call:\n/, `${uses[1]} is not reusable`);
     const given = [...text.matchAll(/^ {6}([a-z_]+): /gm)].map((m) => m[1]);
     for (const input of given) assert.match(reusable, new RegExp(`\\n {6}${input}:\\n`), `${uses[1]} takes no input "${input}"`);
@@ -55,7 +55,7 @@ test('no two museums ask their databases in the same minute, and none in the min
 
 test('the reusable checks print no secret and ask for nothing the founder\'s token cannot do', () => {
   for (const file of ['neo4j-check.yml', 'keep-awake.yml', 'cloudflare-check.yml']) {
-    const text = readFileSync(join(ENGINE, '.github/workflows', file), 'utf8');
+    const text = readFileSync(join(ENGINE, 'docs', 'upstream', 'workflows', file), 'utf8');
     assert.ok(!/purge_cache|dns_records|\/purge\b/.test(text), `${file} asks for a purge or a DNS record`);
     assert.ok(!/echo\s+"?\$\{?(CF_TOKEN|CF_ACCOUNT|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|INDEXNOW|NEO4J_[A-Z]+)\}?"?\s*$/m.test(text), `${file} prints a secret`);
     assert.ok(!/\b(CREATE|MERGE|DELETE|SET|REMOVE|DROP)\b\s*[({]/.test(text), `${file} writes to the graph`);

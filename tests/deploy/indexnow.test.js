@@ -111,7 +111,7 @@ test('only the production host is ever announced, and only with a key', async ()
 
 test('each museum announces its own host and no other, and the test museum is never announced for real', async () => {
   const slugs = Object.keys(MUSEUMS).filter((slug) => slug !== SLUG);
-  assert.equal(slugs.length, 8);
+  assert.equal(slugs.length, 4);
   for (const slug of slugs) {
     const { send, requests } = fakeFetch();
     const own = `https://${slug}.islam.museum`;

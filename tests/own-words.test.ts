@@ -24,7 +24,7 @@ for (const [key, text] of Object.entries(english)) say(key, [...new Set(text.mat
 for (const [cls, rows] of Object.entries(read('schema/kinds.json').kinds as Record<string, object>)) for (const kind of Object.keys(rows)) { say(`kind.${cls}.${kind}`); say(`kind.${cls}.${kind}.plural`); }
 for (const id of Object.keys(read('schema/predicates.json').predicates)) { say(`relation.${id}`); say(`relation.${id}.in`); }
 for (const id of Object.keys(read('schema/licences.json').classes)) say(`licence.${id}`);
-for (const key of ['rec.fact.occupation', 'rec.fact.accession number', 'family.egypt']) say(key);
+for (const key of ['rec.fact.occupation', 'rec.fact.accession number', 'family.judaism']) say(key);
 writeFileSync(join(root, 'site', 'strings', 'en.json'), JSON.stringify(Object.fromEntries(mark)));
 writeFileSync(join(root, 'schema', 'classes.json'), JSON.stringify({ classes: Object.fromEntries(Object.keys(read('schema/classes.json').classes).map((c, i) => [c, { label: `§c${i}§`, plural: `§cc${i}§` }])) }));
 process.env.MUSEUM_ROOT = root;
@@ -115,11 +115,12 @@ test('a list, a picture, a hint of the search and the lines about the holdings h
   for (const id of ['media/one', 'media/veiled', 'media/hidden']) assert.deepEqual(left(String(figure(store, id))), [], id);
   for (const r of store.byId.values()) assert.deepEqual(left(hintOf(store, r)), [], r.id);
   assert.deepEqual(left(holdingsLine(store) + keepersLine(store).s), []);
-  assert.deepEqual(left(homeOf({ id: 'person/one', own: 'egypt' })!.name), []);
-  // Egypt is public, and a page of it gets a link only when the registry says so of the subject itself.
-  assert.equal(homeOf({ id: 'state/ayyubids', own: 'egypt' }, new Set())!.url, undefined);
-  assert.equal(homeOf({ id: 'state/ayyubids', own: 'egypt' }, new Set(['state/ayyubids']))!.url, 'https://egypt.islam.museum/state/ayyubids/');
-  assert.equal(homeOf({ id: 'state/ottoman-empire', own: 'turkey' }, new Set(['state/ottoman-empire']))!.url, undefined, 'the museum itself is not public');
+  const open = [{ slug: 'judaism', name: 'Judaism', url: 'https://judaism.islam.museum/' }];
+  assert.deepEqual(left(homeOf({ id: 'person/one', own: 'judaism' })!.name), []);
+  // Judaism is public here, and a page of it gets a link only when the registry says so of the subject itself.
+  assert.equal(homeOf({ id: 'state/ayyubids', own: 'judaism' }, new Set(), open)!.url, undefined);
+  assert.equal(homeOf({ id: 'state/ayyubids', own: 'judaism' }, new Set(['state/ayyubids']), open)!.url, 'https://judaism.islam.museum/state/ayyubids/');
+  assert.equal(homeOf({ id: 'state/ottoman-empire', own: 'christianity' }, new Set(['state/ottoman-empire']))!.url, undefined, 'the museum itself is not public');
   assert.deepEqual(left(plain('Текст. {cite:quran 12:21-29} Ещё. {cite:one v.3} {cite:one p.4}', new Notes()).s), []);
 });
 

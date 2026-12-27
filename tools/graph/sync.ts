@@ -193,7 +193,7 @@ export async function main(argv: string[], { env = process.env, log = console.lo
   if (no) return stop(no);
   const { version } = JSON.parse(readFileSync(join(ENGINE, 'package.json'), 'utf8')) as { version: string };
   try {
-    await sync(open(env), projection, schema, { stamp: own.environments.production.worker, engine: version, commit: a.commit!, at: a.at!, allowLargeDelete: Boolean(a['allow-large-delete']), log: say });
+    await sync(open(env), projection, schema, { stamp: own.stamp, engine: version, commit: a.commit!, at: a.at!, allowLargeDelete: Boolean(a['allow-large-delete']), log: say });
     return 0;
   } catch (error) {
     return stop(error instanceof Refused ? error.message : kindOf(error));

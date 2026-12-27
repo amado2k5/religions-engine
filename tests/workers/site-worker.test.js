@@ -226,7 +226,7 @@ test('no path reads a key outside testland/', async () => {
 });
 
 test('the folder of a sister museum in the same bucket, and the root of the bucket, are never read and never served', async () => {
-  for (const FOREIGN of ['turkey/', ...CLOSED_PREFIXES]) {
+  for (const FOREIGN of ['christianity/', ...CLOSED_PREFIXES]) {
   // The sister museum keeps the same layout in the same bucket, and other sites keep files at its root.
   const theirs = {
     [`${FOREIGN}site/index.html`]: 'the home page of the sister museum',
@@ -265,7 +265,7 @@ test('the folder of a sister museum in the same bucket, and the root of the buck
   // Every key that the rules can make begins with the folder of this museum.
   const at = layout(PREFIX);
   for (const key of Object.values(at)) assert.ok(key.startsWith(PREFIX), key);
-  for (const path of ['/', '/a/', '/a', '/a.json', '/media/a.avif', '/tiles/a.pmtiles', '/turkey/site/', '/../turkey/site/index.html']) {
+  for (const path of ['/', '/a/', '/a', '/a.json', '/media/a.avif', '/tiles/a.pmtiles', '/christianity/site/', '/../christianity/site/index.html']) {
     const found = resolve(path, at);
     if ('key' in found) assert.ok(found.key.startsWith(PREFIX) && !found.key.includes('..'), `${path} -> ${found.key}`);
   }
@@ -626,7 +626,7 @@ test('a Worker that does not know its museum serves nothing: 500, a plain messag
   const cases = [
     [{ PREFIX: undefined }, /PREFIX is not set/], [{ PREFIX: '' }, /PREFIX is not set/], [{ PREFIX: 'testland' }, /PREFIX is not the folder of a museum/],
     [{ PREFIX: '../' }, /PREFIX is not the folder/], ...CLOSED_PREFIXES.map((PREFIX) => [{ PREFIX, HOST: `${PREFIX.slice(0, -1)}.islam.museum` }, /does not serve/]),
-    [{ PREFIX: 'turkey/' }, /HOST and PREFIX name two museums/],
+    [{ PREFIX: 'christianity/' }, /HOST and PREFIX name two museums/],
   ];
   for (const [change, says] of cases) {
     const bucket = site(Object.fromEntries(CLOSED_PREFIXES.map((folder) => [`${folder}site/index.html`, 'theirs'])));
@@ -646,17 +646,17 @@ test('a Worker that does not know its museum serves nothing: 500, a plain messag
 });
 
 test('what the Worker remembers of one museum is never an answer of another', async () => {
-  const bucket = site({ 'turkey/site/404.html': 'the 404 page of turkey', 'turkey/_meta/redirects.json': '{"v":1,"map":{}}' });
-  const turkey = { SITE_BUCKET: bucket, PREFIX: 'turkey/', HOST: 'turkey.islam.museum', ROBOTS: 'allow' };
+  const bucket = site({ 'christianity/site/404.html': 'the 404 page of christianity', 'christianity/_meta/redirects.json': '{"v":1,"map":{}}' });
+  const christianity = { SITE_BUCKET: bucket, PREFIX: 'christianity/', HOST: 'christianity.islam.museum', ROBOTS: 'allow' };
   assert.equal((await ask(production(bucket), '/place/old-aldham/')).status, 301);
   assert.match(await (await ask(production(bucket), '/nothing/')).text(), /not here/);
-  assert.equal((await ask(turkey, '/place/old-aldham/')).status, 404);
-  assert.equal(await (await ask(turkey, '/nothing/')).text(), 'the 404 page of turkey');
+  assert.equal((await ask(christianity, '/place/old-aldham/')).status, 404);
+  assert.equal(await (await ask(christianity, '/nothing/')).text(), 'the 404 page of christianity');
   assert.match(await (await ask(production(bucket), '/nothing/')).text(), /not here/);
 });
 
 test('the source keeps its promises: no log, no cookie, no visitor data', () => {
-  for (const file of ['index.js', 'handler.js', 'route.js']) {
+  for (const file of ['index.js', 'handler.js', 'route.js', 'common.js', 'common-index.js']) {
     const source = readFileSync(new URL(`../../workers/site/src/${file}`, import.meta.url), 'utf8');
     const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /console\s*\./, `${file} logs`);

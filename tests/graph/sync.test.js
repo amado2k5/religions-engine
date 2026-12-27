@@ -103,13 +103,13 @@ test('a relationship of a type that the schema no longer has is removed', async 
 
 test('a database of another museum is refused before any write, and only "no" is said of it', async () => {
   const other = database();
-  await sync(other.client(), small(), PLAIN, options({ stamp: 'turkey-museum' }));
+  await sync(other.client(), small(), PLAIN, options({ stamp: 'christianity-museum' }));
   // One that holds records and no stamp cannot say whose it is.
   const nameless = database();
   nameless.foreign = 12;
   for (const fake of [other, nameless]) {
     const [from, before, lines] = [fake.sent.length, JSON.stringify([...fake.nodes, ...fake.meta]), []];
-    await assert.rejects(sync(fake.client(), small(), PLAIN, options({ log: (l) => lines.push(l) })), (e) => e instanceof Refused && !/turkey/.test(e.message));
+    await assert.rejects(sync(fake.client(), small(), PLAIN, options({ log: (l) => lines.push(l) })), (e) => e instanceof Refused && !/christianity/.test(e.message));
     assert.deepEqual(lines, ['the graph belongs to this museum: no']);
     assert.equal(writesOf(fake, from).length, 0);
     assert.equal(JSON.stringify([...fake.nodes, ...fake.meta]), before);
@@ -286,7 +286,7 @@ test('the command line: the least number, the time and the commit must be given'
 
 test('a run that writes happens in the workflow, on main, in the museum\'s own repository', async () => {
   assert.equal(notTheWorkflow(WORKFLOW, 'amado2k5/testland-museum'), null);
-  for (const wrong of [{ GITHUB_ACTIONS: undefined }, { GITHUB_EVENT_NAME: 'push' }, { GITHUB_REF: 'refs/heads/x' }, { GITHUB_REPOSITORY: 'amado2k5/museum-engine' }]) {
+  for (const wrong of [{ GITHUB_ACTIONS: undefined }, { GITHUB_EVENT_NAME: 'push' }, { GITHUB_REF: 'refs/heads/x' }, { GITHUB_REPOSITORY: 'amado2k5/religions-engine' }]) {
     const { code, text } = await command(WRITE, { env: { ...SECRET, ...WORKFLOW, ...wrong } });
     assert.equal(code, 1);
     assert.match(text, /::error::a sync that writes/);

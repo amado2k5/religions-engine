@@ -14,7 +14,7 @@ const list = schema<OwnVoice & { rule: string }>('own-voice');
 const of = (text: string, names: OwnVoice['names'] = []) => voiceFaults([{ file: 'f', what: 'w', text }], { ...list, names }).length;
 
 test('the list is the one of the editorial method, and it holds the sentence that it enforces', () => {
-  const method = readFileSync(join(ENGINE, 'docs', 'engineering', '08-editorial-method.md'), 'utf8').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+  const method = readFileSync(join(ENGINE, 'docs', 'upstream', 'engineering', '08-editorial-method.md'), 'utf8').replace(/\*\*/g, '').replace(/\s+/g, ' ');
   assert.ok(method.includes(list.rule), 'the sentence stands in section 5');
   assert.deepEqual(list.rule.replace(/^.*?: |\.$/g, '').split(', '), list.words);
 });
@@ -50,7 +50,7 @@ test('the check reads the strings, the chapters, the classes and the printed kin
 });
 
 test('the adjectives of feeling are those of the method, and fail as the words do', () => {
-  const method = readFileSync(join(ENGINE, 'docs', 'engineering', '08-editorial-method.md'), 'utf8').replace(/\s+/g, ' ');
+  const method = readFileSync(join(ENGINE, 'docs', 'upstream', 'engineering', '08-editorial-method.md'), 'utf8').replace(/\s+/g, ' ');
   assert.ok(method.includes(`No adjectives of feeling: ${list.feeling.join(', ')}.`));
   for (const w of list.feeling) assert.equal(of(`The ${w} days of 711`), 1, w);
 });
@@ -96,23 +96,21 @@ test('a record that the museum wrote itself of a subject of islam.museum is the 
 });
 
 test('a sentence that the founder decided for one museum may stand there, whole and word for word; a changed word, a part and another museum are refused', () => {
-  assert.deepEqual(DECIDED_SENTENCES, {
-    turkey: 'Turkey, the United States and the European Union list this group as a terrorist organisation.',
-    syria: 'The war was fought by the army and its allies, by armed opposition groups, by Kurdish-led forces in the north-east, and by armed groups that the United Nations lists as terrorist.',
-  });
+  // None of our four museums has such a sentence: only the test museum, so that the rule itself is tried.
+  assert.deepEqual(Object.keys(DECIDED_SENTENCES), ['testland']);
   const at = (slug: string, text: string) => voiceFaults([{ file: 'f', what: 'x', text }], list, slug).length;
   for (const [slug, sentence] of Object.entries(DECIDED_SENTENCES)) {
     const word = list.words.find((w) => new RegExp(`\\b${w}\\b`).test(sentence))!;
     assert.ok(word, slug);
-    for (const text of [sentence, `The first sentence. ${sentence} The next one.`, `- ${sentence}`, sentence.replace(' by ', '\nby '), ownWords(sentence.replace(/\.$/, ' {cite:test-book p.1}.'))]) assert.equal(at(slug, text), 0, text);
-    for (const other of ['turkey', 'syria', 'iraq', 'yemen', 'testland'].filter((s) => s !== slug)) assert.equal(at(other, sentence), 1, `${slug} in ${other}`);
+    for (const text of [sentence, `The first sentence. ${sentence} The next one.`, `- ${sentence}`, sentence.replace(' list ', '\nlist '), ownWords(sentence.replace(/\.$/, ' {cite:test-book p.1}.'))]) assert.equal(at(slug, text), 0, text);
+    for (const other of ['christianity', 'hinduism', 'judaism', 'buddhism', 'testland'].filter((s) => s !== slug)) assert.equal(at(other, sentence), 1, `${slug} in ${other}`);
     const without = sentence.split(' ').map((_, i, all) => all.filter((_w, n) => n !== i).join(' ')).filter((s) => new RegExp(`\\b${word}\\b`).test(s));
-    assert.ok(without.length > 10);
+    assert.ok(without.length > 8);
     for (const text of [...without, sentence.replace(/\.$/, ', it says.'), `They say that ${sentence}`, `${sentence} It is a ${word} group.`]) assert.equal(at(slug, text), 1, text);
     // On a framed page the same rule reads the same list.
     const voice = { words: list.words, feeling: list.feeling, names: [] };
     assert.deepEqual(wordFaults([{ what: 'the text', text: sentence }], { left_to_others: [] }, voice, slug), []);
-    assert.equal(wordFaults([{ what: 'the text', text: sentence }], { left_to_others: [] }, voice, 'iraq').length, 1);
+    assert.equal(wordFaults([{ what: 'the text', text: sentence }], { left_to_others: [] }, voice, 'judaism').length, 1);
   }
 });
 

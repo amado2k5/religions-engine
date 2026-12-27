@@ -9,12 +9,12 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { assertNoInstance, main, wranglerConfig } from '../../tools/deploy/wrangler-config.mjs';
+import { assertNoInstance, commonConfig, main, wranglerConfig } from '../../tools/deploy/wrangler-config.mjs';
 import { CLOSED_PREFIXES, MUSEUMS } from '../../tools/lib/config.mjs';
 import { MUSEUM, SLUG } from './helpers.js';
 
-const EIGHT = ['turkey', 'iraq', 'syria', 'indonesia', 'pakistan', 'yemen', 'sudan', 'algeria'];
-/** What the two older museums hold in the same account. No file of this engine may ever carry one of these. */
+const EIGHT = ['christianity', 'judaism', 'hinduism', 'buddhism'];
+/** What the older museums hold in the same account. No file of this engine may ever carry one of these. */
 const TAKEN = { namespaces: ['7311', '7312', '7321', '7322'], crons: ['23 4 * * *', '53 4 * * *'] };
 
 /** The values of a configuration file that a museum is known by, read without a TOML library. */
@@ -38,31 +38,21 @@ function factsOf(text) {
     ALLOWED_ORIGINS: variable('ALLOWED_ORIGINS'),
   };
 }
-const filesOf = (slug, environmentName) => Object.fromEntries(['site', 'graph'].map((worker) => [worker, wranglerConfig({ slug, environmentName, worker})]));
+const graphOf = (slug, environmentName) => wranglerConfig({ slug, environmentName, worker: 'graph' });
 
-test('the eight museums of the registry are the eight of this test', () => {
+test('the four museums of the registry are the four of this test', () => {
   assert.deepEqual(Object.keys(MUSEUMS).filter((slug) => slug !== SLUG), EIGHT);
 });
 
-test('every museum, both environments, both Workers: each value is the one of that museum', () => {
+test('every museum, both environments: each value of its graph Worker is the one of that museum', () => {
   for (const [i, slug] of EIGHT.entries()) {
-    const order = i + 3;
-    for (const [environmentName, suffix, host, bucket, robots, n, minute] of [
-      ['production', '', `${slug}.islam.museum`, 'islam-museum-search', 'allow', 1, 23],
-      ['uat', '-uat', `uat-${slug}.islam.museum`, 'islam-museum-uat', 'noindex', 2, 53],
+    const order = i + 21;
+    for (const [environmentName, suffix, host, n, minute] of [
+      ['production', '', `${slug}.islam.museum`, 1, 23],
+      ['uat', '-uat', `uat-${slug}.islam.museum`, 2, 53],
     ]) {
       const label = `${slug} ${environmentName}`;
-      const texts = filesOf(slug, environmentName);
-      const site = factsOf(texts.site);
-      assert.equal(site.name, `${slug}-museum${suffix}`, label);
-      assert.equal(site.route, host, label);
-      assert.equal(site.HOST, host, label);
-      assert.equal(site.bucket, bucket, label);
-      assert.equal(site.PREFIX, `${slug}/`, label);
-      assert.equal(site.ROBOTS, robots, label);
-      assert.equal(site.service, `${slug}-museum-graph${suffix}`, label);
-      assert.deepEqual([site.cron, site.namespace], [null, null], label);
-
+      const texts = { graph: graphOf(slug, environmentName) };
       const graph = factsOf(texts.graph);
       assert.equal(graph.name, `${slug}-museum-graph${suffix}`, label);
       assert.equal(graph.MUSEUM, `${slug}-museum`, label);
@@ -75,7 +65,7 @@ test('every museum, both environments, both Workers: each value is the one of th
       assert.deepEqual([graph.route, graph.bucket, graph.service], [null, null, null], label);
       assert.doesNotMatch(graph.lines, /^\s*(routes?|pattern)\s*=|custom_domain/m);
 
-      for (const [worker, facts] of [['site', site], ['graph', graph]]) {
+      for (const [worker, facts] of [['graph', graph]]) {
         // The file may lie anywhere: `main` is the whole path of the Worker in this engine.
         assert.ok(isAbsolute(facts.main) && facts.main.endsWith(`/workers/${worker}/src/index.js`) && existsSync(facts.main), facts.main);
         assert.match(facts.date, /^\d{4}-\d{2}-\d{2}$/);
@@ -100,17 +90,13 @@ test('no value repeats in the family, and none belongs to a museum with an engin
     seen.set(key, who);
   };
   for (const slug of EIGHT) {
-    const both = ['production', 'uat'].map((name) => [name, filesOf(slug, name)]);
+    const both = ['production', 'uat'].map((name) => [name, ({ graph: graphOf(slug, name) })]);
     for (const [name, texts] of both) {
       const who = `${slug} ${name}`;
-      const site = factsOf(texts.site);
       const graph = factsOf(texts.graph);
-      claim('Worker', site.name, who);
       claim('Worker', graph.name, who);
-      claim('host', site.route, who);
       claim('namespace', graph.namespace, who);
       claim('cron', graph.cron, who);
-      claim('folder and bucket', `${site.bucket}/${site.PREFIX}`, who);
       assert.ok(!TAKEN.namespaces.includes(graph.namespace), who);
       assert.ok(!TAKEN.crons.includes(graph.cron), who);
       // No file names another museum anywhere, comments included.
@@ -120,15 +106,22 @@ test('no value repeats in the family, and none belongs to a museum with an engin
     }
     claim('stamp', factsOf(both[0][1].graph).MUSEUM, slug);
   }
-  assert.equal(seen.size, 8 * (2 * 6 + 1));
+  assert.equal(seen.size, 4 * (2 * 3 + 1));
+});
+
+test('a configuration of the site Worker for one museum alone is refused: it would take the other three offline', () => {
+  for (const slug of EIGHT) for (const environmentName of ['production', 'uat']) assert.throws(() => wranglerConfig({ slug, environmentName, worker: 'site' }), /answered by the common Worker/);
+  // The test museum keeps the Worker of one museum, under a name that is not the real one.
+  const site = factsOf(wranglerConfig({ slug: SLUG, environmentName: 'production', worker: 'site' }));
+  assert.deepEqual([site.name, site.PREFIX, site.HOST], ['testland-museum', 'testland/', 'testland.islam.museum']);
 });
 
 test('egypt and morocco are refused, and so is every other name', () => {
-  for (const slug of ['egypt', 'morocco', 'atlantis', '', 'Turkey', '../egypt', 'constructor']) {
+  for (const slug of ['egypt', 'morocco', 'atlantis', '', 'Christianity', '../egypt', 'constructor']) {
     for (const worker of ['site', 'graph']) assert.throws(() => wranglerConfig({ slug, environmentName: 'uat', worker }), Error, `${slug} ${worker}`);
   }
-  assert.throws(() => wranglerConfig({ slug: 'turkey', environmentName: 'staging', worker: 'site' }), /--environment is production or uat/);
-  assert.throws(() => wranglerConfig({ slug: 'turkey', environmentName: 'uat', worker: 'other' }), /--worker is site or graph/);
+  assert.throws(() => wranglerConfig({ slug: 'christianity', environmentName: 'staging', worker: 'site' }), /--environment is production or uat/);
+  assert.throws(() => wranglerConfig({ slug: 'christianity', environmentName: 'uat', worker: 'other' }), /--worker is site or graph/);
 });
 
 test('the command: inside a museum, and never with a part of the address of a database', async (t) => {
@@ -138,7 +131,7 @@ test('the command: inside a museum, and never with a part of the address of a da
   const run = (...more) => main(['--environment', 'uat', '--worker', 'graph', '--out', out, ...more], { log: () => {} });
   run();
   assert.equal(factsOf(await readFile(out, 'utf8')).MUSEUM, `${SLUG}-museum`);
-  assert.throws(() => run('--country', 'turkey'), /they must agree/);
+  assert.throws(() => run('--country', 'christianity'), /they must agree/);
   assert.throws(() => run('--graph-instance', 'x'), Error);
   assert.throws(() => main(['--environment', 'uat', '--worker', 'graph']), /--out is needed/);
   // Decision E14: a museum.json that names an instance is refused, and the message does not repeat it.
@@ -155,8 +148,10 @@ test('the command writes the file for a museum named with --country, from the en
   const { MUSEUM_ROOT, ...env } = process.env;
   assert.equal(MUSEUM_ROOT, MUSEUM);
   const run = (...argv) => execFileSync(process.execPath, [tool, ...argv], { cwd: dir, env, encoding: 'utf8', stdio: 'pipe' });
-  assert.match(run('--country', 'yemen', '--environment', 'production', '--worker', 'site', '--out', 'site.toml'), /the site Worker of yemen, production/);
-  assert.equal(readFileSync(join(dir, 'site.toml'), 'utf8'), wranglerConfig({ slug: 'yemen', environmentName: 'production', worker: 'site' }));
-  assert.throws(() => run('--country', 'morocco', '--environment', 'production', '--worker', 'site', '--out', 'no.toml'), /serves no museum/);
+  assert.match(run('--country', 'hinduism', '--environment', 'production', '--worker', 'graph', '--out', 'graph.toml'), /the graph Worker of hinduism, production/);
+  assert.equal(readFileSync(join(dir, 'graph.toml'), 'utf8'), wranglerConfig({ slug: 'hinduism', environmentName: 'production', worker: 'graph' }));
+  assert.match(run('--environment', 'production', '--worker', 'common', '--out', 'common.toml'), /the common Worker of the four museums, production/);
+  assert.equal(readFileSync(join(dir, 'common.toml'), 'utf8'), commonConfig({ environmentName: 'production' }));
+  assert.throws(() => run('--country', 'morocco', '--environment', 'production', '--worker', 'graph', '--out', 'no.toml'), /serves no museum/);
   assert.equal(existsSync(join(dir, 'no.toml')), false);
 });

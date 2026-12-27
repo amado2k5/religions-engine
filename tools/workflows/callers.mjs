@@ -12,9 +12,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { MUSEUMS, OWNER, hosting } from '../lib/config.mjs';
+import { ENGINE_REPOSITORY, MUSEUMS, hosting } from '../lib/config.mjs';
 
-const ENGINE_REPOSITORY = `${OWNER}/museum-engine`;
 const MADE_BY = '# Written by the engine (tools/workflows/callers.mjs). Change the engine, not this file.';
 
 /** The minute and hour of a museum's daily question: twelve hours from its graph Worker's own heartbeat. */

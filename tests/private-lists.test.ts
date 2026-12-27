@@ -93,7 +93,7 @@ test('a list that is made up for the tests is no list for any museum but the tes
   t.after(() => rmSync(folder, { recursive: true }));
   for (const f of LIST_FILES) writeFileSync(join(folder, f), readFileSync(join(ENGINE, 'tests/fixtures/private', f)));
   assert.equal(readPrivateLists(folder, 'testland').removed.size, 1);
-  for (const slug of ['turkey', 'algeria']) assert.throws(() => readPrivateLists(folder, slug), /removed-biographies\.json is made up for the tests\. Nothing is imported/);
+  for (const slug of ['christianity', 'algeria']) assert.throws(() => readPrivateLists(folder, slug), /removed-biographies\.json is made up for the tests\. Nothing is imported/);
 });
 
 test('a number is found in every form, and a record is asked by its own number and by the item that it rests on', () => {

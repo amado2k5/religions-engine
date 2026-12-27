@@ -33,9 +33,11 @@ const TEST_MUSEUM = 'testland';
 const RELEASE = /^v\d+\.\d+\.\d+$/;
 const DESIGN = 'site/design.json';
 export const DESIGNS = join(ENGINE, 'registry', 'designs');
-/** The museums that came before the eight. */
-export const SISTERS = ['egypt', 'morocco'] as const;
-const isSister = (slug: string) => (SISTERS as readonly string[]).includes(slug);
+/** The country museums of the same zone. Their designs were copied with the engine, so that none of our four looks like one of them. */
+export const SISTERS = ['algeria', 'egypt', 'indonesia', 'iraq', 'morocco', 'pakistan', 'sudan', 'syria', 'turkey', 'yemen'] as const;
+/** The two among them whose designs were read from their repositories, and whose copies say of which commit they are. */
+export const FIRST = ['egypt', 'morocco'] as const;
+const isSister = (slug: string) => (FIRST as readonly string[]).includes(slug);
 /**
  * Two colours that are closer than this are near, in units of CIEDE2000. The lead set the numbers from the table of all pairs: a ground or a
  * second ground under 4 is hard to tell from the other on a whole page, and a link under 10 reads as the same hue in a line of text.
@@ -281,7 +283,8 @@ export function copyFault(own: unknown, copy: unknown, ref: string): string | un
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 /** The copies of the engine and the rulings. A copy that is missing or has a hole is a fault: nothing would be compared with it. */
-export function readRegistry(dir = DESIGNS): { designs: Record<string, DesignFile>; rulings: Ruling[]; faults: Problem[] } {
+export function readRegistry(dir = DESIGNS): { designs: Record<string, DesignFile>; rulings: Ruling[]; faults: Problem[]; waiting: string[] } {
+  const waiting: string[] = [];
   const designs: Record<string, DesignFile> = {};
   const faults: Problem[] = [];
   const read = (name: string, faultsOf: (v: unknown) => string[]): unknown => {
@@ -294,9 +297,13 @@ export function readRegistry(dir = DESIGNS): { designs: Record<string, DesignFil
     return wrong.length ? undefined : value;
   };
   const slugs = [...Object.keys(MUSEUMS).filter((s) => s !== TEST_MUSEUM), ...SISTERS];
-  for (const slug of slugs) { const d = read(`${slug}.json`, (v) => designFaults(v, slug)); if (d) designs[slug] = d as DesignFile; }
+  for (const slug of slugs) {
+    // One of our own museums that has not stated its design yet is named in the note of the check: nobody is compared with it.
+    if (slug in MUSEUMS && !existsSync(join(dir, `${slug}.json`))) { waiting.push(slug); continue; }
+    const d = read(`${slug}.json`, (v) => designFaults(v, slug)); if (d) designs[slug] = d as DesignFile;
+  }
   const list = read('rulings.json', (v) => rulingFaults(v, new Set(slugs))) as { rulings: Ruling[] } | undefined;
-  return { designs, rulings: list?.rulings ?? [], faults };
+  return { designs, rulings: list?.rulings ?? [], faults, waiting };
 }
 
 export const fingerprintCheck: Check = {
@@ -311,11 +318,11 @@ export const fingerprintCheck: Check = {
     const own = readJson(file);
     const holes = designFaults(own, slug);
     if (holes.length) return holes.map((message) => ({ file: DESIGN, message }));
-    const { designs, rulings, faults: broken } = readRegistry();
+    const { designs, rulings, faults: broken, waiting } = readRegistry();
     const { faults, ruled } = fingerprintFaults(slug, own as DesignFile, designs, rulings);
     const copy = join(DESIGNS, `${slug}.json`);
     const stale = copyFault(own, existsSync(copy) ? readJson(copy) : undefined, config().engine.ref);
-    fingerprintCheck.note = `${ruled} shared values stand by a ruling`;
+    fingerprintCheck.note = `${ruled} shared values stand by a ruling${waiting.some((s) => s !== slug) ? `; not compared, because the engine has no copy of the design yet: ${waiting.filter((s) => s !== slug).join(', ')}` : ''}`;
     // The copy of this museum is judged by `stale`, not by its form.
     return [...broken.filter((p) => !p.file.startsWith(`registry/designs/${slug}.json`)), ...[...faults, ...(stale ? [stale] : [])].map((message) => ({ file: DESIGN, message }))];
   },
@@ -326,7 +333,7 @@ export function copyDesign(say: (line: string) => void = console.log): number {
   const { slug } = country();
   if (slug === TEST_MUSEUM) { say('The test museum has no design of its own: nothing was copied.'); return 1; }
   if (process.env.MUSEUM_ENGINE_DEV !== '1') {
-    say(`The copy belongs into a working copy of the engine, from which it goes into a pull request. Link it (ln -s ../museum-engine .engine) and run: ${COPY_COMMAND}`);
+    say(`The copy belongs into a working copy of the engine, from which it goes into a pull request. Link it (ln -s ../religions-engine .engine) and run: ${COPY_COMMAND}`);
     return 1;
   }
   const text = readFileSync(join(ROOT, DESIGN), 'utf8');

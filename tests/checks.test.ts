@@ -7,7 +7,7 @@ import { builtStore, claimElements, claimProblems, claimValues, figureOf, holdin
 import { coloursIn, surfaceProblems, undeclaredColours, type Design } from '../tools/check/contrast.ts';
 import { candidates, missingFlags } from '../tools/check/depiction.ts';
 import { belowFloor, rawLede } from '../tools/check/floor.ts';
-import { classPathFaults, homeSlugs, pinFaults, readSubjects, registryCheck, registryFaults, registryLaunchCheck, sharedRows, subjectFaults, takenFromReference, workflowFaults } from '../tools/check/museum.ts';
+import { classPathFaults, homeSlugs, pinFaults, readSubjects, registryCheck, registryFaults, registryLaunchCheck, sharedRows, subjectFaults, takenFromReference, workflowFaults, REGISTER } from '../tools/check/museum.ts';
 import { heaps, knownFaults, positionFault, type Placed } from '../tools/check/positions.ts';
 import { CHECKS } from '../tools/check/run.ts';
 import { CALENDARS, dateProblem, officialFaults, sourceFaults } from '../tools/check/records.ts';
@@ -88,16 +88,16 @@ test('claims: the total of an age, of a crossing and of a holder has a name, and
 });
 
 test('the table of the shared subjects: the id, the home, whether the record is there, and what is missing', () => {
-  const subjects = [{ id: 'state/a', home: 'turkey', also: ['iraq'] }, { id: 'state/b', home: 'iraq', also: ['turkey'] }, { id: 'state/c', home: null, also: ['turkey', 'iraq'] }, { id: 'topic/d', home: 'im', also: ['iraq'] }, { id: 'state/e', home: 'syria', also: [] }] as unknown as Parameters<typeof sharedRows>[1];
-  const rows = (recs: object[]) => sharedRows(recs as Parameters<typeof sharedRows>[0], subjects, 'iraq').map((r) => [r.id, r.home, r.there, r.missing]);
+  const subjects = [{ id: 'state/a', home: 'christianity', also: ['judaism'] }, { id: 'state/b', home: 'judaism', also: ['christianity'] }, { id: 'state/c', home: null, also: ['christianity', 'judaism'] }, { id: 'topic/d', home: 'im', also: ['judaism'] }, { id: 'state/e', home: 'hinduism', also: [] }] as unknown as Parameters<typeof sharedRows>[1];
+  const rows = (recs: object[]) => sharedRows(recs as Parameters<typeof sharedRows>[0], subjects, 'judaism').map((r) => [r.id, r.home, r.there, r.missing]);
   assert.deepEqual(rows([]), [
-    ['state/a', 'turkey', false, 'the record, with "own": "turkey" and a "tie"'], ['state/b', 'this museum', false, 'the record, with no "own"'],
+    ['state/a', 'christianity', false, 'the record, with "own": "christianity" and a "tie"'], ['state/b', 'this museum', false, 'the record, with no "own"'],
     ['state/c', 'none', false, 'the record, with no "own"'], ['topic/d', 'im', false, 'the record, with "own": "im" and a "tie"'],
   ]);
-  const all = rows([{ id: 'state/a', own: 'turkey', tie: 'It ruled Mosul.' }, { id: 'state/b' }, { id: 'state/c' }, { id: 'topic/d', own: 'im' }, { id: 'state/other' }]);
+  const all = rows([{ id: 'state/a', own: 'christianity', tie: 'It ruled Mosul.' }, { id: 'state/b' }, { id: 'state/c' }, { id: 'topic/d', own: 'im' }, { id: 'state/other' }]);
   assert.deepEqual(all.map((r) => r[3]), ['nothing', 'nothing', 'nothing', 'the record has no "tie"']);
   assert.match(String(rows([{ id: 'state/a' }])[0]![3]), /own/, 'the key is missing');
-  assert.match(String(rows([{ id: 'state/b', own: 'turkey', tie: 'x' }])[1]![3]), /own/, 'the home carries no key');
+  assert.match(String(rows([{ id: 'state/b', own: 'christianity', tie: 'x' }])[1]![3]), /own/, 'the home carries no key');
 });
 
 test('positions: inside the map, the right way round', () => {
@@ -145,7 +145,7 @@ test('engine-pin: the checkout and every workflow follow the version of museum.j
   assert.match(pinFaults(pin, 'b'.repeat(40)).join(), /the engine is at b+/);
   assert.match(pinFaults(pin, undefined).join(), /no git checkout/);
   assert.match(pinFaults({ ref: 'v1.2.0' }, 'a'.repeat(40)).join(), /full commit/);
-  const flow = (ref: string) => `jobs:\n  build:\n    uses: amado2k5/museum-engine/.github/workflows/build.yml@${ref}\n`;
+  const flow = (ref: string) => `jobs:\n  build:\n    uses: amado2k5/religions-engine/.github/workflows/build.yml@${ref}\n`;
   for (const ref of [pin.ref, pin.sha]) assert.deepEqual(workflowFaults(flow(ref), pin), []);
   assert.deepEqual(workflowFaults(flow('main'), pin).map((x) => x.line), [3]);
   // The checks and the keep-awake job follow the main branch (decision E13).
@@ -179,28 +179,28 @@ test('class-paths: a museum keeps the class words of the engine in its addresses
 
 test('registry: a shared subject is written by its home museum', () => {
   const of = (recs: { id: string; own?: string }[], slug: string, more: { home?: string | null; also?: string[] } = {}) =>
-    registryFaults(recs, [{ id: 'person/shared', home: 'turkey', also: ['iraq'], ...more }], slug).faults.map((f) => f.message).join();
-  assert.equal(of([{ id: 'person/shared', own: 'turkey' }, { id: 'person/other' }], 'iraq'), '');
-  assert.match(of([{ id: 'person/shared' }], 'iraq'), /must carry own "turkey"/);
-  assert.equal(of([{ id: 'person/shared' }], 'turkey'), '');
-  assert.match(of([{ id: 'person/shared', own: 'iraq' }], 'turkey'), /home is this museum/);
+    registryFaults(recs, [{ id: 'person/shared', home: 'christianity', also: ['judaism'], ...more }], slug).faults.map((f) => f.message).join();
+  assert.equal(of([{ id: 'person/shared', own: 'christianity' }, { id: 'person/other' }], 'judaism'), '');
+  assert.match(of([{ id: 'person/shared' }], 'judaism'), /must carry own "christianity"/);
+  assert.equal(of([{ id: 'person/shared' }], 'christianity'), '');
+  assert.match(of([{ id: 'person/shared', own: 'judaism' }], 'christianity'), /home is this museum/);
   // A museum that the list does not name may leave the subject out.
-  assert.equal(of([], 'syria'), '');
+  assert.equal(of([], 'hinduism'), '');
   // Without a home, each museum tells the subject as its own.
-  assert.equal(of([{ id: 'person/shared' }], 'iraq', { home: null }), '');
-  assert.match(of([{ id: 'person/shared', own: 'im' }], 'iraq', { home: null }), /without a home/);
+  assert.equal(of([{ id: 'person/shared' }], 'judaism', { home: null }), '');
+  assert.match(of([{ id: 'person/shared', own: 'im' }], 'judaism', { home: null }), /without a home/);
 });
 
 test('registry: a record that is not written yet waits, whatever else the museum has of the class, and the launch asks for it', () => {
-  const subjects = [{ id: 'state/shared', home: 'turkey', also: ['iraq'] }, { id: 'state/no-home', home: null, also: ['iraq'] }];
+  const subjects = [{ id: 'state/shared', home: 'christianity', also: ['judaism'] }, { id: 'state/no-home', home: null, also: ['judaism'] }];
   const of = (slug: string, recs: { id: string; own?: string }[] = [{ id: 'state/other' }]) => { const { faults, waiting } = registryFaults(recs, subjects, slug); return { faults: faults.length, waiting: waiting.map((w) => w.message).join('\n') }; };
-  assert.equal(of('turkey').faults, 0);
-  assert.match(of('turkey').waiting, /^state\/shared .*home is this museum, and the museum has no record of it$/);
-  assert.equal(of('iraq').faults, 0);
-  assert.match(of('iraq').waiting, /^state\/shared .*no short record of it \(own "turkey"\)\nstate\/no-home .*no short record of it$/);
-  assert.deepEqual(of('syria'), { faults: 0, waiting: '' });
+  assert.equal(of('christianity').faults, 0);
+  assert.match(of('christianity').waiting, /^state\/shared .*home is this museum, and the museum has no record of it$/);
+  assert.equal(of('judaism').faults, 0);
+  assert.match(of('judaism').waiting, /^state\/shared .*no short record of it \(own "christianity"\)\nstate\/no-home .*no short record of it$/);
+  assert.deepEqual(of('hinduism'), { faults: 0, waiting: '' });
   // A record that is there and does not say whose it is stays a fault of `museum check`, and does not wait.
-  assert.deepEqual(of('iraq', [{ id: 'state/shared' }, { id: 'state/no-home' }]), { faults: 1, waiting: '' });
+  assert.deepEqual(of('judaism', [{ id: 'state/shared' }, { id: 'state/no-home' }]), { faults: 1, waiting: '' });
   assert.ok(CHECKS.sources.includes(registryCheck) && CHECKS.launch.includes(registryLaunchCheck));
 });
 
@@ -209,13 +209,17 @@ test('registry: a file that is missing, empty or of another form fails with a me
   assert.match(readSubjects(import.meta.filename).faults.join(), /is no JSON/);
   const classes = new Set(['state']);
   const faults = (file: unknown) => subjectFaults(file, classes, homeSlugs()).join('; ');
-  const good = { id: 'state/x', label: 'X', home: 'turkey', also: ['iraq', 'egypt'], why: 'Its city', wikidata: null, im: null, live: false };
+  const good = { id: 'state/x', label: 'X', home: 'christianity', also: ['judaism', 'hinduism'], why: 'Its city', wikidata: null, im: null, live: false };
   const one = (more: object) => faults({ live: [], subjects: [{ ...good, ...more }] });
   assert.equal(one({}), '');
-  for (const home of ['egypt', 'morocco', 'im', null]) assert.equal(one({ home, also: [] }), '');
+  for (const home of ['buddhism', 'im', null]) assert.equal(one({ home, also: [] }), '');
   for (const file of [null, [], 'x']) assert.match(faults(file), /one JSON object/);
   assert.match(faults({ live: [] }), /no list "subjects"/);
   assert.match(faults({ live: [], subjects: [] }), /is empty/);
+  assert.match(faults({ live: [], subjects: [], none: ' ' }), /is empty/);
+  assert.equal(faults({ live: [], subjects: [], none: 'nothing is shared yet' }), '');
+  assert.match(faults({ live: [], subjects: [good], none: 'nothing' }), /the list holds some/);
+  for (const country of ['egypt', 'turkey']) assert.match(one({ home: country }), /is no museum of the family/);
   assert.match(faults({ subjects: [good] }), /"live" must be a list/);
   assert.match(faults({ live: ['islam'], subjects: [good] }), /names "islam"/);
   assert.match(faults({ live: [], subjects: [good, good] }), /twice/);
@@ -226,31 +230,24 @@ test('registry: a file that is missing, empty or of another form fails with a me
   assert.match(one({ home: 'islam' }), /the home "islam" is no museum/);
   assert.match(one({ home: 'testland' }), /is no museum/);
   assert.match(one({ also: ['france'] }), /names "france"/);
-  assert.match(one({ also: ['turkey'] }), /names the home/);
+  assert.match(one({ also: ['christianity'] }), /names the home/);
   assert.match(one({ wikidata: 'Turkey' }), /"wikidata" must be null/);
   assert.match(faults({ live: [], subjects: [{ ...good, wikidata: 'Q1' }, { ...good, id: 'state/y', wikidata: 'Q1' }] }), /state\/y: "wikidata" is Q1, which state\/x has already/);
   assert.match(one({ live: 'yes' }), /"live" must be true or false/);
-  assert.match(one({ live: true }), /"live" is true, and its home "turkey" is not in the list/);
-  assert.equal(faults({ live: ['turkey'], subjects: [{ ...good, live: true }] }), '');
+  assert.match(one({ live: true }), /"live" is true, and its home "christianity" is not in the list/);
+  assert.equal(faults({ live: ['christianity'], subjects: [{ ...good, live: true }] }), '');
   const { why: _, ...without } = good;
   assert.match(faults({ live: [], subjects: [without] }), /"why" is missing/);
 });
 
 test('registry: the file of the engine is well formed, and the live museums are those of countries.json', () => {
-  const { subjects, faults } = readSubjects();
+  const { subjects, faults } = readSubjects(REGISTER);
   assert.deepEqual(faults, []);
-  assert.equal(subjects!.length, 142);
   const ids = subjects!.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, [...ids].sort());
   const read = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, '..', 'registry', name), 'utf8'));
   const { museums, sisters } = read('countries.json') as Record<string, { slug: string; live: boolean }[]>;
-  // Every identifier came from a tool, and the list of what came back with it says so.
-  const rows = readFileSync(join(import.meta.dirname, '..', 'registry', 'subjects.check.tsv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t'));
-  const came = new Map(rows.map(([id, q]) => [id, q || null]));
-  assert.equal(came.size, rows.length);
-  assert.deepEqual(subjects!.map((s) => [s.id, came.get(s.id)]), subjects!.map((s) => [s.id, s.wikidata]));
-  assert.equal(rows.length, subjects!.length);
   assert.deepEqual(read('subjects.json').live.sort(), [...museums!, ...sisters!].filter((m) => m.live).map((m) => m.slug).sort());
 });
 

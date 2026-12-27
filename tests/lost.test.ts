@@ -47,6 +47,6 @@ test('whatever check speaks of a record that is not there, the screen has the co
 test('a build that stops at a text of such a record says so without the name, and a shared subject of the engine is public', () => {
   assert.match(openText('museum build', 'content/en/story/a.md: the story names person/test-not-there, and the museum has no such record'), /^1 row\(s\) name what the museum does not hold/);
   assert.equal(openText('museum build', 'the page is too long'), 'the page is too long');
-  assert.equal(namesLost('event/partition-1947 is a shared subject, and the museum has no record of it'), false);
+  assert.equal(namesLost('topic/arabic-script is a shared subject, and the museum has no record of it'), false);
   assert.deepEqual(openLines('museum check a', []), []);
 });

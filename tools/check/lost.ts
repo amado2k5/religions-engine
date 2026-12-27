@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { lostLines, type LostRow } from '../ingest/lib/reports.ts';
-import { DATA, ENGINE, ROOT } from '../lib/paths.ts';
+import { DATA, ROOT, SUBJECTS_FILE } from '../lib/paths.ts';
 import { schema } from '../lib/schema.ts';
 import type { Problem } from './lib.ts';
 
@@ -39,8 +39,7 @@ function holdings(): { classes: Set<string>; ids: Set<string> } {
     if (line.includes('"aliases":[')) try { for (const a of (JSON.parse(line) as { aliases?: string[] }).aliases ?? []) ids.add(a); } catch { /* The check `schema` says that the line is no JSON. */ }
   }
   for (const f of list(join(ROOT, 'content', 'en', 'story'))) if (f.endsWith('.md')) ids.add(`story/${f.slice(0, -3)}`);
-  const shared = join(ENGINE, 'registry', 'subjects.json');
-  try { for (const s of (JSON.parse(readFileSync(shared, 'utf8')) as { subjects?: { id: string }[] }).subjects ?? []) ids.add(s.id); } catch { /* The check `registry` says what is wrong with it. */ }
+  try { for (const s of (JSON.parse(readFileSync(SUBJECTS_FILE, 'utf8')) as { subjects?: { id: string }[] }).subjects ?? []) ids.add(s.id); } catch { /* The check `registry` says what is wrong with it. */ }
   return held = { classes: new Set(Object.keys(schema('classes').classes as object)), ids };
 }
 /** Another list of checks begins: the records are read again. */

@@ -1,0 +1,15 @@
+{
+ "live": [],
+ "subjects": [
+  {
+   "id": "topic/arabic-script",
+   "label": "Arabic script and its hands",
+   "home": "im",
+   "also": [],
+   "why": "a subject of the tests",
+   "wikidata": null,
+   "im": null,
+   "live": false
+  }
+ ]
+}

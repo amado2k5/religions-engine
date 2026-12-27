@@ -84,7 +84,7 @@ const s3Error = (status, code) => xml(status, `<Error><Code>${code}</Code><Messa
  *   classA     how many of them R2 would bill as Class A
  *   failWhen   a function (op) -> status or 'network' or null, to make some requests fail
  */
-export function fakeS3({ buckets = ['islam-museum-uat', 'islam-museum-search'] } = {}) {
+export function fakeS3({ buckets = ['religion-museums-test', 'religion-museums'] } = {}) {
   const state = {
     objects: new Map(),
     ops: [],
@@ -208,7 +208,7 @@ export function tarOf(members) {
 export const TEST_ENDPOINT = 'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com';
 
 /** A store that talks to `s3` (a fakeS3). Retries do not wait. */
-export function testStore(s3, { bucket = 'islam-museum-uat', attempts = 3, ...storeOptions } = {}) {
+export function testStore(s3, { bucket = 'religion-museums-test', attempts = 3, ...storeOptions } = {}) {
   // The mark by which the store knows that no real bucket is behind this client (lib/store.mjs).
   const send = (request, init) => s3.fetch(request, init);
   send.inMemory = true;
@@ -217,7 +217,7 @@ export function testStore(s3, { bucket = 'islam-museum-uat', attempts = 3, ...st
 }
 
 /** The JSON of an object of the fake S3, or null. */
-export function jsonOf(s3, key, bucket = 'islam-museum-uat') {
+export function jsonOf(s3, key, bucket = 'religion-museums-test') {
   const found = s3.objects.get(`${bucket}/${key}`);
   return found ? JSON.parse(found.bytes.toString('utf8')) : null;
 }

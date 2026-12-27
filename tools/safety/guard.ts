@@ -8,7 +8,7 @@ import { inspect } from 'node:util';
 import { redact } from './blocked.ts';
 
 type Write = typeof process.stdout.write;
-const DONE = Symbol.for('museum-engine.output-guard');
+const DONE = Symbol.for('religions-engine.output-guard');
 
 /** Puts the redactor before the writer of a stream. Bytes that are no text (the reports of the test runner) pass as they are. */
 export function guard(stream: { write: Write; [DONE]?: true }): void {

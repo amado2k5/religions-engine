@@ -47,11 +47,11 @@ const INDEX = join(ROOT, 'derived', 'media');
 test('the publisher reads the pack index in git', async () => {
   // loadMediaIndex refuses a key that is not a plain key under the media folder of a museum, a pack that packs.json does not
   // list, and a key that comes twice.
-  const index = await loadMediaIndex(INDEX, 'turkey');
+  const index = await loadMediaIndex(INDEX, 'christianity');
   assert.ok(index.files.size > 0);
   const count = new Map();
   for (const [k, entry] of index.files) {
-    assert.equal(mediaKey(k, 'turkey'), `turkey/media/${k}`);
+    assert.equal(mediaKey(k, 'christianity'), `christianity/media/${k}`);
     count.set(entry.p, (count.get(entry.p) ?? 0) + 1);
   }
   for (const [name, pack] of index.packs) {

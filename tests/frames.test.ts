@@ -184,7 +184,7 @@ test('a painful record with a text of the museum needs a frame, and a copied one
   assert.deepEqual(base.needs_frame, { kinds: ['massacre', 'expulsion', 'famine', 'persecution'], flags: ['contested'] });
   for (const k of base.needs_frame.kinds) assert.ok(k in kinds, k);
   const rec = (id: string, more: object = {}) => ({ id, kind: 'battle', label: id, src: [], prov: { by: 'x', v: 1 }, ...more }) as Rec;
-  assert.ok(needsFrame(rec('event/a', { kind: 'famine' })) && needsFrame(rec('place/a', { flags: ['contested'] })) && needsFrame(rec('event/a', { kind: 'famine', own: 'turkey' })));
+  assert.ok(needsFrame(rec('event/a', { kind: 'famine' })) && needsFrame(rec('place/a', { flags: ['contested'] })) && needsFrame(rec('event/a', { kind: 'famine', own: 'christianity' })));
   assert.ok(!needsFrame(rec('event/a')) && !needsFrame(rec('event/a', { kind: 'famine', own: 'im' })));
   const of = (r: Rec, stories: ReturnType<typeof storyFile>[] = [], frames = {}, file = false) => [...unframedPages([r], stories, { ...base, frames }, () => file).keys()].sort();
   const famine = rec('event/a', { kind: 'famine' });

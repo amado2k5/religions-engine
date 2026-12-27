@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, '.engine');
-const FROM = process.env.MUSEUM_ENGINE_URL ?? 'https://github.com/amado2k5/museum-engine.git';
+const FROM = process.env.MUSEUM_ENGINE_URL ?? 'https://github.com/amado2k5/religions-engine.git';
 const stop = (message) => { console.error(message); process.exit(1); };
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 const present = lstatSync(DIR, { throwIfNoEntry: false });

@@ -23,7 +23,7 @@ const MISTAKES = { [SAYS.notConfigured]: 'one of the four NEO4J_ secrets is miss
 
 /** { code, line }: the exit code, and the one line to print. `line` never holds a value of `env` or of the database. */
 export async function graphStamp(slug, env, { fetch = globalThis.fetch } = {}) {
-  const own = hosting(slug).environments.production.worker;
+  const own = hosting(slug).stamp;
   let row;
   try {
     [row] = await connect(env, fetch).run(STAMP, {});

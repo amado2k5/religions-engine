@@ -31,30 +31,30 @@ test('the facts of a run: museum.json and the repository must be one museum', as
 
   const dir = await folder(t);
   const base = JSON.parse(await readFile(join(MUSEUM, 'museum.json'), 'utf8'));
-  await writeFile(join(dir, 'museum.json'), JSON.stringify({ ...base, country: { slug: 'yemen', name: 'Yemen', wikidata: MUSEUMS.yemen.wikidata, iso: MUSEUMS.yemen.iso } }));
+  await writeFile(join(dir, 'museum.json'), JSON.stringify({ ...base, country: { slug: 'hinduism', name: 'Hinduism', wikidata: MUSEUMS.hinduism.wikidata } }));
   process.env.MUSEUM_ROOT = dir;
   try {
     const { config } = await import('../../tools/lib/config.mjs');
     assert.equal(typeof config, 'function');
     const output = join(dir, 'output');
-    factsMain(['--repository', 'amado2k5/yemen-museum', '--country', 'yemen'], { env: { GITHUB_OUTPUT: output }, log: () => {} });
-    assert.equal(await readFile(output, 'utf8'), 'country=yemen\nupper=YEMEN\nhost=yemen.islam.museum\norigin=https://yemen.islam.museum\nuat_origin=https://uat-yemen.islam.museum\n');
-    assert.throws(() => factsMain(['--repository', 'amado2k5/sudan-museum'], { env: {}, log: () => {} }), /whose repository is amado2k5\/yemen-museum/);
-    assert.throws(() => factsMain(['--repository', 'amado2k5/yemen-museum', '--country', 'sudan'], { env: {}, log: () => {} }), /they must agree/);
+    factsMain(['--repository', 'amado2k5/hinduism-museum', '--country', 'hinduism'], { env: { GITHUB_OUTPUT: output }, log: () => {} });
+    assert.equal(await readFile(output, 'utf8'), 'country=hinduism\nupper=HINDUISM\nhost=hinduism.islam.museum\norigin=https://hinduism.islam.museum\nuat_origin=https://uat-hinduism.islam.museum\n');
+    assert.throws(() => factsMain(['--repository', 'amado2k5/buddhism-museum'], { env: {}, log: () => {} }), /whose repository is amado2k5\/hinduism-museum/);
+    assert.throws(() => factsMain(['--repository', 'amado2k5/hinduism-museum', '--country', 'buddhism'], { env: {}, log: () => {} }), /they must agree/);
   } finally {
     process.env.MUSEUM_ROOT = MUSEUM;
   }
 });
 
 test('a list of museums becomes a matrix, and one wrong name stops all of it', async (t) => {
-  assert.deepEqual(matrixOf('turkey, iraq'), [{ country: 'turkey', upper: 'TURKEY', repository: 'amado2k5/turkey-museum' }, { country: 'iraq', upper: 'IRAQ', repository: 'amado2k5/iraq-museum' }]);
-  assert.equal(matrixOf(EIGHT.join(',')).length, 8);
-  for (const bad of ['egypt', 'turkey,morocco', SLUG, 'Turkey', 'turkey;iraq', '../x', 'constructor', '$(id)']) assert.throws(() => matrixOf(bad), /not a museum of this engine/, bad);
+  assert.deepEqual(matrixOf('christianity, judaism'), [{ country: 'christianity', upper: 'CHRISTIANITY', repository: 'amado2k5/christianity-museum' }, { country: 'judaism', upper: 'JUDAISM', repository: 'amado2k5/judaism-museum' }]);
+  assert.equal(matrixOf(EIGHT.join(',')).length, 4);
+  for (const bad of ['egypt', 'christianity,morocco', SLUG, 'Christianity', 'christianity;judaism', '../x', 'constructor', '$(id)']) assert.throws(() => matrixOf(bad), /not a museum of this engine/, bad);
   for (const none of ['', ' , ', undefined]) assert.throws(() => matrixOf(none), /name at least one museum/);
-  assert.throws(() => matrixOf('turkey,iraq,turkey'), /named twice: turkey/);
+  assert.throws(() => matrixOf('christianity,judaism,christianity'), /named twice: christianity/);
   const output = join(await folder(t), 'output');
-  countriesMain(['--countries', 'syria'], { env: { GITHUB_OUTPUT: output }, log: () => {} });
-  assert.equal(await readFile(output, 'utf8'), 'matrix=[{"country":"syria","upper":"SYRIA","repository":"amado2k5/syria-museum"}]\n');
+  countriesMain(['--countries', 'hinduism'], { env: { GITHUB_OUTPUT: output }, log: () => {} });
+  assert.equal(await readFile(output, 'utf8'), 'matrix=[{"country":"hinduism","upper":"HINDUISM","repository":"amado2k5/hinduism-museum"}]\n');
 });
 
 test('a media file is found in every way that a page may name it', () => {
@@ -77,7 +77,7 @@ test('the media that no page names: plain keys and addresses, and nothing is tou
   await writeFile(join(index, 'files-00.jsonl'), `${JSON.stringify({ k: 'met/9-480.avif', h, n: 1, p: 'pack-0001.tar' })}\n`);
   const manifest = { v: 1, files: { 'met/1-960.avif': { h, n: 1 }, 'met/9-480.avif': { h, n: 1 }, 'hidden/7-960.avif': { h, n: 1 } } };
   const s3 = fakeS3();
-  s3.objects.set('islam-museum-uat/testland/_meta/media-manifest.json', { bytes: Buffer.from(JSON.stringify(manifest)), etag: '"x"' });
+  s3.objects.set('religion-museums-test/testland/_meta/media-manifest.json', { bytes: Buffer.from(JSON.stringify(manifest)), etag: '"x"' });
   const lines = [];
   const summary = join(index, 'summary.md');
   const out = join(index, 'out.tsv');

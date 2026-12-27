@@ -43,27 +43,27 @@ test('the pin changes, and nothing else in museum.json does', () => {
   assert.equal(repin(text, { ref: 'v0.2.0', sha: SHA }), text.replace('v0.1.0', 'v0.2.0').replace('"old"', `"${SHA}"`));
   assert.equal(JSON.parse(repin('{"engine":{"ref":"v0.1.0"}}', { ref: 'v0.2.0', sha: SHA })).engine.sha, SHA);
   assert.throws(() => repin('{"title":"x"}', { ref: 'v0.2.0', sha: SHA }), /no engine\.ref/);
-  const yaml = 'uses: amado2k5/museum-engine/.github/workflows/deploy.yml@v0.1.0 # note\n  - uses: actions/checkout@abc\n# uses: amado2k5/museum-engine/x@v0.1.0\n';
+  const yaml = 'uses: amado2k5/religions-engine/.github/workflows/deploy.yml@v0.1.0 # note\n  - uses: actions/checkout@abc\n# uses: amado2k5/religions-engine/x@v0.1.0\n';
   assert.equal(reuse(yaml, 'v0.2.0'), yaml.replace('deploy.yml@v0.1.0', 'deploy.yml@v0.2.0'));
   // A museum that was pinned to a commit, before the engine had a version, gets the version in every line.
   assert.equal(reuse(yaml.replace('deploy.yml@v0.1.0', `deploy.yml@${SHA}`), 'v0.2.0'), yaml.replace('deploy.yml@v0.1.0', 'deploy.yml@v0.2.0'));
   // A call that names anything else would stay behind without a word, so it stops the museum.
-  for (const other of ['@points-of-the-slices', '@1234567', '@v0.1', '']) assert.throws(() => reuse(`    uses: amado2k5/museum-engine/.github/workflows/deploy.yml${other}\n`, 'v0.2.0', 'deploy.yml'), /^Error: deploy\.yml: uses: .* would stay as it is/, other);
-  assert.throws(() => reuse('    uses: "amado2k5/museum-engine/.github/workflows/deploy.yml@v0.1.0"\n', 'v0.2.0'), /would stay/);
+  for (const other of ['@points-of-the-slices', '@1234567', '@v0.1', '']) assert.throws(() => reuse(`    uses: amado2k5/religions-engine/.github/workflows/deploy.yml${other}\n`, 'v0.2.0', 'deploy.yml'), /^Error: deploy\.yml: uses: .* would stay as it is/, other);
+  assert.throws(() => reuse('    uses: "amado2k5/religions-engine/.github/workflows/deploy.yml@v0.1.0"\n', 'v0.2.0'), /would stay/);
   // The read-only checks follow the engine's main and are not pinned.
-  const check = '    uses: amado2k5/museum-engine/.github/workflows/neo4j-check.yml@main\n';
+  const check = '    uses: amado2k5/religions-engine/.github/workflows/neo4j-check.yml@main\n';
   assert.equal(reuse(check, 'v0.2.0'), check);
 });
 
 test('a dry run prints the difference and changes nothing', (t) => {
   const root = scratch(t);
-  const { dir } = museum(root, 'turkey');
+  const { dir } = museum(root, 'christianity');
   const before = git(dir, 'rev-parse', 'HEAD');
   const lines = [];
-  const [result] = main(['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--countries', 'turkey', '--date', '2026-12-26'], { log: (line) => lines.push(line), gh: () => assert.fail('gh was called') });
+  const [result] = main(['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--countries', 'christianity', '--date', '2026-12-26'], { log: (line) => lines.push(line), gh: () => assert.fail('gh was called') });
   assert.deepEqual([result.state, result.detail], ['plan', '7 file(s) would change']);
   const text = lines.join('\n');
-  assert.match(text, /\+ {4}uses: amado2k5\/museum-engine\/\.github\/workflows\/deploy\.yml@v0\.2\.0/);
+  assert.match(text, /\+ {4}uses: amado2k5\/religions-engine\/\.github\/workflows\/deploy\.yml@v0\.2\.0/);
   assert.match(text, /\+\+\+ changelog\.d\/2026-12-26-engine-v0\.2\.0\.md/);
   assert.match(text, /A dry run: nothing was changed/);
   assert.equal(git(dir, 'rev-parse', 'HEAD'), before);
@@ -73,7 +73,7 @@ test('a dry run prints the difference and changes nothing', (t) => {
 
 test('a museum that was pinned to a commit moves to a version whole: the pin, every workflow and the tool that fetches the engine', (t) => {
   const root = scratch(t);
-  const { dir } = museum(root, 'syria');
+  const { dir } = museum(root, 'hinduism');
   const old = 'abcdef0123'.repeat(4);
   writeFileSync(join(dir, 'museum.json'), readFileSync(join(dir, 'museum.json'), 'utf8').replace('"v0.1.0", "sha": ""', `"${old}", "sha": "${old}"`));
   for (const f of ['deploy', 'validate']) { const at = join(dir, `.github/workflows/${f}.yml`); writeFileSync(at, readFileSync(at, 'utf8').replaceAll('@v0.1.0', `@${old}`)); }
@@ -81,7 +81,7 @@ test('a museum that was pinned to a commit moves to a version whole: the pin, ev
   writeFileSync(join(dir, 'tools/engine.mjs'), '// A copy that takes a commit too.\n');
   git(dir, 'add', '.');
   git(dir, 'commit', '--quiet', '-m', 'pinned to a commit');
-  main(['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--countries', 'syria', '--date', '2026-12-26', '--write'], { log: () => {} });
+  main(['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--countries', 'hinduism', '--date', '2026-12-26', '--write'], { log: () => {} });
   const at = (file) => git(dir, 'show', `engine-v0.2.0:${file}`);
   assert.deepEqual(JSON.parse(at('museum.json')).engine, { ref: 'v0.2.0', sha: SHA });
   for (const f of ['deploy', 'validate']) assert.ok(at(`.github/workflows/${f}.yml`).includes('@v0.2.0') && !at(`.github/workflows/${f}.yml`).includes(old), f);
@@ -90,63 +90,62 @@ test('a museum that was pinned to a commit moves to a version whole: the pin, ev
 
 test('a museum can be moved to a full commit, and one with a call that cannot be moved is not touched', (t) => {
   const root = scratch(t);
-  const [turkey, iraq] = [museum(root, 'turkey'), museum(root, 'iraq')];
-  const at = join(iraq.dir, '.github/workflows/media.yml');
+  const [christianity, judaism] = [museum(root, 'christianity'), museum(root, 'judaism')];
+  const at = join(judaism.dir, '.github/workflows/media.yml');
   writeFileSync(at, readFileSync(at, 'utf8').replace('@v0.1.0', '@some-branch'));
-  git(iraq.dir, 'commit', '--quiet', '-am', 'a branch');
-  const all = main(['--ref', SHA, '--repos', join(root, 'repos'), '--countries', 'turkey,iraq', '--date', '2026-12-26', '--write'], { log: () => {} });
-  const [one, other] = ['turkey', 'iraq'].map((slug) => all.find((r) => r.slug === slug));
+  git(judaism.dir, 'commit', '--quiet', '-am', 'a branch');
+  const all = main(['--ref', SHA, '--repos', join(root, 'repos'), '--countries', 'christianity,judaism', '--date', '2026-12-26', '--write'], { log: () => {} });
+  const [one, other] = ['christianity', 'judaism'].map((slug) => all.find((r) => r.slug === slug));
   assert.deepEqual([one.state, one.detail], ['committed', `branch engine-${SHA.slice(0, 7)}`]);
-  assert.deepEqual(JSON.parse(git(turkey.dir, 'show', `engine-${SHA.slice(0, 7)}:museum.json`)).engine, { ref: SHA, sha: SHA });
-  assert.ok(git(turkey.dir, 'show', `engine-${SHA.slice(0, 7)}:.github/workflows/deploy.yml`).includes(`@${SHA}`));
+  assert.deepEqual(JSON.parse(git(christianity.dir, 'show', `engine-${SHA.slice(0, 7)}:museum.json`)).engine, { ref: SHA, sha: SHA });
+  assert.ok(git(christianity.dir, 'show', `engine-${SHA.slice(0, 7)}:.github/workflows/deploy.yml`).includes(`@${SHA}`));
   assert.equal(other.state, 'failed');
   assert.match(other.detail, /media\.yml: uses: .*@some-branch would stay as it is/);
-  assert.deepEqual([git(iraq.dir, 'branch', '--list', 'engine-*'), git(iraq.dir, 'status', '--porcelain')], ['', '']);
+  assert.deepEqual([git(judaism.dir, 'branch', '--list', 'engine-*'), git(judaism.dir, 'status', '--porcelain')], ['', '']);
   assert.throws(() => main(['--ref', SHA, '--sha', '0'.repeat(40)], { log: () => {} }), (error) => error.usage === true);
 });
 
 test('--write commits on a branch and leaves the clone where it stood; --push pushes and opens one pull request', (t) => {
   const root = scratch(t);
-  const iraq = museum(root, 'iraq');
-  const syria = museum(root, 'syria');
+  const judaism = museum(root, 'judaism');
+  const hinduism = museum(root, 'hinduism');
   const args = (...more) => ['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--date', '2026-12-26', ...more];
-  const [written] = main(args('--countries', 'iraq', '--write'), { log: () => {}, gh: () => assert.fail('gh was called') });
-  assert.deepEqual([written.state, git(iraq.dir, 'rev-parse', '--abbrev-ref', 'HEAD')], ['committed', 'main']);
-  assert.equal(git(iraq.remote, 'branch', '--list', 'engine-*'), '');
-  assert.equal(JSON.parse(git(iraq.dir, 'show', 'engine-v0.2.0:museum.json')).engine.sha, SHA);
-  for (const file of ['deploy', 'deploy-uat', 'media', 'neo4j-sync', 'validate']) assert.match(git(iraq.dir, 'show', `engine-v0.2.0:.github/workflows/${file}.yml`), /museum-engine\/\S+@v0\.2\.0$/m);
-  assert.match(git(iraq.dir, 'show', 'engine-v0.2.0:changelog.d/2026-12-26-engine-v0.2.0.md'), /version v0\.2\.0 of the shared engine/);
+  const [written] = main(args('--countries', 'judaism', '--write'), { log: () => {}, gh: () => assert.fail('gh was called') });
+  assert.deepEqual([written.state, git(judaism.dir, 'rev-parse', '--abbrev-ref', 'HEAD')], ['committed', 'main']);
+  assert.equal(git(judaism.remote, 'branch', '--list', 'engine-*'), '');
+  assert.equal(JSON.parse(git(judaism.dir, 'show', 'engine-v0.2.0:museum.json')).engine.sha, SHA);
+  for (const file of ['deploy', 'deploy-uat', 'media', 'neo4j-sync', 'validate']) assert.match(git(judaism.dir, 'show', `engine-v0.2.0:.github/workflows/${file}.yml`), /religions-engine\/\S+@v0\.2\.0$/m);
+  assert.match(git(judaism.dir, 'show', 'engine-v0.2.0:changelog.d/2026-12-26-engine-v0.2.0.md'), /version v0\.2\.0 of the shared engine/);
 
   const calls = [];
-  const [opened] = main(args('--countries', 'syria', '--push', '--trailer', 'Co-Authored-By: Somebody <a@example.org>'), { log: () => {}, gh: (words, cwd) => { calls.push([words, cwd]); return 'https://example.org/pull/1'; } });
+  const [opened] = main(args('--countries', 'hinduism', '--push', '--trailer', 'Co-Authored-By: Somebody <a@example.org>'), { log: () => {}, gh: (words, cwd) => { calls.push([words, cwd]); return 'https://example.org/pull/1'; } });
   assert.deepEqual([opened.state, opened.detail], ['opened', 'https://example.org/pull/1']);
-  assert.equal(git(syria.remote, 'rev-parse', 'engine-v0.2.0'), git(syria.dir, 'rev-parse', 'engine-v0.2.0'));
-  assert.equal(git(syria.remote, 'rev-parse', 'main'), git(syria.dir, 'rev-parse', 'main'));
-  assert.match(git(syria.dir, 'log', '-1', '--format=%B', 'engine-v0.2.0'), /\n\nCo-Authored-By: Somebody <a@example\.org>$/);
+  assert.equal(git(hinduism.remote, 'rev-parse', 'engine-v0.2.0'), git(hinduism.dir, 'rev-parse', 'engine-v0.2.0'));
+  assert.equal(git(hinduism.remote, 'rev-parse', 'main'), git(hinduism.dir, 'rev-parse', 'main'));
+  assert.match(git(hinduism.dir, 'log', '-1', '--format=%B', 'engine-v0.2.0'), /\n\nCo-Authored-By: Somebody <a@example\.org>$/);
   assert.equal(calls.length, 1);
-  assert.deepEqual([calls[0][0].slice(0, 6), calls[0][1]], [['pr', 'create', '--base', 'main', '--head', 'engine-v0.2.0'], syria.dir]);
+  assert.deepEqual([calls[0][0].slice(0, 6), calls[0][1]], [['pr', 'create', '--base', 'main', '--head', 'engine-v0.2.0'], hinduism.dir]);
   // A second run finds the branch and makes no second one.
-  assert.match(main(args('--countries', 'syria', '--write'), { log: () => {} })[0].detail, /is there already/);
+  assert.match(main(args('--countries', 'hinduism', '--write'), { log: () => {} })[0].detail, /is there already/);
 });
 
 test('a museum that is not ready is left alone and named, and the others go on', (t) => {
   const root = scratch(t);
-  const turkey = museum(root, 'turkey');
-  museum(root, 'iraq', { json: false });
-  const yemen = museum(root, 'yemen');
-  const sudan = museum(root, 'sudan');
-  writeFileSync(join(turkey.dir, 'work.txt'), 'not committed');
-  writeFileSync(join(yemen.dir, 'museum.json'), readFileSync(join(turkey.dir, 'museum.json')));
+  const christianity = museum(root, 'christianity');
+  museum(root, 'judaism', { json: false });
+  const hinduism = museum(root, 'hinduism');
+  const buddhism = museum(root, 'buddhism');
+  writeFileSync(join(christianity.dir, 'work.txt'), 'not committed');
+  writeFileSync(join(hinduism.dir, 'museum.json'), readFileSync(join(christianity.dir, 'museum.json')));
   const results = main(['--ref', 'v0.2.0', '--sha', SHA, '--repos', join(root, 'repos'), '--write'], { log: () => {} });
   const say = Object.fromEntries(results.map((one) => [one.slug, `${one.state}: ${one.detail}`]));
-  assert.equal(results.length, 8);
-  assert.match(say.turkey, /^left: its working folder has changes/);
-  assert.match(say.iraq, /^left: it has no museum\.json yet/);
-  assert.match(say.yemen, /^left: its museum\.json is the museum "turkey"/);
-  assert.match(say.algeria, /^left: no clone here/);
-  assert.match(say.sudan, /^committed/);
-  assert.equal(readFileSync(join(turkey.dir, 'work.txt'), 'utf8'), 'not committed');
-  assert.equal(git(sudan.dir, 'status', '--porcelain'), '');
+  assert.equal(results.length, 4);
+  assert.match(say.christianity, /^left: its working folder has changes/);
+  assert.match(say.judaism, /^left: it has no museum\.json yet/);
+  assert.match(say.hinduism, /^left: its museum\.json is the museum "christianity"/);
+  assert.match(say.buddhism, /^committed/);
+  assert.equal(readFileSync(join(christianity.dir, 'work.txt'), 'utf8'), 'not committed');
+  assert.equal(git(buddhism.dir, 'status', '--porcelain'), '');
   for (const argv of [['--ref', 'main', '--sha', SHA], ['--ref', 'v1.0.0', '--sha', 'abc'], ['--ref', 'v1.0.0', '--sha', SHA, '--date', 'today']]) assert.throws(() => main(argv, { log: () => {} }), (error) => error.usage === true, argv.join(' '));
   assert.throws(() => main(['--ref', 'v1.0.0', '--sha', SHA, '--countries', 'egypt'], { log: () => {} }), /not a museum of this engine/);
 });

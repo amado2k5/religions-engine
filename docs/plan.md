@@ -61,9 +61,9 @@ museum, the work orders. **What it does not cover:** a deploy, an upload, a grap
 |---:|---|---|
 | 1 | The green light written down | done 27 Dec |
 | 1b | **First, at the founder's word of 27 December ("deploy to production the progress done so far then continue"):** the common Worker and a deploy that the founder starts (`common-worker/`, `docs/runbook.md`) | ready to start |
-| 2 | `museum-engine` copied once, unchanged, at its newest tag whose tests pass; `UPSTREAM.md` | |
-| 3 | The changes of `framework.md`, section 4: our four museums, two buckets, classes from the schema, calendars, names | |
-| 4 | The common Worker and its test: nothing of one museum under another's address | |
+| 2 | `museum-engine` copied once, unchanged, at its newest tag whose tests pass; `UPSTREAM.md` | done 27 Dec: v0.1.3, 778cf94 |
+| 3 | The changes of `framework.md`, section 4: our four museums, two buckets, classes from the schema, calendars, names | museums, buckets, names, private lists done 27 Dec; classes, calendars and graph next |
+| 4 | The common Worker and its test: nothing of one museum under another's address | written and tested in memory 27 Dec; not yet in Cloudflare's local runtime |
 | 5 | The new parts: text store, calendar tables, our checks | |
 | 6 | One thin slice of each museum | |
 | 7 | The work orders, the hand-off | |

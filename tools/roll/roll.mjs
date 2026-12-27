@@ -9,7 +9,7 @@
 //   --write   makes the branch engine-<ref> from the branch that is checked out, and commits there
 //   --push    does the same, pushes the branch and opens a pull request with `gh`. It never merges.
 // In each museum it changes the pin of museum.json (engine.ref and engine.sha), the version of every
-// `uses: amado2k5/museum-engine/…@v1.2.3` line, and adds changelog.d/<date>-engine-<ref>.md.
+// `uses: amado2k5/religions-engine/…@v1.2.3` line, and adds changelog.d/<date>-engine-<ref>.md.
 // It changes a line that names a full commit in the same way. A line of the engine that names anything else but `@main` stops the museum: nothing is written there.
 // `tools/engine.mjs` is the same file in every museum: a copy that differs is brought back to the engine's own.
 // A caller that follows `@main` (the read-only checks; tools/workflows/callers.mjs) names no version and stays as it is.
@@ -22,10 +22,10 @@ import { matrixOf } from '../deploy/countries.mjs';
 import { isMain, parseArgs } from '../deploy/lib/args.mjs';
 import { MUSEUMS } from '../lib/config.mjs';
 
-export const REPOS = '/Volumes/country-build/repos';
-const USES = /^(\s*(?:-\s+)?uses:\s*amado2k5\/museum-engine\/[^@\s]+@)(?:v\d+\.\d+\.\d+|[0-9a-f]{40})(?=\s|$)/gm;
+export const REPOS = '/Volumes/religions-build';
+const USES = /^(\s*(?:-\s+)?uses:\s*amado2k5\/religions-engine\/[^@\s]+@)(?:v\d+\.\d+\.\d+|[0-9a-f]{40})(?=\s|$)/gm;
 /** Every call of the engine, whatever it names; a comment is none. */
-const CALL = /^\s*(?:-\s+)?uses:\s*['"]?amado2k5\/museum-engine\/[^@\s'"]+@?([^\s'"#]*)/gm;
+const CALL = /^\s*(?:-\s+)?uses:\s*['"]?amado2k5\/religions-engine\/[^@\s'"]+@?([^\s'"#]*)/gm;
 const VERSION = /^v\d+\.\d+\.\d+$/, COMMIT = /^[0-9a-f]{40}$/;
 /** The version as a branch and a sentence name it: a commit by its first digits. */
 const short = (ref) => (COMMIT.test(ref) ? ref.slice(0, 7) : ref);

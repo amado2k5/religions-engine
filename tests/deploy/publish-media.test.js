@@ -13,7 +13,7 @@ import { MEDIA_INDEX, main, makeMediaPlan } from '../../tools/deploy/publish-med
 import { hosting } from '../../tools/lib/config.mjs';
 import { SLUG, bytesOf, fakeS3, jsonOf, sha256, tarOf, testStore, writeTree } from './helpers.js';
 
-const B = 'islam-museum-uat';
+const B = 'religion-museums-test';
 // The tool as this museum uses it: its slug, its release, and the number that the tool has no default for.
 const MEDIA_MANIFEST_KEY = tool.mediaManifestKey(SLUG);
 const { repository, mediaRelease } = hosting(SLUG);
@@ -434,8 +434,8 @@ test('the command line reads derived/media by default and goes to the bucket of 
   const makeStore = (target) => testStore(s3, { bucket: target.bucket });
   const result = await main(['--environment', 'production', '--index', fx.index, '--max-writes', '100'], { env: {}, log: () => {}, makeStore, download: fx.download, whyNot: () => undefined });
   assert.equal(result.published, true);
-  assert.ok(s3.objects.has('islam-museum-search/testland/media/met/1-960.avif'));
-  assert.ok(![...s3.objects.keys()].some((key) => key.startsWith('islam-museum-uat/')));
+  assert.ok(s3.objects.has('religion-museums/testland/media/met/1-960.avif'));
+  assert.ok(![...s3.objects.keys()].some((key) => key.startsWith('religion-museums-test/')));
   for (const argv of [[], ['--environment', 'staging'], ['--environment', 'uat', '--delete'], ['--environment', 'uat', '--max-writes', 'x', '--index', fx.index]]) {
     await assert.rejects(main(argv, { env: {}, log: () => {}, makeStore, download: fx.download }), (error) => error.usage === true, argv.join(' '));
   }

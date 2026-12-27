@@ -34,16 +34,16 @@ test('a key outside the folder of the museum is refused', () => {
 });
 
 test('a plain key inside the folder passes, for every museum', () => {
-  assert.equal(EIGHT.length, 8);
+  assert.equal(EIGHT.length, 4);
   assert.deepEqual([...FOLDERS], ['site', 'media', 'tiles', '_meta']);
   for (const slug of [...EIGHT, SLUG]) for (const rest of PLAIN) assert.equal(assertKey(`${slug}/${rest}`, slug), `${slug}/${rest}`);
 });
 
 test('no museum may touch the folder of another, a closed folder, or the root of the bucket', () => {
-  assert.deepEqual([...CLOSED_PREFIXES], ['egypt/', 'morocco/']);
+  assert.deepEqual([...CLOSED_PREFIXES], ['egypt/', 'morocco/', 'turkey/', 'iraq/', 'syria/', 'indonesia/', 'pakistan/', 'yemen/', 'sudan/', 'algeria/']);
   for (const slug of EIGHT) {
     const others = [...EIGHT.filter((other) => other !== slug).map((other) => `${other}/`), `${SLUG}/`, ...CLOSED_PREFIXES, ''];
-    assert.equal(others.length, 11);
+    assert.equal(others.length, 15);
     for (const folder of others) {
       for (const rest of PLAIN) {
         assert.throws(() => assertKey(`${folder}${rest}`, slug), /refusing to touch/, `${slug} -> ${folder}${rest}`);
@@ -57,14 +57,14 @@ test('a closed folder is refused by name, even when it is asked for as the museu
   for (const closed of CLOSED_PREFIXES) {
     const slug = closed.slice(0, -1);
     assert.throws(() => assertKey(`${closed}site/index.html`, slug), new RegExp(`the folder ${closed} belongs to a museum with an engine of its own`));
-    assert.throws(() => assertKey(`${closed}site/index.html`, 'turkey'), new RegExp(`the folder ${closed} belongs to a museum with an engine of its own`));
+    assert.throws(() => assertKey(`${closed}site/index.html`, 'christianity'), new RegExp(`the folder ${closed} belongs to a museum with an engine of its own`));
     assert.throws(() => hosting(slug), /serves no museum|sister museum/);
     assert.throws(() => museumOf(slug, tmpdir()), Error);
     assert.throws(() => keysOf(slug), Error);
     assert.throws(() => testStore(fakeS3(), { slug }), Error);
   }
   for (const slug of [undefined, null, '', 'atlantis', '../egypt', '__proto__', 'constructor']) {
-    assert.throws(() => assertKey('turkey/site/index.html', slug), Error, String(slug));
+    assert.throws(() => assertKey('christianity/site/index.html', slug), Error, String(slug));
     assert.throws(() => assertKey(`${slug}/site/index.html`, slug), Error, String(slug));
     assert.throws(() => hosting(slug), /serves no museum/, String(slug));
   }
@@ -74,7 +74,7 @@ test('a closed folder is refused by name, even when it is asked for as the museu
 function sharedBucket() {
   const s3 = fakeS3();
   const theirs = [...EIGHT.map((slug) => `${slug}/`), ...CLOSED_PREFIXES].flatMap((folder) => [`${folder}site/index.html`, `${folder}_meta/manifest.json`, `${folder}media/met/1-960.avif`]).concat('index.html');
-  for (const key of theirs) s3.objects.set(`islam-museum-uat/${key}`, { bytes: Buffer.from(`bytes of ${key}`), contentType: 'text/plain', cacheControl: null, etag: '"x"' });
+  for (const key of theirs) s3.objects.set(`religion-museums-test/${key}`, { bytes: Buffer.from(`bytes of ${key}`), contentType: 'text/plain', cacheControl: null, etag: '"x"' });
   return { s3, theirs };
 }
 
@@ -90,7 +90,7 @@ test('the store of a museum makes no request for a key of another: not a read, a
     }
   }
   assert.deepEqual(s3.ops, []);
-  for (const key of theirs) assert.equal(s3.objects.get(`islam-museum-uat/${key}`).bytes.toString(), `bytes of ${key}`, key);
+  for (const key of theirs) assert.equal(s3.objects.get(`religion-museums-test/${key}`).bytes.toString(), `bytes of ${key}`, key);
 });
 
 test('the three publishers and their deletes stay inside the folder of the museum that the store was made for', async (t) => {
@@ -104,40 +104,40 @@ test('the three publishers and their deletes stay inside the folder of the museu
     const { s3, theirs } = sharedBucket();
     const before = theirs.filter((key) => !key.startsWith(`${slug}/`));
     // The manifest in the bucket is this museum's: it has a page that the build no longer has, so the run deletes too.
-    s3.objects.set(`islam-museum-uat/${slug}/_meta/manifest.json`, { bytes: Buffer.from(JSON.stringify({ v: 1, deploy: 'd1', files: { 'gone/index.html': { h: 'a'.repeat(64), n: 1 } } })), etag: '"x"' });
+    s3.objects.set(`religion-museums-test/${slug}/_meta/manifest.json`, { bytes: Buffer.from(JSON.stringify({ v: 1, deploy: 'd1', files: { 'gone/index.html': { h: 'a'.repeat(64), n: 1 } } })), etag: '"x"' });
     await publish({ store: testStore(s3, { slug }), dir: fx.dist, maxWrites: 1000, minPages: 1, allowDeletes: true, ...quiet });
     const index = { packs: new Map(), files: new Map() };
     await publishMedia({ store: testStore(s3, { slug }), index, download: async () => assert.fail('nothing to download'), whyNot: () => undefined, maxWrites: 10, ...quiet });
     await assert.rejects(publishTiles({ store: testStore(s3, { slug }), archives: [{ name: '../../egypt/tiles/x.pmtiles', sha256: 'a'.repeat(64), bytes: 1 }], download: async () => {}, log: () => {} }), /refusing/);
     assert.ok(s3.ops.some((op) => op.op === 'delete' && op.key === `${slug}/site/gone/index.html`));
     for (const op of s3.ops) assert.ok(op.key.startsWith(`${slug}/`), `${slug}: ${op.op} ${op.key}`);
-    for (const key of before) assert.equal(s3.objects.get(`islam-museum-uat/${key}`).bytes.toString(), `bytes of ${key}`, key);
+    for (const key of before) assert.equal(s3.objects.get(`religion-museums-test/${key}`).bytes.toString(), `bytes of ${key}`, key);
   }
 });
 
 test('the test museum has no place in a real bucket', async () => {
   assert.equal(TEST_MUSEUM, SLUG);
-  const real = (send) => createS3({ endpoint: TEST_ENDPOINT, bucket: 'islam-museum-uat', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', ...(send ? { fetch: send } : {}) });
+  const real = (send) => createS3({ endpoint: TEST_ENDPOINT, bucket: 'religion-museums-test', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', ...(send ? { fetch: send } : {}) });
   let asked = 0;
   // A client with the network of this machine, and one with a `fetch` that does not say that it is memory.
   for (const client of [real(), real(async () => { asked += 1; return new Response(null); })]) {
     assert.throws(() => createStore(client, { slug: SLUG }), /refusing to publish testland: the test museum has no place in a real bucket/);
-    assert.equal(createStore(client, { slug: 'turkey' }).slug, 'turkey');
+    assert.equal(createStore(client, { slug: 'christianity' }).slug, 'christianity');
   }
   assert.equal(asked, 0);
   assert.equal(testStore(fakeS3()).slug, SLUG);
 });
 
 test('only the two shared buckets are accepted', () => {
-  assert.deepEqual([...BUCKETS].sort(), ['islam-museum-search', 'islam-museum-uat']);
+  assert.deepEqual([...BUCKETS].sort(), ['religion-museums', 'religion-museums-test']);
   for (const bucket of BUCKETS) assert.equal(assertBucket(bucket), bucket);
-  for (const bucket of ['islam-museum', 'islam-museum-search-2', 'islam-museum-uat/', 'ISLAM-MUSEUM-UAT', '', undefined, null]) assert.throws(() => assertBucket(bucket), /refusing the bucket/, String(bucket));
+  for (const bucket of ['islam-museum', 'religion-museums-2', 'religion-museums-test/', 'ISLAM-MUSEUM-UAT', '', undefined, null]) assert.throws(() => assertBucket(bucket), /refusing the bucket/, String(bucket));
   assert.throws(() => testStore(fakeS3(), { bucket: 'islam-museum' }), /refusing the bucket/);
 });
 
 test('an environment is production or uat, by exact name', () => {
-  assert.equal(environment('production', SLUG).bucket, 'islam-museum-search');
-  assert.equal(environment('uat', SLUG).bucket, 'islam-museum-uat');
+  assert.equal(environment('production', SLUG).bucket, 'religion-museums');
+  assert.equal(environment('uat', SLUG).bucket, 'religion-museums-test');
   for (const name of ['prod', 'Production', '', 'toString', '__proto__', 'constructor']) assert.throws(() => environment(name, SLUG), /unknown environment/, name);
 });
 
@@ -147,16 +147,16 @@ test('the museum of a run: museum.json, or --country, and the two must agree', a
   // Inside a museum (MUSEUM_ROOT names the fixture).
   assert.deepEqual([museumOf().slug, museumOf().config.country.name], [SLUG, 'Testland']);
   assert.equal(museumOf(SLUG).slug, SLUG);
-  assert.throws(() => museumOf('turkey'), (error) => error.usage === true && /--country says "turkey", and .*museum\.json is the museum "testland": they must agree/.test(error.message));
+  assert.throws(() => museumOf('christianity'), (error) => error.usage === true && /--country says "christianity", and .*museum\.json is the museum "testland": they must agree/.test(error.message));
   // From the engine, for a museum that is not at hand.
   delete process.env.MUSEUM_ROOT;
   try {
-    assert.deepEqual(museumOf('turkey', dir), { slug: 'turkey', root: null, config: null });
+    assert.deepEqual(museumOf('christianity', dir), { slug: 'christianity', root: null, config: null });
     assert.throws(() => museumOf(undefined, dir), (error) => error.usage === true && /which museum\?/.test(error.message));
     assert.throws(() => museumOf('atlantis', dir), /serves no museum/);
     // The folder that the tool stands in counts too, from the folder upward.
     assert.equal(museumOf(undefined, join(MUSEUM, 'site')).slug, SLUG);
-    assert.throws(() => museumOf('turkey', join(MUSEUM, 'site')), /they must agree/);
+    assert.throws(() => museumOf('christianity', join(MUSEUM, 'site')), /they must agree/);
     // A museum.json that is no museum of the engine is refused.
     await writeFile(join(dir, 'museum.json'), JSON.stringify({ country: { slug: 'egypt', name: 'Egypt', wikidata: 'Q79', iso: 'EG' } }));
     assert.throws(() => museumOf(undefined, dir), /serves no museum/);
@@ -170,7 +170,7 @@ test('a number of the museum comes from the command line or from its floors, and
   assert.equal(numberOf(7, 'min_pages', museum), 7);
   assert.equal(numberOf(0, 'min_pages', museum), 0);
   assert.equal(numberOf(undefined, 'min_pages', museum), 5);
-  assert.equal(numberOf(undefined, 'min_pages', { slug: 'turkey', config: null }), null);
+  assert.equal(numberOf(undefined, 'min_pages', { slug: 'christianity', config: null }), null);
   assert.equal(numberOf(undefined, 'unheard_of', museum), null);
   for (const value of ['5', -1, 1.5]) assert.throws(() => numberOf(undefined, 'min_pages', { slug: 'x', config: { floors: { min_pages: value } } }), /floors\.min_pages must be a whole number/);
   // A run without its number stops, and says which number and where it belongs.

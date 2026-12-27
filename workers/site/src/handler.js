@@ -40,50 +40,50 @@ export const EDGE_MARK = 'x-museum-object';
  */
 export const EDGE_TIME = 'x-museum-kept';
 
-let redirects = { at: 0, map: null, read: false };
-let notFoundPage = { at: 0, bytes: null, read: false };
-const sizes = new Map();
-// The museum that the memory above is about. One Worker has one museum; a test or the local server may have several.
-let rememberedPrefix = null;
+// One Worker answers for several museums, and their requests overlap. So each museum has a memory of its own, by its folder:
+// with one memory for all, a table that was being read for one museum could be kept for the next one that asks.
+const memories = new Map();
+const memoryOf = (prefix) => {
+  if (!memories.has(prefix)) memories.set(prefix, { redirects: { at: 0, map: null, read: false }, notFoundPage: { at: 0, bytes: null, read: false }, sizes: new Map() });
+  return memories.get(prefix);
+};
 
 /** For tests and for the local server: forget everything remembered between requests. */
 export function forget() {
-  redirects = { at: 0, map: null, read: false };
-  notFoundPage = { at: 0, bytes: null, read: false };
-  sizes.clear();
+  memories.clear();
 }
 
 /** The table of former addresses. A table already in hand is never replaced by a damaged one. */
-async function redirectTable(bucket, at, now) {
-  if (redirects.read && now - redirects.at < MEMORY_MS) return redirects.map;
+async function redirectTable(mem, bucket, at, now) {
+  if (mem.redirects.read && now - mem.redirects.at < MEMORY_MS) return mem.redirects.map;
   try {
     const object = await bucket.get(at.redirects);
     // No table in the bucket means no former address. A table that cannot be parsed keeps the one before it.
     const map = object ? parseRedirects(await object.text()) : new Map();
-    redirects = map ? { at: now, map, read: true } : { ...redirects, at: now - MEMORY_MS + RETRY_MS, read: true };
+    mem.redirects = map ? { at: now, map, read: true } : { ...mem.redirects, at: now - MEMORY_MS + RETRY_MS, read: true };
   } catch {
-    redirects = { ...redirects, at: now - MEMORY_MS + RETRY_MS, read: true };
+    mem.redirects = { ...mem.redirects, at: now - MEMORY_MS + RETRY_MS, read: true };
   }
-  return redirects.map;
+  return mem.redirects.map;
 }
 
 /** The built page for an address that is not there, or null when the build has none. */
-async function notFoundBytes(bucket, at, now) {
-  if (notFoundPage.read && now - notFoundPage.at < MEMORY_MS) return notFoundPage.bytes;
+async function notFoundBytes(mem, bucket, at, now) {
+  if (mem.notFoundPage.read && now - mem.notFoundPage.at < MEMORY_MS) return mem.notFoundPage.bytes;
   try {
     const object = await bucket.get(at.notFound);
-    notFoundPage = { at: now, bytes: object ? await object.arrayBuffer() : null, read: true };
+    mem.notFoundPage = { at: now, bytes: object ? await object.arrayBuffer() : null, read: true };
   } catch {
-    notFoundPage = { ...notFoundPage, at: now - MEMORY_MS + RETRY_MS, read: true };
+    mem.notFoundPage = { ...mem.notFoundPage, at: now - MEMORY_MS + RETRY_MS, read: true };
   }
-  return notFoundPage.bytes;
+  return mem.notFoundPage.bytes;
 }
 
 /**
  * The size and the ETag of a file that is read in parts. A map view asks for many parts of one tile archive, so
  * the answer is remembered for a short time: one read of the bucket for each part, not two.
  */
-async function sizeOf(bucket, key, now) {
+async function sizeOf({ sizes }, bucket, key, now) {
   const known = sizes.get(key);
   if (known && now - known.at < MEMORY_MS) return known;
   const object = await bucket.head(key);
@@ -111,10 +111,7 @@ async function handle(request, env, ctx) {
   const problem = hostProblem(env);
   if (problem) return new Response(head ? null : `This museum is not set up: ${problem}.\n`, { status: 500, headers: { 'content-type': TEXT, 'cache-control': NO_STORE, ...securityHeaders() } });
   const at = layout(env.PREFIX);
-  if (rememberedPrefix !== at.prefix) {
-    forget();
-    rememberedPrefix = at.prefix;
-  }
+  const mem = memoryOf(at.prefix);
   // Anything that is not a read is refused before the bucket is touched.
   if (request.method !== 'GET' && !head) return respond('Method not allowed\n', 405, { allow: 'GET, HEAD', 'content-type': TEXT, 'cache-control': NO_STORE });
 
@@ -133,12 +130,12 @@ async function handle(request, env, ctx) {
   const redirect = (location) => respond(null, 301, { location: `${location}${url.search}`, 'cache-control': REDIRECT_CACHE });
   // What is not there is the built 404 page, with status 404: never a page that says "found".
   const notFound = async () => {
-    const page = await notFoundBytes(bucket, at, now);
+    const page = await notFoundBytes(mem, bucket, at, now);
     return respond(page ?? 'Not found\n', 404, { 'content-type': page ? HTML : TEXT, 'cache-control': NO_STORE });
   };
   // A former address of a record goes to the record's address of today; anything else is not there.
   const movedOrMissing = async () => {
-    const location = redirectFor(await redirectTable(bucket, at, now), path);
+    const location = redirectFor(await redirectTable(mem, bucket, at, now), path);
     return location ? redirect(location) : notFound();
   };
 
@@ -167,7 +164,7 @@ async function handle(request, env, ctx) {
 
   // One part of a file (a map tile out of its archive, a stretch of a recording).
   if (rangeHeader && !head) {
-    const whole = await sizeOf(bucket, target.key, now);
+    const whole = await sizeOf(mem, bucket, target.key, now);
     if (!whole) return notFound();
     const headers = { ...base, etag: whole.etag };
     // If-Range: the part is wanted only if the file is still the one the reader began with.
@@ -177,7 +174,7 @@ async function handle(request, env, ctx) {
     if (range) {
       const part = await bucket.get(target.key, { range });
       if (!part) {
-        sizes.delete(target.key);
+        mem.sizes.delete(target.key);
         return notFound();
       }
       return respond(part.body, 206, { ...headers, 'content-range': `bytes ${range.offset}-${range.offset + range.length - 1}/${whole.size}`, 'content-length': String(range.length) });

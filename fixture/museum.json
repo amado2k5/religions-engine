@@ -3,8 +3,7 @@
  "country": {
   "slug": "testland",
   "name": "Testland",
-  "wikidata": "Q0",
-  "iso": "ZZ"
+  "wikidata": "Q0"
  },
  "engine": {
   "ref": "v0.0.0-test"

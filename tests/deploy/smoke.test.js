@@ -396,10 +396,10 @@ test('--environment names the live host, and its ROBOTS setting cannot be contra
   assert.deepEqual([...asked], ['https://testland.islam.museum', 'https://uat-testland.islam.museum']);
   await assert.rejects(run('--environment', 'uat', '--robots', 'allow'), (error) => error.usage === true && /uat runs with "noindex"/.test(error.message));
   await assert.rejects(run('--environment', 'uat', '--origin', 'http://127.0.0.1:1'), /one of the two/);
-  await assert.rejects(run('--environment', 'uat', '--country', 'turkey'), /they must agree/);
+  await assert.rejects(run('--environment', 'uat', '--country', 'christianity'), /they must agree/);
   await assert.rejects(run('--environment', 'uat', '--promises', '/nowhere/promises.json'), /the museum must say what it promises its visitors/);
   // No museum may be tested as another: the hosts of a sister are refused.
   for (const slug of Object.keys(MUSEUMS)) {
-    for (const other of ['turkey', 'iraq', 'egypt', 'morocco'].filter((name) => name !== slug)) assert.throws(() => tool.assertOrigin(`https://${other}.islam.museum`, slug), /refusing to test/, `${slug} ${other}`);
+    for (const other of ['christianity', 'judaism', 'egypt', 'morocco'].filter((name) => name !== slug)) assert.throws(() => tool.assertOrigin(`https://${other}.islam.museum`, slug), /refusing to test/, `${slug} ${other}`);
   }
 });

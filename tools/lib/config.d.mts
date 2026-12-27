@@ -3,7 +3,7 @@
 /** One script that a museum shows as text. `id` is the ISO 15924 code in lower case (site/lib/scripts.ts), or `latn`. `letters`: for `latn` alone, the letters that the museum sets in a second Latin typeface. */
 export type ScriptUse = { id: string; lang: string; font?: string; letters?: string; note?: string };
 
-export type Country = { slug: string; name: string; wikidata: string; iso: string };
+export type Country = { slug: string; name: string; wikidata: string };
 
 /** museum.json. A museum's templates may read keys of their own from it; the engine reads only these. */
 export type MuseumConfig = {
@@ -50,6 +50,8 @@ export type Environment = {
 export type Hosting = {
   slug: string;
   prefix: string;
+  /** What the sync writes into the graph database of the museum. */
+  stamp: string;
   repository: string;
   mediaRelease: string;
   indexnowSecret: string;
@@ -72,3 +74,5 @@ export function hosting(slug?: string): Hosting;
 export function environment(name: string, slug?: string): Environment;
 export function ownsKey(key: unknown, slug?: string): boolean;
 export function family(slug?: string): { parent: { name: string; url: string }; sisters: { slug: string; name: string; url: string; order: number }[] };
+
+export const ENGINE_REPOSITORY: string;

@@ -11,8 +11,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classAddress } from '../../site/lib/address.ts';
-import { config, country, OWNER } from '../lib/config.mjs';
-import { ENGINE } from '../lib/paths.ts';
+import { config, country, ENGINE_REPOSITORY } from '../lib/config.mjs';
+import { ENGINE, SUBJECTS_FILE } from '../lib/paths.ts';
 import { schema } from '../lib/schema.ts';
 import { isSlug } from '../ingest/lib/slug.ts';
 import type { Rec } from '../ingest/lib/types.ts';
@@ -27,7 +27,7 @@ const ON_MAIN = new Set(['cloudflare-check.yml', 'neo4j-check.yml', 'keep-awake.
 /** The lines of a workflow that call the engine at another version than the pin, or a check of E13 at another version than `main`. */
 export function workflowFaults(text: string, pin: { ref: string; sha?: string }): { line: number; message: string }[] {
   const out: { line: number; message: string }[] = [];
-  const call = new RegExp(`uses:\\s*['"]?${OWNER}/museum-engine/([^@\\s'"]+)@([^\\s'"#]+)`);
+  const call = new RegExp(`uses:\\s*['"]?${ENGINE_REPOSITORY}/([^@\\s'"]+)@([^\\s'"#]+)`);
   text.split('\n').forEach((line, i) => {
     const [, path = '', ref] = call.exec(line) ?? [];
     if (!ref) return;
@@ -145,7 +145,7 @@ const SUBJECT_KEYS = ['id', 'label', 'home', 'also', 'why', 'wikidata', 'im', 'l
 export function subjectFaults(file: unknown, classes: ReadonlySet<string>, homes: ReadonlySet<string>): string[] {
   const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
   if (!isObject(file)) return ['the file must hold one JSON object: { "live": […], "subjects": […] }'];
-  const out = Object.keys(file).filter((k) => k !== 'live' && k !== 'subjects').map((k) => `"${k}" is no key of the file`);
+  const out = Object.keys(file).filter((k) => k !== 'live' && k !== 'subjects' && k !== 'none').map((k) => `"${k}" is no key of the file`);
   const slugs = (v: unknown, what: string) => {
     if (!Array.isArray(v)) { out.push(`${what} must be a list of museums`); return; }
     for (const x of v) if (typeof x !== 'string' || !homes.has(x)) out.push(`${what} names ${JSON.stringify(x)}, which is no museum of the family; they are ${[...homes].join(', ')}`);
@@ -153,7 +153,10 @@ export function subjectFaults(file: unknown, classes: ReadonlySet<string>, homes
   };
   slugs(file.live, '"live"');
   if (!Array.isArray(file.subjects)) return [...out, 'the file has no list "subjects"'];
-  if (!file.subjects.length) return [...out, 'the list "subjects" is empty: with no subject the check would pass on nothing'];
+  // An empty list is a statement only when the file says why it is empty.
+  const none = typeof file.none === 'string' && file.none.trim().length > 0;
+  if (file.subjects.length && 'none' in file) out.push('"none" says that no subject is shared, and the list holds some');
+  if (!file.subjects.length) return none ? out : [...out, 'the list "subjects" is empty: with no subject the check would pass on nothing'];
   const seen = new Set<string>();
   const items = new Map<string, string>();
   file.subjects.forEach((s: unknown, i) => {
@@ -234,7 +237,8 @@ export function sharedTable(): string[] {
   return [...(rows.length ? [row('id', 'home', 'record', 'missing'), ...rows.map((r) => row(r.id, r.home, r.there ? 'yes' : 'no', r.missing))] : []), `${rows.length} shared subjects of ${country().slug}, ${open} with something missing.`];
 }
 
-export const SUBJECTS_FILE = join(ENGINE, 'registry', 'subjects.json');
+/** The register of our four museums. The test museum has a made-up one (tools/lib/paths.ts). */
+export const REGISTER = join(ENGINE, 'registry', 'subjects.json');
 /** The museums that can be a home: the eight, the two sisters and islam.museum (`im`). */
 export function homeSlugs(): Set<string> {
   const { museums, sisters } = JSON.parse(readFileSync(join(ENGINE, 'registry', 'countries.json'), 'utf8')) as Record<'museums' | 'sisters', { slug: string }[]>;

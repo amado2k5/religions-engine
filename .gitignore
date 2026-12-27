@@ -10,7 +10,6 @@
 .dev.vars*
 node_modules/
 # Build output, dependencies and caches live only in the APFS build image.
-node_modules/
 dist/
 /fixture/dist/
 .cache/
@@ -23,6 +22,4 @@ __pycache__/
 .env.*
 .dev.vars
 # macOS writes these beside every file on the LaCie: never commit one.
-._*
-.DS_Store
 *.part

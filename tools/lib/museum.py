@@ -35,7 +35,7 @@ COUNTRY = CONFIG['country']
 SLUG = COUNTRY['slug']
 # The harvested material of the country (read-only), and the files that are not in git.
 RAW = Path(os.environ.get('MUSEUM_RAW') or CONFIG.get('raw') or f'/Volumes/LaCie/{SLUG}-museum-raw')
-WORK = Path(os.environ.get('MUSEUM_WORK', f'/Volumes/country-build/work/{SLUG}'))
+WORK = Path(os.environ.get('MUSEUM_WORK', f'/Volumes/religions-build/_work/{SLUG}'))
 
 
 def schema_file(name: str) -> Path:

@@ -42,6 +42,20 @@ export function ageLines({ from }: Pick<PrivateLists, 'from'>, on?: string): str
 export const privateFolder = (): string =>
   process.env.MUSEUM_PRIVATE || (country().slug === 'testland' ? join(ENGINE, 'tests', 'fixtures', 'private') : '/Volumes/LaCie/country-museums/private');
 
+/** The hold list of the religion museums, beside their plan on the drive: items that a museum of ours leaves out, or tells with care. The test museum has none. */
+export const holdFile = (): string => process.env.MUSEUM_HOLD || '/Volumes/LaCie/religion-museums/private/wikidata-hold.json';
+/** The items to leave out. A file that is not there, or has another form, stops the caller, and the message says nothing of what stands in it. */
+export function readHold(file: string = holdFile()): string[] {
+  const stop = (why: string): never => { throw new Error(`the private hold list ${file} ${why}. Nothing is imported and nothing is changed without it; MUSEUM_HOLD names it.`); };
+  if (!existsSync(file)) stop('is not there');
+  let v: { leave_out?: unknown } | null;
+  try { v = JSON.parse(readFileSync(file, 'utf8')) as { leave_out?: unknown } | null; } catch { return stop('cannot be read as JSON'); }
+  const out = v?.leave_out;
+  if (typeof out !== 'object' || out === null || Array.isArray(out) || !Object.keys(out).every(numbered)) return stop('has no "leave_out" by Wikidata numbers');
+  if (!Object.keys(out).length) stop('leaves nothing out: that is a file that broke');
+  return Object.keys(out);
+}
+
 const numbered = (v: unknown): v is string => typeof v === 'string' && /^Q[1-9]\d*$/.test(v);
 const isTextList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim() !== '');
 
@@ -80,6 +94,8 @@ export function readPrivateLists(folder: string = privateFolder(), slug: string 
   // An empty list would switch the protection off without a word.
   if (!madeUp && !removed.length && !(r!.names as string[]).length) stop(removedFile, 'is empty: tools/safety/private/removed.ts makes it');
   const names = (r!.names as string[]).map(nameKey).filter(Boolean);
+  // Last, so that a fault of the three shared lists is said first.
+  if (slug !== 'testland') tied.push(...readHold());
   const h = createHash('sha256');
   for (const list of [tied, office, removed, names]) h.update(JSON.stringify([...new Set(list)].sort())).update('\n');
   return { tied: new Set(tied), office: new Set(office), removed: new Set(removed), names: new Set(names), hash: h.digest('hex'),

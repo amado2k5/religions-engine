@@ -19,7 +19,7 @@ const formatPlan = (plan, options) => tool.formatPlan(plan, { slug: SLUG, ...opt
 const refusals = (plan, options) => tool.refusals(plan, { slug: SLUG, minPages: 1, ...options });
 const publish = (options) => tool.publish({ maxWrites: 100_000, minPages: 1, ...options });
 
-const B = 'islam-museum-uat';
+const B = 'religion-museums-test';
 const entry = (text) => ({ h: sha256(text), n: Buffer.byteLength(text) });
 const filesOf = (object) => Object.fromEntries(Object.entries(object).map(([path, text]) => [path, entry(text)]));
 const quiet = { log: () => {}, pause: async () => {}, sameKeySpacingMs: 0 };
@@ -609,8 +609,8 @@ test('the command line: production goes to the production bucket, and the result
   const makeStore = (target) => testStore(s3, { bucket: target.bucket });
   const result = await main(['--environment', 'production', '--dist', fx.dist, '--commit', '04944d0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '--time', '2026-12-24T10:15:00Z', '--run', '9', '--changed-out', join(out, 'changed.txt')], { env, log: () => {}, makeStore });
   assert.equal(result.published, true);
-  assert.ok(s3.objects.has('islam-museum-search/testland/site/index.html'));
-  assert.ok(![...s3.objects.keys()].some((key) => key.startsWith('islam-museum-uat/')));
+  assert.ok(s3.objects.has('religion-museums/testland/site/index.html'));
+  assert.ok(![...s3.objects.keys()].some((key) => key.startsWith('religion-museums-test/')));
   assert.deepEqual((await readFile(join(out, 'changed.txt'), 'utf8')).split('\n'), ['/', '/person/anna-walker/', '/place/aldham/', '/place/lindham/', '/story/the-road/', '']);
   const output = await readFile(join(out, 'output'), 'utf8');
   assert.match(output, /^published=true$/m);

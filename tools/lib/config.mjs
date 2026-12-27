@@ -22,12 +22,14 @@ const REGISTRY = JSON.parse(readFileSync(join(ENGINE, 'registry', 'countries.jso
 /** The zone of every museum, and the owner of every repository. */
 export const ZONE = REGISTRY.zone;
 export const OWNER = REGISTRY.owner;
+/** The repository of this engine, which the museums pin and whose workflows they call. */
+export const ENGINE_REPOSITORY = `${REGISTRY.owner}/${REGISTRY.engine}`;
 /** The two shared buckets, by environment. */
 export const BUCKETS = Object.freeze({ ...REGISTRY.buckets });
 /** Bucket folders that no tool of this engine may touch. */
 export const CLOSED_PREFIXES = Object.freeze([...REGISTRY.closed]);
 
-/** The museums that the engine serves: slug → { slug, name, wikidata, iso, order }. The test museum is among them. */
+/** The museums that the engine serves: slug → { slug, name, wikidata, order }. The test museum is among them. */
 export const MUSEUMS = Object.freeze(Object.fromEntries(
   [...REGISTRY.museums, REGISTRY.test_museum].map((m) => [m.slug, Object.freeze({ ...m })]),
 ));
@@ -98,15 +100,15 @@ function checkAdded(raw) {
 
 /**
  * Checks the shape of museum.json and returns it. The country must be one that the engine serves, with the Wikidata
- * id and the ISO code of the registry: a museum cannot name itself into another museum's place.
+ * id of the registry: a museum cannot name itself into another museum's place.
  */
 export function checkConfig(raw) {
   if (!raw || typeof raw !== 'object') fail('the file must hold one JSON object');
   const c = raw.country;
-  if (!c || !isText(c.slug)) fail('"country": { "slug", "name", "wikidata", "iso" } is required');
+  if (!c || !isText(c.slug)) fail('"country": { "slug", "name", "wikidata" } is required');
   const known = MUSEUMS[c.slug];
   if (!known) fail(`the engine serves no museum with the slug "${c.slug}" (registry/countries.json)`);
-  for (const k of ['name', 'wikidata', 'iso']) {
+  for (const k of ['name', 'wikidata']) {
     if (c[k] !== known[k]) fail(`country.${k} is "${c[k]}", and the registry says "${known[k]}" for ${c.slug}`);
   }
   if (!raw.engine || !isText(raw.engine.ref)) fail('"engine": { "ref" } must name the version of the engine that the museum uses');
@@ -142,7 +144,7 @@ export function config() {
   return cached;
 }
 
-/** The country of the museum: { slug, name, wikidata, iso }. */
+/** The subject of the museum: { slug, name, wikidata }. */
 export function country() {
   return config().country;
 }
@@ -157,7 +159,8 @@ export function country() {
  * belongs to the museum is no value of a file (decision E14): the database itself says it, by the stamp of its last sync.
  *
  * The rate-limit namespace is a number of the Cloudflare account, shared by all museums. Egypt has 7311 and 7312,
- * Morocco 7321 and 7322; a museum of this engine has 7300 + 10 × its order in the family + 1 (production) or 2 (UAT).
+ * Morocco 7321 and 7322, the eight countries 7331 to 7402; a museum of this engine has 7300 + 10 × its order + 1 (production) or 2 (UAT),
+ * with orders from 21, so 7511 to 7542.
  * The heartbeat runs once a day at 04:mm UTC; the minute moves with the order, so ten museums do not ask at once.
  */
 export function hosting(slug = country().slug) {
@@ -166,13 +169,16 @@ export function hosting(slug = country().slug) {
   const prefix = `${slug}/`;
   if (CLOSED_PREFIXES.includes(prefix)) throw new Error(`The folder ${prefix} belongs to a sister museum with an engine of its own`);
   const order = museum.order ?? 0;
+  const robots = museum.open === true || museum.order === undefined ? 'allow' : 'noindex';
   const env = (name, host, suffix, robots, n) => Object.freeze({
     name,
     bucket: BUCKETS[name],
     prefix,
     host,
     origin: `https://${host}`,
-    worker: `${slug}-museum${suffix}`,
+    // One common Worker answers for the four museums (decision 3); only the graph Workers are one for each.
+    // The test museum keeps a name of its own, so that nothing made for a test can name the real Worker.
+    worker: museum.order === undefined ? `${slug}-museum${suffix}` : REGISTRY.workers[name],
     graphWorker: `${slug}-museum-graph${suffix}`,
     robots,
     rateLimitNamespace: String(7300 + order * 10 + n),
@@ -181,11 +187,13 @@ export function hosting(slug = country().slug) {
   return Object.freeze({
     slug,
     prefix,
+    // What the sync writes into the graph database of the museum, so that a deploy knows whose it is.
+    stamp: `${slug}-museum`,
     repository: `${OWNER}/${slug}-museum`,
     mediaRelease: 'media-packs',
     indexnowSecret: `${slug.toUpperCase()}_INDEXNOW_KEY`,
     environments: Object.freeze({
-      production: env('production', `${slug}.${ZONE}`, '', 'allow', 1),
+      production: env('production', `${slug}.${ZONE}`, '', robots, 1),
       uat: env('uat', `uat-${slug}.${ZONE}`, '-uat', 'noindex', 2),
     }),
   });

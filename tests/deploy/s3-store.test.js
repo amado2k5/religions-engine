@@ -9,7 +9,7 @@ import { createS3, r2Endpoint } from '../../tools/deploy/lib/s3.mjs';
 import { MULTIPART_BYTES, PART_BYTES, classAOf } from '../../tools/deploy/lib/store.mjs';
 import { TEST_ENDPOINT, bytesOf, fakeS3, sha256, testStore } from './helpers.js';
 
-const client = (s3, extra = {}) => createS3({ endpoint: TEST_ENDPOINT, bucket: 'islam-museum-uat', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', fetch: s3.fetch, attempts: 4, backoffMs: 1, pause: async () => {}, ...extra });
+const client = (s3, extra = {}) => createS3({ endpoint: TEST_ENDPOINT, bucket: 'religion-museums-test', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', fetch: s3.fetch, attempts: 4, backoffMs: 1, pause: async () => {}, ...extra });
 
 test('the pool runs every job, never more than the limit at once', async () => {
   let running = 0;
@@ -69,7 +69,7 @@ test('the endpoint needs an account id, and an error never repeats the value', (
   for (const value of [undefined, '', 'not-an-id', '0123456789ABCDEF0123456789ABCDEF', '0123456789abcdef0123456789abcdef0']) {
     assert.throws(() => r2Endpoint(value), (error) => /CLOUDFLARE_ACCOUNT_ID/.test(error.message) && (!value || !error.message.includes(value)));
   }
-  assert.throws(() => createS3({ endpoint: TEST_ENDPOINT, bucket: 'islam-museum-uat' }), /R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY/);
+  assert.throws(() => createS3({ endpoint: TEST_ENDPOINT, bucket: 'religion-museums-test' }), /R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY/);
 });
 
 test('write, read and delete one object', async () => {
@@ -78,7 +78,7 @@ test('write, read and delete one object', async () => {
   assert.equal(await c.getObject('testland/_meta/manifest.json'), null);
   const bytes = Buffer.from('{"v":1}');
   await c.putObject('testland/_meta/manifest.json', bytes, { contentType: 'application/json; charset=utf-8', sha256: sha256(bytes) });
-  const kept = s3.objects.get('islam-museum-uat/testland/_meta/manifest.json');
+  const kept = s3.objects.get('religion-museums-test/testland/_meta/manifest.json');
   assert.equal(kept.contentType, 'application/json; charset=utf-8');
   // No cache rule is stored with an object: the Worker decides the headers.
   assert.equal(kept.cacheControl, null);
@@ -107,7 +107,7 @@ test('a server error and a dropped connection are tried again', async () => {
     s3.failWhen = (op) => (op.op === 'put' && failures-- > 0 ? kind : null);
     await client(s3).putObject('testland/site/index.html', Buffer.from('home'), { contentType: 'text/html; charset=utf-8' });
     assert.equal(s3.ops.filter((op) => op.op === 'put').length, 3, String(kind));
-    assert.ok(s3.objects.has('islam-museum-uat/testland/site/index.html'));
+    assert.ok(s3.objects.has('religion-museums-test/testland/site/index.html'));
   }
   const down = fakeS3();
   down.failWhen = () => 503;
@@ -130,7 +130,7 @@ test('a call that gets no answer in time is given up and tried again', async () 
     calls += 1;
     signal.addEventListener('abort', () => fail(signal.reason));
   });
-  const c = createS3({ endpoint: TEST_ENDPOINT, bucket: 'islam-museum-uat', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', fetch: slow, attempts: 2, backoffMs: 1, pause: async () => {}, timeoutMs: 20 });
+  const c = createS3({ endpoint: TEST_ENDPOINT, bucket: 'religion-museums-test', accessKeyId: 'test-access-key-id', secretAccessKey: 'test-secret-access-key', fetch: slow, attempts: 2, backoffMs: 1, pause: async () => {}, timeoutMs: 20 });
   await assert.rejects(c.getObject('testland/_meta/manifest.json'), /failed on attempt 2 of 2: no answer within 0 s/);
   assert.equal(calls, 2);
 });
@@ -144,7 +144,7 @@ test('the store reads and writes JSON and counts the Class A operations', async 
   await store.remove('testland/_meta/manifest.json');
   assert.equal(store.classA, 1);
   assert.equal(s3.classA, 1);
-  s3.objects.set('islam-museum-uat/testland/_meta/manifest.json', { bytes: Buffer.from('<html>'), etag: '"x"' });
+  s3.objects.set('religion-museums-test/testland/_meta/manifest.json', { bytes: Buffer.from('<html>'), etag: '"x"' });
   await assert.rejects(store.readJson('testland/_meta/manifest.json'), /is not JSON/);
 });
 
@@ -159,8 +159,8 @@ test('a file is checked against its size and its SHA-256 before it is sent', asy
   await assert.rejects(store.uploadFile('testland/site/a.html', { file, size: 4, sha256: sha256('hello') }, { contentType: 'text/html; charset=utf-8' }), /has 5 bytes, not the 4/);
   assert.deepEqual(s3.ops, []);
   await store.uploadFile('testland/site/a.html', { file, size: 5, sha256: sha256('hello') }, { contentType: 'text/html; charset=utf-8' });
-  assert.equal(s3.objects.get('islam-museum-uat/testland/site/a.html').bytes.toString(), 'hello');
-  assert.equal(s3.objects.get('islam-museum-uat/testland/site/a.html').contentType, 'text/html; charset=utf-8');
+  assert.equal(s3.objects.get('religion-museums-test/testland/site/a.html').bytes.toString(), 'hello');
+  assert.equal(s3.objects.get('religion-museums-test/testland/site/a.html').contentType, 'text/html; charset=utf-8');
 });
 
 test('a part of a file (a member of a pack) is uploaded from its offset', async (t) => {
@@ -171,7 +171,7 @@ test('a part of a file (a member of a pack) is uploaded from its offset', async 
   const s3 = fakeS3();
   const store = testStore(s3);
   await store.uploadFile('testland/media/a.avif', { file, offset: 512, size: 12, sha256: sha256('member-bytes') }, { contentType: 'image/avif' });
-  assert.equal(s3.objects.get('islam-museum-uat/testland/media/a.avif').bytes.toString(), 'member-bytes');
+  assert.equal(s3.objects.get('religion-museums-test/testland/media/a.avif').bytes.toString(), 'member-bytes');
 });
 
 test('a large file goes up in parts, and costs parts + 2 Class A operations', async (t) => {
@@ -184,7 +184,7 @@ test('a large file goes up in parts, and costs parts + 2 Class A operations', as
   const store = testStore(s3, { multipartBytes: 1000, partBytes: 1000 });
   await store.uploadFile('testland/tiles/testland.pmtiles', { file, offset: 100, size: 2500, sha256: sha256(bytes) }, { contentType: 'application/vnd.pmtiles' });
   assert.deepEqual(s3.ops.map((op) => op.op), ['create', 'part', 'part', 'part', 'complete']);
-  const kept = s3.objects.get('islam-museum-uat/testland/tiles/testland.pmtiles');
+  const kept = s3.objects.get('religion-museums-test/testland/tiles/testland.pmtiles');
   assert.ok(kept.bytes.equals(bytes));
   assert.equal(kept.contentType, 'application/vnd.pmtiles');
   assert.equal(store.classA, 5);

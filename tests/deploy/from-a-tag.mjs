@@ -38,7 +38,7 @@ try {
   const old = 'abcdef0123'.repeat(4);
   const pin = join(dir, 'museum.json');
   writeFileSync(pin, readFileSync(pin, 'utf8').replace(/("ref": ")[^"]*"/, `$1${old}"`));
-  for (const f of ['deploy', 'deploy-uat', 'media', 'neo4j-sync', 'validate']) { const at = join(dir, `.github/workflows/${f}.yml`); writeFileSync(at, readFileSync(at, 'utf8').replace(/(museum-engine\/\S+@)v[\d.]+/g, `$1${old}`)); }
+  for (const f of ['deploy', 'deploy-uat', 'media', 'neo4j-sync', 'validate']) { const at = join(dir, `.github/workflows/${f}.yml`); writeFileSync(at, readFileSync(at, 'utf8').replace(/(religions-engine\/\S+@)v[\d.]+/g, `$1${old}`)); }
   execFileSync('git', ['init', '--quiet', '--initial-branch=main', dir]);
   // The machine of CI has no name for git, and roll.mjs makes a commit in this repository.
   for (const [key, value] of [['user.name', 'Test'], ['user.email', 'test@example.org'], ['commit.gpgsign', 'false']]) git(dir, 'config', key, value);

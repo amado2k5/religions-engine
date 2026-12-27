@@ -26,7 +26,7 @@ const page = (body: string) => `<!doctype html><html lang="en" dir="ltr"><head><
 
 type Case = { body?: string; css?: string; held?: Record<string, string>; scripts?: FontInput['config']['scripts']; budgets?: unknown; slug?: string; licence?: string; design?: object; change?: (root: string) => void };
 /** A museum with three tiny faces and one page, and what the check says of it. */
-function look(t: TestContext, { body = '<p>Tale</p>', css = CSS, held = {}, scripts = SCRIPTS, budgets = { fonts: 100_000 }, slug = 'turkey', licence = 'A licence of a test.\n', design = {}, change }: Case) {
+function look(t: TestContext, { body = '<p>Tale</p>', css = CSS, held = {}, scripts = SCRIPTS, budgets = { fonts: 100_000 }, slug = 'christianity', licence = 'A licence of a test.\n', design = {}, change }: Case) {
   const root = mkdtempSync(join(tmpdir(), 'fonts-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (f: string, data: string | Buffer) => { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), data); };
@@ -47,7 +47,7 @@ function look(t: TestContext, { body = '<p>Tale</p>', css = CSS, held = {}, scri
   put('dist/index.html', page(body));
   put('dist/assets/site.css', `${rows.map((r) => `@font-face{font-family:"${r.family}";src:url("/assets/fonts/${r.file}") format("woff2");unicode-range:${r.range}}`).join('\n')}\n${css}`);
   change?.(root);
-  const got = findFontFaults({ root, dist: join(root, 'dist'), config: { country: { slug, name: '', wikidata: '', iso: '' }, scripts, budgets } });
+  const got = findFontFaults({ root, dist: join(root, 'dist'), config: { country: { slug, name: '', wikidata: '' }, scripts, budgets } });
   return { fonts: got.fonts.map((p) => `${p.file}: ${p.message}`), weight: got.weight.map((p) => `${p.file}: ${p.message}`), note: got.note };
 }
 
@@ -247,7 +247,7 @@ test('fonts: private-use and unassigned characters fail, in the test museum too'
   assert.deepEqual(look(t, bare).fonts, []);
   assert.match(look(t, { ...bare, body: '<p>\u0378</p>' }).fonts.join('\n'), /U\+0378 is no assigned character/);
   // No other museum may do without typefaces.
-  assert.match(look(t, { ...bare, slug: 'turkey' }).fonts.join('\n'), /has no typefaces of its own/);
+  assert.match(look(t, { ...bare, slug: 'christianity' }).fonts.join('\n'), /has no typefaces of its own/);
 });
 
 test('fonts: a stale manifest is found, whatever changed', (t) => {

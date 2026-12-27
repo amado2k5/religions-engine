@@ -393,12 +393,12 @@ function identifiers(r: R): RecordView['ids'] {
  * The museum that owns a record that is not this museum's: islam.museum (`im`) or a sister (`own: "<slug>"`). The page of a sister has an address here only when
  * registry/subjects.json says of the subject itself that it is public (docs/engineering/06-registry.md, rule 7), and when the sister is.
  */
-export function homeOf(r: Pick<R, 'id' | 'own' | 'ext'> & Partial<Pick<R, 'prov'>>, live: ReadonlySet<string> = liveSubjects()): RecordView['home'] {
+export function homeOf(r: Pick<R, 'id' | 'own' | 'ext'> & Partial<Pick<R, 'prov'>>, live: ReadonlySet<string> = liveSubjects(), relatives: readonly { slug: string; name: string; url: string }[] = family().sisters): RecordView['home'] {
   if (!r.own || r.own === country().slug) return undefined;
-  const { parent, sisters } = family();
+  const { parent } = family();
   // A record that this museum wrote itself has no page there yet, until the registry says so.
   if (r.own === 'im') return { name: parent.name, ...(r.ext?.im || !r.prov?.by?.startsWith('ingest/selected-') || live.has(r.id) ? { url: `${parent.url}en/${r.ext?.im ?? r.id}/` } : {}), parent: true };
-  const sister = sisters.find((s) => s.slug === r.own);
+  const sister = relatives.find((s) => s.slug === r.own);
   const own = `family.${r.own}`;
   const name = hasString(own) ? t(own) : sister?.name ?? MUSEUMS[r.own]?.name;
   if (!name) throw new Error(`${r.id}: own is "${r.own}", which is no museum of registry/countries.json`);

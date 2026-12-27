@@ -5,12 +5,14 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { copyFault, designFaults, fingerprintFaults, readRegistry, rulingFaults, rulingFor, sharedValues, SISTERS, type DesignFile, type Ruling } from '../tools/check/fingerprint.ts';
+import { copyFault, designFaults, fingerprintFaults, readRegistry, rulingFaults, rulingFor, sharedValues, FIRST, type DesignFile, type Ruling } from '../tools/check/fingerprint.ts';
 import { MUSEUMS } from '../tools/lib/config.mjs';
 
 const ENGINE = join(import.meta.dirname, '..');
-const { designs, rulings, faults } = readRegistry();
-const EIGHT = Object.keys(MUSEUMS).filter((s) => s !== 'testland').sort();
+const { designs, rulings, faults, waiting } = readRegistry();
+const OURS = Object.keys(MUSEUMS).filter((s) => s !== 'testland');
+/** The eight country museums, whose designs came with the copy. */
+const EIGHT = ['algeria', 'indonesia', 'iraq', 'pakistan', 'sudan', 'syria', 'turkey', 'yemen'];
 const theme = (ground: string, link: string, ground2: string, ring: string): DesignFile['themes']['light'] => ({
   ground, link, tokens: { ground, link, ground2, focus_on_accent: ring },
   surfaces: [{ name: 'ground', ground, text: ['#111111', link], ui: [] }, { name: 'ground2', ground: ground2, text: ['#111111'], ui: [] }],
@@ -35,12 +37,15 @@ const OPEN: string[] = [];
 test('fingerprint: the ten copies are whole, and what the designs share is the 62 values that were ruled on and the open list', () => {
   assert.deepEqual(faults, []);
   assert.equal(EIGHT.length, 8);
-  assert.deepEqual(Object.keys(designs).sort(), [...EIGHT, ...SISTERS].sort());
+  assert.deepEqual(Object.keys(designs).sort(), [...EIGHT, ...FIRST, ...OURS.filter((s) => !waiting.includes(s))].sort());
+  assert.ok(waiting.every((s) => OURS.includes(s)));
+  // Each of ours that has stated its design is compared with every other, and shares nothing that was not ruled on.
+  for (const a of OURS.filter((s) => designs[s])) assert.deepEqual(fingerprintFaults(a, designs[a]!, designs, rulings).faults, [], a);
   const open: string[] = [];
   let ruled = 0;
   const used = new Set<Ruling>();
   EIGHT.forEach((a, i) => {
-    for (const b of [...EIGHT.slice(i + 1), ...SISTERS]) for (const s of sharedValues(designs[a]!, designs[b]!)) {
+    for (const b of [...EIGHT.slice(i + 1), ...FIRST]) for (const s of sharedValues(designs[a]!, designs[b]!)) {
       const ruling = rulingFor(s, a, b, rulings);
       if (ruling) { ruled++; used.add(ruling); } else open.push([a, b, s.kind, s.value === s.other ? s.value : `${s.value} ~ ${s.other}`, ...(s.distance === undefined ? [] : [s.distance.toFixed(1)])].join(' | '));
     }
@@ -52,7 +57,7 @@ test('fingerprint: the ten copies are whole, and what the designs share is the 6
 });
 
 test('fingerprint: Egypt and Morocco are compared, and a ruling for all museums does not open their values', () => {
-  for (const s of SISTERS) assert.match((designs[s] as unknown as { from: { commit: string } }).from.commit, /^[0-9a-f]{40}$/);
+  for (const s of FIRST) assert.match((designs[s] as unknown as { from: { commit: string } }).from.commit, /^[0-9a-f]{40}$/);
   const own = (d: DesignFile) => { d.header = ['People']; };
   const said = against(own).filter((x) => /egypt|morocco/.test(x));
   assert.deepEqual(said, ['egypt', 'morocco'].map((m) => `header word: "People" is also in the design of ${m}, and no ruling allows it`));
@@ -163,21 +168,21 @@ test('fingerprint: the command and the check work in a museum, and the test muse
   const run = (museum: string, words: string[], env: Record<string, string> = {}) => spawnSync(process.execPath, [join(ENGINE, 'bin', 'museum.ts'), ...words], { env: { ...process.env, MUSEUM_ROOT: museum, MUSEUM_ENGINE_DEV: '', ...env }, encoding: 'utf8' });
   assert.match(run(join(ENGINE, 'fixture'), ['check', 'fingerprint']).stdout, /^ok .*skipped: the test museum/);
   const { country: _, ...rest } = JSON.parse(readFileSync(join(ENGINE, 'fixture', 'museum.json'), 'utf8'));
-  writeFileSync(join(root, 'museum.json'), JSON.stringify({ ...rest, country: { slug: 'turkey', name: 'Turkey', wikidata: 'Q43', iso: 'TR' }, engine: { ref: 'v0.1.0', sha: '0'.repeat(40) } }));
+  writeFileSync(join(root, 'museum.json'), JSON.stringify({ ...rest, country: { slug: 'judaism', name: 'Judaism', wikidata: 'Q9268' }, engine: { ref: 'v0.1.0', sha: '0'.repeat(40) } }));
   mkdirSync(join(root, 'site'));
   cpSync(join(ENGINE, 'fixture', 'schema'), join(root, 'schema'), { recursive: true });
-  cpSync(join(ENGINE, 'registry', 'designs', 'turkey.json'), join(root, 'site', 'design.json'));
-  // Turkey as it stands: the check names what is open (OPEN above) and nothing else.
+  const own = { ...made(), museum: 'judaism' };
+  const design = (more: object = {}) => writeFileSync(join(root, 'site', 'design.json'), JSON.stringify({ ...own, ...more }));
+  design();
+  // A design that is like no other: the check names only that the engine has no copy of it.
   const now = run(root, ['check', 'fingerprint']);
-  const open = OPEN.filter((x) => x.split(' | ').slice(0, 2).includes('turkey'));
-  assert.equal(now.status, open.length ? 1 : 0, now.stdout + now.stderr);
-  assert.equal(now.stdout.split('\n').filter((x) => /no ruling allows it|is too near to/.test(x)).length, open.length, now.stdout);
-  assert.doesNotMatch(now.stdout, /another version|registry\/designs/);
-  writeFileSync(join(root, 'site', 'design.json'), JSON.stringify({ ...designs.turkey, field: 'Find a name' }));
+  assert.equal(now.status, 1, now.stdout + now.stderr);
+  assert.equal(now.stdout.split('\n').filter((x) => /no ruling allows it|is too near to/.test(x)).length, 0, now.stdout);
+  assert.match(now.stdout, /has no copy of this design|holds another version of this design/);
+  design({ field: 'Find a name' });
   const bad = run(root, ['check', 'fingerprint']);
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /"Find a name" is also in the design of iraq/);
-  assert.match(bad.stdout, /holds another version of this design/);
   // Without a working copy of the engine nothing is written.
   const refused = run(root, ['design:copy']);
   assert.equal(refused.status, 1);

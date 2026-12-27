@@ -235,18 +235,18 @@ test('a list with a mistake is refused as a whole', () => {
 });
 
 test('"own" in a list by hand is what the registry says of the subject, and nothing else', () => {
-  const subjects = [{ id: 'state/a', home: 'turkey' }, { id: 'state/b', home: null }, { id: 'topic/c', home: 'im' }] as unknown as Family['subjects'];
-  const faults = (change: object, slug = 'iraq') => listFaults({ v: 1, about: 'x', by: 'y', records: [{ id: 'state/a', kind: 'empire', label: 'A', src: [{ id: 'source/a', loc: 'p. 1' }], ...change }] } as unknown as SelectedList, schema('predicates').predicates, schema('kinds').kinds, { slug, subjects }).join('\n');
+  const subjects = [{ id: 'state/a', home: 'christianity' }, { id: 'state/b', home: null }, { id: 'topic/c', home: 'im' }] as unknown as Family['subjects'];
+  const faults = (change: object, slug = 'judaism') => listFaults({ v: 1, about: 'x', by: 'y', records: [{ id: 'state/a', kind: 'empire', label: 'A', src: [{ id: 'source/a', loc: 'p. 1' }], ...change }] } as unknown as SelectedList, schema('predicates').predicates, schema('kinds').kinds, { slug, subjects }).join('\n');
   const tie = 'It ruled Mosul from 1534.';
-  assert.equal(faults({ own: 'turkey', tie }), '');
+  assert.equal(faults({ own: 'christianity', tie }), '');
   assert.equal(faults({ id: 'topic/c', kind: 'script', own: 'im', tie }), '');
   assert.equal(faults({ id: 'state/b' }), '');
-  assert.equal(faults({}, 'turkey'), '');
-  assert.match(faults({ tie }), /must carry "own": "turkey"/);
-  assert.match(faults({ own: 'syria', tie }), /"own" is "syria", and the home of the subject is "turkey"/);
-  assert.match(faults({ own: 'turkey' }), /does not state its tie/);
-  assert.match(faults({ own: 'turkey', tie }, 'turkey'), /this museum is the home/);
-  assert.match(faults({ id: 'state/b', own: 'turkey', tie }), /has no home/);
+  assert.equal(faults({}, 'christianity'), '');
+  assert.match(faults({ tie }), /must carry "own": "christianity"/);
+  assert.match(faults({ own: 'hinduism', tie }), /"own" is "hinduism", and the home of the subject is "christianity"/);
+  assert.match(faults({ own: 'christianity' }), /does not state its tie/);
+  assert.match(faults({ own: 'christianity', tie }, 'christianity'), /this museum is the home/);
+  assert.match(faults({ id: 'state/b', own: 'christianity', tie }), /has no home/);
   assert.match(faults({ id: 'state/other', own: 'im', tie }), /this id is none of them/);
 });
 

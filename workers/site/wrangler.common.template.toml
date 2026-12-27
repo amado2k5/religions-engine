@@ -1,0 +1,27 @@
+# The one common Worker of the four museums, {{ENVIRONMENT}}. Written by tools/deploy/wrangler-config.mjs --worker common.
+# Do not edit the written file: every value comes from registry/countries.json. The founder starts every deploy; no agent does.
+name = "{{WORKER}}"
+main = "{{MAIN}}"
+compatibility_date = "2026-12-01"
+routes = [
+{{ROUTES}}
+]
+workers_dev = false
+preview_urls = false
+logpush = false
+
+[observability]
+enabled = false
+
+# Our own bucket. The folder of a museum is chosen by the host, in workers/site/src/common.js, and by nothing else.
+[[r2_buckets]]
+binding = "SITE_BUCKET"
+bucket_name = "{{BUCKET}}"
+
+[vars]
+ENVIRONMENT = "{{ENVIRONMENT}}"
+{{ROBOTS_LINES}}
+
+# The four IndexNow keys are secrets of the Worker (<MUSEUM>_INDEXNOW_KEY), set by the deploy, never here.
+# Each museum has a graph Worker of its own, which alone knows its database.
+{{GRAPH_BINDINGS}}

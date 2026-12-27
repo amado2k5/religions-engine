@@ -16,7 +16,7 @@
  * Folders of the shared buckets that this Worker never serves: the museums that have an engine of their own. The list
  * is `closed` of registry/countries.json; tests/workers/site-route.test.js fails if the two differ.
  */
-export const CLOSED_PREFIXES = Object.freeze(['egypt/', 'morocco/']);
+export const CLOSED_PREFIXES = Object.freeze(['egypt/', 'morocco/', 'turkey/', 'iraq/', 'syria/', 'indonesia/', 'pakistan/', 'yemen/', 'sudan/', 'algeria/']);
 const PREFIX_FORM = /^[a-z]+\/$/;
 
 /** What is wrong with a prefix, as a sentence, or null when a museum may live there. */
