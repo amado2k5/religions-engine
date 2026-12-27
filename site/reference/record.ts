@@ -74,7 +74,7 @@ export function recordPage(ctx: Ctx, r: R): void {
 <p class="kicker">${join([v.kind, v.area ? h`<a href="${store.byId.get(v.area.id)?.url ?? '/areas/'}">${v.area.label}</a>` : '', v.chapter ? h`<a href="${store.byId.get(v.chapter.id)?.url ?? '/chapters/'}">${v.chapter.label}</a>` : ''], ' · ')}</p>
 <h1>${v.title}</h1>${v.kept ? h`<p>${v.kept}</p>` : ''}
 ${v.forms.length ? h`<p class="forms">${join(v.forms.map((n) => h`${name(n.text, n.lang)}${n.latin ? h` ${name(n.latin, n.latinLang)}` : ''}${cites(n.note)}`), ' · ')}</p>` : ''}
-${v.when ? h`<p>${v.when}</p>` : ''}${v.desc ? h`<p class="lede">${v.desc}</p>` : ''}${v.tie ? h`<p>${t('rec.tie', country().name)} ${v.tie}</p>` : ''}
+${v.when ? h`<p>${v.when}</p>` : ''}${v.desc ? h`<p class="lede">${v.desc}</p>` : ''}${v.tie ? h`<p>${t('rec.tie', country().name)} ${v.tie}</p>` : ''}${v.listed ? '' : h`<p class="m-derived" data-outside>${t('rec.outside')}</p>`}
 ${v.home ? h`<aside class="m-notice"><h2>${t('rec.home', v.home.name)}</h2><p>${t('rec.home.text', v.home.name, country().name)}${v.home.url ? h` <a href="${v.home.url}" rel="external">${t('rec.home.link', v.home.name)}</a>.` : ''}</p></aside>` : ''}
 ${pictures(store, v)}
 ${v.account ?? ''}${framed(v)}
@@ -91,6 +91,6 @@ ${v.ids.length ? h`<section aria-labelledby="h-ids"><h2 id="h-ids">${t('rec.ids'
 ${v.credits.map((c) => h`<p class="credit">${c.text}${c.source ? h` <a href="${c.source.url}">${c.source.label}</a>` : ''}${c.licence?.url ? h` · <a href="${c.licence.url}" rel="external license">${c.licence.label}</a>` : ''}</p>`)}
 ${ways.length ? h`<nav aria-label="${t('compass.label')}"><ul>${ways}</ul></nav>` : ''}
 ${sourcesSection(v.sources, v.citeName, r.url)}${wayOut(v.quiet)}</article>`;
-  ctx.page(r.url, frame(store, { url: r.url, title: v.fullTitle, desc: v.description, jsonLd: v.jsonLd, listed: v.listed, ...(v.card ? { card: v.card } : {}) }, body), { family: 'record' });
+  ctx.page(r.url, frame(store, { url: r.url, title: v.fullTitle, desc: v.description, jsonLd: v.jsonLd, ...(v.card ? { card: v.card } : {}) }, body), { family: 'record' });
   for (const g of v.groups) if (g.rest) writeList(ctx, { family: 'connections', base: g.url, title: `${v.title}: ${g.title}`, items: g.list, from: r.id, cert: g.cert, basis: g.basis, crumbs: [[r.url, r.label]] });
 }

@@ -68,6 +68,8 @@ test('an unknown host, a test host in production and a missing environment get n
 });
 test('each museum is opened to search engines by itself, and a test address never', async () => {
   assert.match((await ask('judaism', '/')).headers.get('x-robots-tag'), /^all$/);
+  assert.equal((await ask('judaism', '/')).headers.get('content-signal'), 'ai-train=yes, search=yes, ai-input=yes');
+  assert.equal((await ask('hinduism', '/')).headers.get('content-signal'), null);
   for (const m of ['christianity', 'hinduism', 'buddhism']) assert.match((await ask(m, '/')).headers.get('x-robots-tag'), /noindex/);
   const r = await answerForAll(new Request('https://uat-judaism.islam.museum/'), { ...ENV, ENVIRONMENT: 'uat' });
   assert.match(r.headers.get('x-robots-tag'), /noindex/);
@@ -95,5 +97,6 @@ test('the Worker, the registry and the configuration name the same four museums'
 });
 test('the deploy that is ready today and the engine agree on the names of the Worker and its addresses', () => {
   const today = readFileSync(join(ENGINE, 'common-worker', 'wrangler.toml'), 'utf8');
-  for (const s of MUSEUMS) for (const e of Object.values(hosting(s).environments)) { assert.ok(today.includes(`pattern = "${e.host}"`)); assert.ok(today.includes(`name = "${e.worker}"`)); }
+  assert.ok(!today.includes('uat-'), 'a deploy goes to the real addresses only (S56)');
+  for (const s of MUSEUMS) for (const e of [hosting(s).environments.production]) { assert.ok(today.includes(`pattern = "${e.host}"`)); assert.ok(today.includes(`name = "${e.worker}"`)); }
 });

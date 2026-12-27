@@ -347,6 +347,8 @@ export const PERMISSIONS_POLICY = [
 ].map((feature) => `${feature}=()`).join(', ');
 
 export const ROBOTS_ALL = 'all';
+/** Search engines, the training of AI and AI agents are all welcome (the founder, 27 December 2026; the same line as in Egypt). */
+export const CONTENT_SIGNAL = 'ai-train=yes, search=yes, ai-input=yes';
 export const ROBOTS_NOINDEX = 'noindex, nofollow';
 export const ROBOTS_DISALLOW_TEXT = 'User-agent: *\nDisallow: /\n';
 
@@ -364,6 +366,7 @@ export function securityHeaders({ open = false, html = false } = {}) {
     'x-content-type-options': 'nosniff',
     'permissions-policy': PERMISSIONS_POLICY,
     'x-robots-tag': open ? ROBOTS_ALL : ROBOTS_NOINDEX,
+    ...(open ? { 'content-signal': CONTENT_SIGNAL } : {}),
   };
 }
 

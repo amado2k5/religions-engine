@@ -5,7 +5,9 @@
 // It keeps no cache of its own. An unknown host gets nothing.
 
 export const MUSEUMS = Object.freeze(['christianity', 'judaism', 'hinduism', 'buddhism']);
-export const PREFIX = Object.freeze({ test: 'uat-', production: '' });
+/** Only the real addresses (the founder, 27 December 2026: a deploy goes to production and nowhere else). */
+export const PREFIX = Object.freeze({ production: '' });
+export const CONTENT_SIGNAL = 'ai-train=yes, search=yes, ai-input=yes';
 
 /** The museum of a host at a stage, or null. Exact names only. */
 export function museumOf(host, stage) {
@@ -21,7 +23,7 @@ const TYPES = {
 export const typeOf = (path) => TYPES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
 const LONG = /\.(woff2|jpg|png|webp|ogg|mp3)$/;
 
-function headersFor(type, scriptHashes) {
+function headersFor(type, scriptHashes, open = true) {
   const csp = [
     "default-src 'none'", `script-src 'self' ${scriptHashes.join(' ')}`.trim(), "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
     "font-src 'self'", "connect-src 'self'", "media-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
@@ -32,8 +34,8 @@ function headersFor(type, scriptHashes) {
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
-    // These are designs with marked gaps. They stay out of search engines until the founder decides otherwise.
-    'x-robots-tag': 'noindex, nofollow',
+    // Every robot and AI agent is welcome, as in Egypt (the founder, 27 December 2026). An address without a page is no page to keep.
+    ...(open ? { 'x-robots-tag': 'all', 'content-signal': CONTENT_SIGNAL } : { 'x-robots-tag': 'noindex' }),
     vary: 'Accept-Encoding',
   };
 }
@@ -44,15 +46,19 @@ export function makeHandler({ files, version, scriptHashes }) {
   return async function handle(request, env) {
     const url = new URL(request.url);
     const plain = (status, text, extra = {}) =>
-      new Response(request.method === 'HEAD' ? null : text, { status, headers: { ...headersFor('text/plain; charset=utf-8', []), 'cache-control': 'no-store', ...extra } });
+      new Response(request.method === 'HEAD' ? null : text, { status, headers: { ...headersFor('text/plain; charset=utf-8', [], status < 400), 'cache-control': 'no-store', ...extra } });
 
     const museum = museumOf(url.hostname, env.STAGE);
     if (!museum) return plain(404, 'Not found\n');
     if (request.method !== 'GET' && request.method !== 'HEAD') return plain(405, 'Only reading is possible here\n', { allow: 'GET, HEAD' });
     if (url.protocol === 'http:' && env.LOCAL !== 'yes') return plain(301, '', { location: `https://${url.host}${url.pathname}${url.search}` });
 
-    // Robots may read the pages, or they would never see the word "noindex".
-    if (url.pathname === '/robots.txt') return plain(200, 'User-agent: *\nAllow: /\n');
+    if (url.pathname === '/robots.txt') return plain(200, `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ${CONTENT_SIGNAL}\n\nSitemap: https://${url.host}/sitemap.xml\n`);
+    // Made from the list of the files of this museum, so it names every page and nothing else.
+    if (url.pathname === '/sitemap.xml') {
+      const pages = (files[museum] ?? []).filter((f) => f.endsWith('/index.html')).map((f) => `<url><loc>https://${url.host}${f.slice(0, -'index.html'.length)}</loc></url>`);
+      return plain(200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`, { 'content-type': 'application/xml; charset=utf-8' });
+    }
     if (url.pathname === '/version.json') {
       return new Response(request.method === 'HEAD' ? null : JSON.stringify({ museum, stage: env.STAGE, ...version }) + '\n',
         { headers: { ...headersFor('application/json; charset=utf-8', []), 'cache-control': 'no-store' } });
@@ -63,7 +69,7 @@ export function makeHandler({ files, version, scriptHashes }) {
       const ask = new Headers();
       if (status === 200) for (const h of ['if-none-match', 'accept-encoding']) if (request.headers.has(h)) ask.set(h, request.headers.get(h));
       const got = await env.ASSETS.fetch(new Request(`https://files.invalid/${museum}${path}`, { headers: ask }));
-      const headers = new Headers(headersFor(typeOf(path), scriptHashes));
+      const headers = new Headers(headersFor(typeOf(path), scriptHashes, status === 200));
       headers.set('cache-control', status !== 200 ? 'no-store' : LONG.test(path) ? 'public, max-age=86400' : 'public, max-age=0, must-revalidate');
       for (const h of ['etag', 'content-encoding']) if (got.headers.has(h)) headers.set(h, got.headers.get(h));
       if (got.status === 304) return new Response(null, { status: 304, headers });

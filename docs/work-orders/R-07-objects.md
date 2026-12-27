@@ -11,7 +11,8 @@ Pictures of Christianity: **only** `/Volumes/LaCie/religion-museums/sources/pict
 5. `tools/media/pack.ts` makes the packs. The founder runs the upload.
 
 **Rules for pictures.**
-- Rule S52 (`docs/decisions.md`): `holy-figure` stays withheld until the founder answers Q5. The record stands with its text and says that the picture is not shown.
+- Rule S57 (`docs/decisions.md`): Christ, Mary, saints, prophets of the Bible, deities, Buddhas and teachers may be shown. Muhammad and his Companions never.
+- **First step of this order, before any picture:** the copied engine still withholds every prophet of Islam, so also Jesus, Moses and Abraham (`schema/no-depiction.json`, flags `prophet-depiction` and `no-depiction`, `tools/safety/pictures/`, `tools/check/depiction*.ts`). Narrow it for our four museums to Muhammad, his household and his Companions, with tests both ways: an icon of Christ passes, a miniature with Muhammad or a Companion is refused, a doubt between the two is refused.
 - `no_preview`, `violent`, `nude`, `passion`, `antijewish`, `children`, `victims`, `relic`, `human-remains`: never on a link preview or a first screen. `antijewish` and `passion` also need a note that says what the picture does and to whom.
 - `titlemismatch`: not used.
 - Relics, human remains, and things shown to initiates only: no picture. Say why.

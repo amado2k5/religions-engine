@@ -11,27 +11,6 @@ workers_dev = false
 preview_urls = false
 logpush = false
 
-[env.test]
-name = "religion-museums-test"
-workers_dev = false
-preview_urls = false
-routes = [
-  { pattern = "uat-christianity.islam.museum", custom_domain = true },
-  { pattern = "uat-judaism.islam.museum", custom_domain = true },
-  { pattern = "uat-hinduism.islam.museum", custom_domain = true },
-  { pattern = "uat-buddhism.islam.museum", custom_domain = true },
-]
-[env.test.vars]
-STAGE = "test"
-[env.test.assets]
-directory = "dist"
-binding = "ASSETS"
-run_worker_first = true
-html_handling = "none"
-not_found_handling = "none"
-[env.test.observability]
-enabled = false
-
 [env.production]
 name = "religion-museums"
 workers_dev = false

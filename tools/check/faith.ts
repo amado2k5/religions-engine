@@ -76,15 +76,17 @@ export const saidCheck: Check = {
 
 export const insideCheck: Check = {
   name: 'inside',
-  about: 'a page of a tradition, a passage, a feast or a practice asks search engines to wait as long as it has no source from inside a tradition (`x.inside` of the source), and no other page does',
+  about: 'a page of a tradition, a passage, a feast or a practice says so as long as it has no source from inside a tradition (`x.inside` of the source), and no page is closed to robots',
   run() {
     const store = load();
     const problems: Problem[] = [];
     for (const r of store.byId.values()) {
       const file = `${r.url.slice(1)}index.html`;
       if (!hasPage(store, r) || !existsSync(join(DIST, file))) continue;
-      const waits = readFileSync(join(DIST, file), 'utf8').includes('<meta name="robots" content="noindex">');
-      if (waits === fromInside(store, r)) problems.push({ file: `dist/${file}`, message: waits ? 'asks search engines to wait, and has a source from inside its tradition' : 'has no source from inside its tradition and is open to search engines' });
+      const html = readFileSync(join(DIST, file), 'utf8');
+      const says = html.includes(' data-outside>');
+      if (html.includes('<meta name="robots" content="noindex">')) problems.push({ file: `dist/${file}`, message: 'is closed to robots, and the founder let them all in (docs/decisions.md, S55)' });
+      if (says === fromInside(store, r)) problems.push({ file: `dist/${file}`, message: says ? 'says that it has no source from inside its tradition, and has one' : 'has no source from inside its tradition and does not say so' });
     }
     return problems;
   },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Asks every file of every museum from its live address and compares it with the build. Then it asks each host for what
 // belongs to the others. Reads only.
-//   node tools/check-live.mjs --stage test|production [--wait 900] [--local http://127.0.0.1:8787]
+//   node tools/check-live.mjs --stage production [--wait 900] [--local http://127.0.0.1:8787]
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import http from 'node:http';
@@ -14,7 +14,7 @@ import { MUSEUMS, PREFIX, typeOf } from '../src/handler.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, o) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : o; };
 const stage = arg('--stage', ''), local = arg('--local', ''), wait = Number(arg('--wait', '0')) * 1000;
-if (!Object.hasOwn(PREFIX, stage)) { console.error('--stage test or production'); process.exit(2); }
+if (!Object.hasOwn(PREFIX, stage)) { console.error('--stage production'); process.exit(2); }
 const { version, sums } = JSON.parse(readFileSync(join(root, 'src', 'files.generated.json'), 'utf8'));
 const hostOf = (m) => `${PREFIX[stage]}${m}.islam.museum`;
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -52,7 +52,7 @@ for (const m of MUSEUMS) {
       const r = await patient(host, path.replace(/index\.html$/, '')); asked++;
       if (r.status !== 200) return faults.push(`${host}${path}: ${r.status}`);
       if (r.headers['content-type'] !== typeOf(path)) faults.push(`${host}${path}: type ${r.headers['content-type']}`);
-      if (!/noindex/.test(r.headers['x-robots-tag'] ?? '')) faults.push(`${host}${path}: open to search engines`);
+      if (r.headers['x-robots-tag'] !== 'all' || !r.headers['content-signal']) faults.push(`${host}${path}: does not let every robot in`);
       if (sha(r.body) !== sum) {
         // Cloudflare may write into a page (its own script, hidden addresses). Then the title must still be ours.
         const title = (b) => /<title>([^<]*)/.exec(b.toString('utf8'))?.[1];
@@ -68,6 +68,7 @@ for (const m of MUSEUMS) {
   });
   for (const other of MUSEUMS.filter((o) => o !== m)) jobs.push(async () => { const r = await patient(host, `/${other}/index.html`); asked++; if (r.status !== 404) faults.push(`${host}/${other}/index.html: ${r.status}`); });
   jobs.push(async () => { const r = await patient(host, '/no-such-page/'); asked++; if (r.status !== 404 || !r.body.toString().includes('<title>')) faults.push(`${host}: the page "not found" is missing`); });
+  jobs.push(async () => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
   const sound = Object.keys(sums[m]).find((p) => p.endsWith('.ogg'));
   if (sound) jobs.push(async () => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
 }

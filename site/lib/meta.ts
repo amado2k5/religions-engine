@@ -42,7 +42,7 @@ export function emitMeta(store: Store, out: Out, info: MetaInfo): void {
   }
   out.write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     maps.map((m) => `<sitemap><loc>${at}/${m}</loc></sitemap>`).join('\n')}\n</sitemapindex>\n`);
-  out.write('robots.txt', `# Every crawler is welcome, search engines and AI crawlers included.\nUser-agent: *\nAllow: /\n\nSitemap: ${at}/sitemap.xml\n`);
+  out.write('robots.txt', `# Every crawler is welcome, search engines, AI crawlers and AI agents included.\nUser-agent: *\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n\nSitemap: ${at}/sitemap.xml\n`);
 
   const n = (cls: string) => store.byClass.get(cls)?.length ?? 0;
   const { title, tagline } = config();
