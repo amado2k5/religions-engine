@@ -18,6 +18,14 @@
    "no_licence": 0,
    "no_second_source": 4
   },
+  "feast": {
+   "records": 1,
+   "no_date": 1,
+   "no_place": 1,
+   "no_picture": 1,
+   "no_licence": 0,
+   "no_second_source": 1
+  },
   "group": {
    "records": 2,
    "no_date": 1,
@@ -58,6 +66,14 @@
    "no_licence": 0,
    "no_second_source": 7
   },
+  "passage": {
+   "records": 1,
+   "no_date": 1,
+   "no_place": 1,
+   "no_picture": 1,
+   "no_licence": 0,
+   "no_second_source": 1
+  },
   "period": {
    "records": 2,
    "no_date": 0,
@@ -81,6 +97,14 @@
    "no_picture": 8,
    "no_licence": 0,
    "no_second_source": 9
+  },
+  "practice": {
+   "records": 1,
+   "no_date": 1,
+   "no_place": 0,
+   "no_picture": 1,
+   "no_licence": 0,
+   "no_second_source": 1
   },
   "route": {
    "records": 1,
@@ -111,6 +135,14 @@
    "no_date": 2,
    "no_place": 0,
    "no_picture": 2,
+   "no_licence": 0,
+   "no_second_source": 2
+  },
+  "tradition": {
+   "records": 3,
+   "no_date": 2,
+   "no_place": 3,
+   "no_picture": 3,
    "no_licence": 0,
    "no_second_source": 2
   },

@@ -12,7 +12,7 @@ type Obj = { [key: string]: Json };
 
 /** The lists that the engine holds. Every other name is a file of the museum alone. */
 export const BASE_SCHEMAS = ['classes', 'kinds', 'predicates', 'flags', 'licences', 'values', 'wikidata-types', 'no-depiction',
-  'own-voice', 'graph', 'perspectives', 'quran-suras', 'quran-grams'] as const;
+  'calendars', 'own-voice', 'graph', 'perspectives', 'quran-suras', 'quran-grams'] as const;
 export type BaseSchema = (typeof BASE_SCHEMAS)[number];
 
 /** The words of a class are the museum's own; what the class means is not. A changed `path` of a class of the engine is found by the check `class-paths`. */

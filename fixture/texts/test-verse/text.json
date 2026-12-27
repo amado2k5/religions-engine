@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "passage": "passage/test-verse",
+ "title": "Test Verse 1:1-1:3",
+ "system": "chapter:verse",
+ "versions": [
+  "he-letters",
+  "en-1900",
+  "en-parallel"
+ ],
+ "aligned": [
+  {
+   "versions": [
+    "he-letters",
+    "en-1900"
+   ],
+   "why": "Both editions count the made-up verses alike.",
+   "source": "source/test-book"
+  }
+ ],
+ "notes": [
+  "The words are made up for the tests."
+ ]
+}

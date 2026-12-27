@@ -1,0 +1,1 @@
+{"id":"practice/test-evening-walk","kind":"rite","label":"Test Evening Walk","rel":[["located_in","place/test-town-alpha"]],"src":[{"id":"source/test-dataset","loc":"test-faith"}],"prov":{"by":"tests/fixture","v":1}}

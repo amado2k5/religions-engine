@@ -1,7 +1,7 @@
 {
  "about": "Written by \"museum graph:plan\": what of the records goes into the graph database, in the order of schema/graph.json, and what is left out (docs/engineering/05-graph.md).",
  "museum": "testland",
- "rev": "0636a69c3a03c943",
+ "rev": "f33f05347678c362",
  "limits": {
   "nodes": 200000,
   "relationships": 400000,
@@ -11,26 +11,30 @@
   "nodes": 170000,
   "relationships": 340000
  },
- "records": 62,
- "nodes": 46,
- "relationships": 69,
+ "records": 68,
+ "nodes": 52,
+ "relationships": 78,
  "used_percent": {
-  "nodes": 0.02,
+  "nodes": 0.03,
   "relationships": 0.02
  },
  "labels": {
   "Area": 2,
   "Event": 4,
+  "Feast": 1,
   "Group": 2,
   "Holder": 1,
   "Monument": 3,
   "Object": 8,
+  "Passage": 1,
   "Period": 2,
   "Person": 7,
   "Place": 10,
+  "Practice": 1,
   "Route": 1,
   "State": 2,
   "Topic": 2,
+  "Tradition": 3,
   "Work": 2
  },
  "types": {
@@ -42,15 +46,20 @@
   "FOLLOWS": 2,
   "FOUNDED_IN": 1,
   "FOUND_AT": 5,
+  "GREW_FROM": 2,
   "HAD_PARTICIPANT": 1,
   "HELD_BY": 8,
   "IN_REIGN_OF": 2,
+  "KEEPS": 2,
   "LIVED_IN": 2,
-  "LOCATED_IN": 12,
+  "LOCATED_IN": 13,
   "MADE_IN": 1,
   "MEMBER_OF": 4,
   "NEAR": 1,
   "OCCURRED_AT": 3,
+  "PASSAGE_OF": 1,
+  "READ_AT": 1,
+  "RECEIVED_FROM": 2,
   "RELATED_TO": 7,
   "RULER_OF": 1,
   "SEAT_AT": 2,
@@ -69,8 +78,8 @@
   },
   {
    "name": "people, states, events",
-   "records": 17,
-   "loaded": 17,
+   "records": 23,
+   "loaded": 23,
    "left_out": 0
   },
   {

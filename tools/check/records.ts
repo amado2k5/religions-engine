@@ -50,6 +50,34 @@ function eachLine(fn: (file: string, line: number, text: string, rec: Rec | null
  * year beside it (site/lib/dates.ts), so no date is stored in that calendar or in another.
  */
 export const CALENDARS: readonly string[] = ['gregorian', 'julian'];
+/** What is wrong with the dates that a record keeps in the calendars of its sources. Pure. */
+export function datedProblems(rec: Pick<Rec, 'id' | 'dated'>, calendars: Readonly<Record<string, unknown>>): string[] {
+  if (rec.dated === undefined) return [];
+  if (!Array.isArray(rec.dated) || !rec.dated.length) return [`${rec.id}: "dated" is a list of dates, each { "k", "cal", "t" }`];
+  return rec.dated.flatMap((d, i) => {
+    const at = `${rec.id}: dated[${i}]`;
+    if (!d || typeof d !== 'object') return [`${at} is no date`];
+    return [
+      ...Object.keys(d).filter((k) => !['k', 'cal', 't', 's'].includes(k)).map((k) => `${at}: "${k}" is no key of it; a year of the common era stands in start or end`),
+      ...(['start', 'end', 'on'].includes(d.k) ? [] : [`${at}: "k" must be start, end or on`]),
+      ...(typeof d.cal === 'string' && Object.hasOwn(calendars, d.cal) ? [] : [`${at}: "${d.cal}" is not in schema/calendars.json`]),
+      ...(typeof d.t === 'string' && d.t.trim() ? [] : [`${at}: "t" must be the date in the words of the source`]),
+    ];
+  });
+}
+
+/** What a teacher and a pupil, a community and the one before it, rest on: what the tradition tells, or evidence. Both may stand side by side, each with its source. */
+export const BASES: readonly string[] = ['told', 'evidence'];
+/** The relations that state how one received from another. Without a basis the page would present what is told as proven, or the other way round. */
+const NEEDS_BASIS = new Set(['received_from', 'parted_from', 'grew_from']);
+/** What is wrong with the basis of the relations of a record. Pure. */
+export function basisProblems(rec: Pick<Rec, 'id' | 'rel' | 'src'>): string[] {
+  return (rec.rel ?? []).flatMap(([p, to, q]) => (!NEEDS_BASIS.has(p) ? [] : [
+    ...(BASES.includes(q?.basis as string) ? [] : [`${rec.id}: the edge ${p} to ${to} must say its "basis": ${BASES.join(' or ')}`]),
+    ...(Number.isInteger(q?.s) ? [] : [`${rec.id}: the edge ${p} to ${to} must name its source itself (s), also where the record has only one`]),
+  ]));
+}
+
 const PRECISIONS = new Set(['day', 'month', 'year', 'circa', 'decade', 'century', 'millennium', 'ka']);
 export function dateProblem(d: unknown, name: string): string | null {
   if (d === undefined) return null;
@@ -143,6 +171,7 @@ export const schemaCheck: Check = {
     const listedPeople = new Map<string, Pick<Rec, 'label' | 'ext' | 'flags'>>();
     const predicates = schema('predicates').predicates as Record<string, unknown>;
     const licences = schema('licences').classes as Record<string, { copy: boolean }>;
+    const calendars = schema('calendars').calendars as Record<string, string>;
     const ids = new Set<string>();
     const official: string[] = [];
     eachLine((_f, _n, _t, rec) => { if (rec?.id) ids.add(rec.id); if (rec?.lic === 'official' || rec?.lic === 'law-text') official.push(rec.id); });
@@ -152,7 +181,7 @@ export const schemaCheck: Check = {
       const bad = (message: string) => problems.push({ file, line, message });
       if (!rec) return bad('the line is not JSON');
       if (typeof rec.id !== 'string' || !rec.id.startsWith(cls + '/')) return bad(`the id "${rec.id}" does not belong to the folder ${cls}`);
-      if (!(CLASSES as readonly string[]).includes(cls)) return bad(`"${cls}" is not a class`);
+      if (!CLASSES.includes(cls)) return bad(`"${cls}" is not a class`);
       if (file !== prevFile) { prev = ''; prevFile = file; }
       if (rec.id <= prev) bad(`${rec.id}: the shard is not sorted by id`);
       prev = rec.id;
@@ -164,6 +193,7 @@ export const schemaCheck: Check = {
         const p = dateProblem(d, name);
         if (p) bad(`${rec.id}: ${p}`);
       }
+      for (const message of [...datedProblems(rec, calendars), ...basisProblems(rec)]) bad(message);
       if (rec.start && rec.end && rec.end.y < rec.start.y) bad(`${rec.id}: the end is before the start`);
       if (rec.geo !== undefined) {
         const g = rec.geo;
@@ -255,6 +285,8 @@ export function sourceFaults(rec: Rec, known: ReadonlySet<string>): string[] {
   for (const x of rec.stops ?? []) look(x.s, `the stop "${x.id ?? x.t}"`);
   // The texts of an inscription: the credit beside each is that of its own source.
   for (const k of ['text', 'texts'] as const) if (Array.isArray(rec.x?.[k])) (rec.x![k] as { s?: unknown }[]).forEach((x, i) => look(x?.s, `the text x.${k}[${i}]`));
+  for (const [i, x] of (rec.said ?? []).entries()) look(x.s, `the sentence said[${i}]`);
+  for (const x of rec.dated ?? []) look(x.s, `the date "${x.t}"`);
   if (rec.start) look(rec.start.s, 'the date "start"');
   if (rec.end) look(rec.end.s, 'the date "end"');
 

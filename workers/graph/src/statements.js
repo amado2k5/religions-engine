@@ -19,6 +19,7 @@ export const REL_TYPES = Object.freeze([
   'HELD_BY',
   'FOUND_AT', 'MADE_IN', 'MINTED_AT', 'EXCAVATED_BY', 'DEDICATED_TO', 'OCCURRED_AT', 'SIGNED_AT', 'PARTY_TO',
   'HAD_PARTICIPANT', 'PARTICIPATED_IN', 'RELATED_TO', 'SAME_AS', 'NEAR', 'ON_ROUTE', 'NAMESAKE_NEAR',
+  'RECEIVED_FROM', 'KEEPS', 'PASSAGE_OF', 'READ_AT', 'PARTED_FROM', 'GREW_FROM',
 ]);
 
 /**
@@ -32,7 +33,11 @@ export const NAMESAKE_TYPES = Object.freeze(['NAMESAKE_NEAR']);
  * well, unless one of the two records of the question is itself a museum or a library.
  */
 export const KEPT_TYPES = Object.freeze(['HELD_BY']);
-/** The types that make a chain: who ruled after whom, what came after what, who is the child of whom. */
+/**
+ * The types that make a chain: who ruled after whom, what came after what, who is the child of whom. RECEIVED_FROM, PARTED_FROM and GREW_FROM are not here yet: two
+ * records may be joined by two of them (what is told, and what is evidence), so the number of paths can double at every step of a chain. They come in when a search that
+ * does not walk every path has been tried on a real database.
+ */
 export const LINEAGE_TYPES = Object.freeze(['SUCCESSOR_OF', 'FOLLOWS', 'CHILD_OF']);
 /** The types that say where an object was found, where it was made, who holds it and where it is. */
 export const PROVENANCE_TYPES = Object.freeze(['FOUND_AT', 'MADE_IN', 'HELD_BY', 'LOCATED_IN']);
@@ -56,7 +61,7 @@ function steps(n) {
 /** A record as an answer shows it. */
 const card = (v) => `${v}{.id, .cls, .kind, .label, .imp, .start, .end, .lat, .lon, .own}`;
 /** The qualifiers of a relationship. */
-const quals = (r) => `from: ${r}.from, to: ${r}.to, role: ${r}.role`;
+const quals = (r) => `from: ${r}.from, to: ${r}.to, role: ${r}.role, basis: ${r}.basis`;
 
 /** What the database stands for, and whose it is. `rev` is part of every cache key. `loading` is there while a sync changes the rows. No parameters. */
 export const REVISION = `OPTIONAL MATCH (m:Meta {id: 'sync'}) RETURN m IS NOT NULL AS found, m.stamp AS stamp, m.rev AS rev, m.commit AS commit, m.at AS at, m.loading AS loading`;
@@ -144,7 +149,7 @@ export const LINEAGE_EDGES = `
 MATCH (a:Record)-[r:${types(LINEAGE_TYPES)}]->(b:Record)
 WHERE a.id IN $ids AND b.id IN $ids
 WITH a, b, r ORDER BY type(r), a.id, b.id, r.h
-RETURN type(r) AS type, a.id AS a, b.id AS b, r.from AS from, r.to AS to, r.role AS role`;
+RETURN type(r) AS type, a.id AS a, b.id AS b, r.from AS from, r.to AS to, r.role AS role, r.basis AS basis`;
 
 /**
  * Where an object was found and made, who holds it and where it is; and for each of those, the way upward through

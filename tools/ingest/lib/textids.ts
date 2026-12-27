@@ -9,7 +9,7 @@ import { CLASSES } from './types.ts';
 export function idsInText(text: string): Set<string> {
   const out = new Set<string>();
   for (const m of text.matchAll(/(?<![\w-])([a-z]+)\/([a-z0-9][a-z0-9-]*)(?![\w-])/g)) {
-    if ((CLASSES as readonly string[]).includes(m[1]!)) out.add(`${m[1]}/${m[2]}`);
+    if (CLASSES.includes(m[1]!)) out.add(`${m[1]}/${m[2]}`);
   }
   return out;
 }
@@ -17,7 +17,7 @@ export function idsInText(text: string): Set<string> {
 /** The record that a file is the account of, or undefined. */
 export const accountOf = (file: string): string | undefined => {
   const m = /^content\/[a-z]+\/([a-z]+)\/([a-z0-9-]+)\.md$/.exec(file);
-  return m && (CLASSES as readonly string[]).includes(m[1]!) ? `${m[1]}/${m[2]}` : undefined;
+  return m && CLASSES.includes(m[1]!) ? `${m[1]}/${m[2]}` : undefined;
 };
 
 /** Every record that a text of content/ or a guide of the search names, with the first file that names it. */

@@ -5,6 +5,7 @@ import { recordView, rowOf, type Part, type RecordView, type SourceRow } from '.
 import { origin } from '../lib/meta.ts';
 import { config, country } from '../../tools/lib/config.mjs';
 import { h, join, num, raw, type Raw } from '../lib/html.ts';
+import { dayWords } from '../lib/dates.ts';
 import { hasPage } from '../lib/floor.ts';
 import { capital } from '../lib/labels.ts';
 import type { R, Store } from '../lib/store.ts';
@@ -43,6 +44,24 @@ export function facts(store: Store, v: RecordView): Raw {
       v.names.map((n) => h`<tr><td>${name(n.text, n.lang)}${n.latin ? h` ${name(n.latin, n.latinLang)}` : ''}${cites(n.note)}</td><td>${n.langName}${n.typeName ? `, ${n.typeName}` : ''}</td><td>${n.by ?? ''}</td></tr>`)}</tbody></table></div></section>` : ''}`;
 }
 
+/** The sentences that belong to someone: the kind, the owner, the words, the source. */
+export const said = (store: Store, v: RecordView): Raw | '' => (v.said.length ? h`<section aria-labelledby="h-said"><h2 id="h-said">${t('rec.said')}</h2>${v.said.map((x) => h`<p class="said"><strong>${x.kind}${x.by ? h`, ${link(store, x.by)}` : ''}:</strong> ${x.text}${cites(x.note)}</p>`)}</section>` : '');
+
+/** The words of a passage, complete without a script. `data-*` is the contract of ui/reader.js, which lights the same reference in the versions that count alike. */
+export function reader(v: RecordView): Raw | '' {
+  const x = v.reader;
+  if (!x) return '';
+  return h`<section aria-labelledby="h-reader" data-ui="reader" data-title="${x.title}"><h2 id="h-reader">${t('reader.title')}</h2><p class="m-derived">${t('reader.system', x.system)}</p>${
+    x.versions.map((e) => h`<article data-version="${e.id}" data-align="${e.lit === undefined ? 'none' : `ref${e.lit || ''}`}" data-cite="${[e.edition, e.translator, e.licence].filter(Boolean).join(' · ')}"><h3>${e.edition}${cites(e.note)}</h3><p class="m-derived">${e.translator ? t('reader.translator', e.translator) : t('reader.original')} ${t('reader.licence', e.licence)} ${e.terms}</p>${
+      e.lit === undefined && x.versions.length > 1 ? h`<p class="m-derived">${t('reader.parallel')}</p>` : ''}${e.lines.map(([ref, words]) => h`<p data-seg="${ref}"><span class="ref" data-ref>${ref}</span> <span lang="${e.lang}" dir="${e.dir}">${words}</span></p>`)}</article>`)}${
+    x.aligned.map((a) => h`<p class="m-derived">${a.why}${cites(a.note)}</p>`)}${x.notes.map((n) => h`<p class="m-derived">${n}</p>`)}</section>`;
+}
+
+/** The days of a feast, with the rule, the maker and the test beside them. */
+export const feastDays = (store: Store, v: RecordView): Raw | '' => (v.feastDays.length ? h`<section aria-labelledby="h-days"><h2 id="h-days">${t('feast.days')}</h2>${v.feastDays.map((x) => h`<h3>${x.title}</h3><p>${x.rule}${cites(x.note)}</p><ul>${
+  x.days.map((d) => h`<li>${d.until ? t('feast.span', dayWords(d.on), dayWords(d.until)) : dayWords(d.on)}${d.local ? h` <span class="m-derived">${d.local}, ${x.calendar}</span>` : ''}${d.by ? h` · ${link(store, d.by)}` : ''}${d.where ? h` · ${d.where}` : ''}</li>`)}</ul><p class="m-derived">${t('feast.maker')} <a href="${x.maker.url}" rel="external">${x.maker.name}</a> (${x.maker.terms}). ${t('feast.tested', x.tested.join('; '))}</p>${
+  x.limits.map((l) => h`<p class="m-derived">${l}</p>`)}`)}</section>` : '');
+
 export function recordPage(ctx: Ctx, r: R): void {
   const { store } = ctx;
   const v = recordView(store, r, { classIndex: classIndex(), near: { km: 50, most: 8 } });
@@ -60,9 +79,10 @@ ${v.home ? h`<aside class="m-notice"><h2>${t('rec.home', v.home.name)}</h2><p>${
 ${pictures(store, v)}
 ${v.account ?? ''}${framed(v)}
 ${v.texts.length ? h`<section aria-labelledby="h-text"><h2 id="h-text">${t('rec.text')}</h2>${textsOfStone(v.texts)}</section>` : ''}
+${said(store, v)}${reader(v)}${feastDays(store, v)}
 ${facts(store, v)}${v.remarks.map((x) => h`<p class="m-derived">${x}</p>`)}
 ${v.stops.length ? h`<section aria-labelledby="h-stops"><h2 id="h-stops">${t('rec.stops')}</h2><ol>${v.stops.map((s) => h`<li>${s.rec ? link(store, s.rec) : s.text}${cites(s.note)}</li>`)}</ol></section>` : ''}
-${v.groups.length ? h`<section aria-labelledby="h-conn"><h2 id="h-conn">${t('rec.connections')}</h2>${v.groups.map((g) => h`<h3>${g.title} <span class="count">${num(g.list.length)}</span></h3>${rows(store, g.shown.map((x) => rowOf(store, x, { from: r.id, cert: g.cert })))}${g.rest ? h`<p><a href="${g.url}">${t('rec.seeAll', num(g.list.length))}</a></p>` : ''}`)}</section>` : ''}
+${v.groups.length ? h`<section aria-labelledby="h-conn"><h2 id="h-conn">${t('rec.connections')}</h2>${v.groups.map((g) => h`<h3>${g.title} <span class="count">${num(g.list.length)}</span></h3>${rows(store, g.shown.map((x) => rowOf(store, x, { from: r.id, cert: g.cert, basis: g.basis })))}${g.rest ? h`<p><a href="${g.url}">${t('rec.seeAll', num(g.list.length))}</a></p>` : ''}`)}</section>` : ''}
 ${v.lines.length ? h`<section aria-labelledby="h-lines"><h2 id="h-lines">${t('rec.lines')}</h2>${agesOfPlace(store, v.lines)}</section>` : ''}
 ${v.near.length ? h`<section aria-labelledby="h-near"><h2 id="h-near">${t('rec.near')}</h2><ul>${v.near.map((x) => h`<li>${link(store, x.rec)} <span class="meta">${t('rec.near.km', x.km < 10 ? x.km.toFixed(1) : String(Math.round(x.km)))}</span></li>`)}</ul></section>` : ''}
 ${v.through.length ? h`<section aria-labelledby="h-through"><h2 id="h-through">${t('rec.through')}</h2><p>${t('rec.through.note', v.area!.label)}</p><ul>${v.through.map((x) => h`<li>${x.count ? h`<a href="/at/${v.area!.id.slice(5)}/${x.chapter.id.slice(7)}/">${x.chapter.label}</a>` : x.chapter.label} ${x.years} <span class="count">${num(x.count)}</span></li>`)}</ul></section>` : ''}
@@ -71,6 +91,6 @@ ${v.ids.length ? h`<section aria-labelledby="h-ids"><h2 id="h-ids">${t('rec.ids'
 ${v.credits.map((c) => h`<p class="credit">${c.text}${c.source ? h` <a href="${c.source.url}">${c.source.label}</a>` : ''}${c.licence?.url ? h` · <a href="${c.licence.url}" rel="external license">${c.licence.label}</a>` : ''}</p>`)}
 ${ways.length ? h`<nav aria-label="${t('compass.label')}"><ul>${ways}</ul></nav>` : ''}
 ${sourcesSection(v.sources, v.citeName, r.url)}${wayOut(v.quiet)}</article>`;
-  ctx.page(r.url, frame(store, { url: r.url, title: v.fullTitle, desc: v.description, jsonLd: v.jsonLd, ...(v.card ? { card: v.card } : {}) }, body), { family: 'record' });
-  for (const g of v.groups) if (g.rest) writeList(ctx, { family: 'connections', base: g.url, title: `${v.title}: ${g.title}`, items: g.list, from: r.id, cert: g.cert, crumbs: [[r.url, r.label]] });
+  ctx.page(r.url, frame(store, { url: r.url, title: v.fullTitle, desc: v.description, jsonLd: v.jsonLd, listed: v.listed, ...(v.card ? { card: v.card } : {}) }, body), { family: 'record' });
+  for (const g of v.groups) if (g.rest) writeList(ctx, { family: 'connections', base: g.url, title: `${v.title}: ${g.title}`, items: g.list, from: r.id, cert: g.cert, basis: g.basis, crumbs: [[r.url, r.label]] });
 }

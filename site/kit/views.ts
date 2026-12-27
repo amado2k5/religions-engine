@@ -4,11 +4,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { liveSubjects } from '../lib/shared.ts';
-import { country, family, hosting, MUSEUMS } from '../../tools/lib/config.mjs';
+import { config, country, family, hosting, MUSEUMS } from '../../tools/lib/config.mjs';
 import { ROOT } from '../../tools/lib/paths.ts';
 import { chapterPrecision, type Chapter } from '../../tools/ingest/lib/chronology.ts';
 import { IM_VERSIONS } from '../../tools/ingest/lib/im-version.ts';
 import type { DateV, Src } from '../../tools/ingest/lib/types.ts';
+import { feastTables, type FeastTable } from '../../tools/lib/feast-days.ts';
+import { storedTexts, type Line } from '../../tools/lib/passages.ts';
 import { officeWords } from '../lib/calendar.ts';
 import { cardOf } from '../lib/cards.ts';
 import { bounded, date, dayWords, hijriYears, isBound, span, year } from '../lib/dates.ts';
@@ -56,6 +58,8 @@ export type Group = {
   shown: R[]; rest: number; url: string;
   /** The doubt of the source about a connection, by the id of the other record: "possibly", "said to be". */
   cert: Map<string, string>;
+  /** What a connection rests on, where the record says it: "as the tradition tells it", "by evidence", or both. By the id of the other record. */
+  basis: Map<string, string>;
 };
 export type RecordView = {
   r: R;
@@ -110,6 +114,14 @@ export type RecordView = {
   credits: { text: string; source?: { label: string; url: string }; licence?: { label: string; url?: string } }[];
   /** What the page says of itself in plain words: a romanised name, a moved point. */
   remarks: string[];
+  /** The sentences that belong to someone: what a tradition tells or teaches, a finding, one side's view. */
+  said: { kind: string; by?: R; text: string; note?: number }[];
+  /** For a passage: its words from the text store, with the versions in the order of the museum. `lit` numbers the group of versions that count alike; without it a version is a parallel and is never lit with another. */
+  reader?: { title: string; system: string; notes: readonly string[]; versions: { id: string; lang: string; dir: string; edition: string; translator?: string; licence: string; terms: string; url: string; lit?: number; note?: number; lines: readonly Line[] }[]; aligned: { why: string; note?: number }[] };
+  /** For a feast: its days from the tables that were made beforehand, one block for each table. */
+  feastDays: { title: string; calendar: string; rule: string; maker: FeastTable['maker']; tested: readonly string[]; limits: readonly string[]; note?: number; days: { on: string; until?: string; local?: string; by?: R; where?: string }[] }[];
+  /** False: the page has no source from inside the tradition, so search engines are asked to leave it out until it has one. */
+  listed: boolean;
   sources: SourceRow[];
   jsonLd: Record<string, unknown>;
 };
@@ -126,6 +138,8 @@ export function chapterYears(c: Pick<Chapter, 'start' | 'end' | 'shown_start' | 
 
 /** The Hijri year or years of a date, or nothing: only from 622 CE on, and never for a century, a decade or a millennium, which have none of their own. */
 export function hijriOf(d: DateV): string | undefined {
+  // A museum asks for the Hijri year in its museum.json ("hijri": true). Ours do not: beside a feast of another faith it would say nothing.
+  if (config().hijri !== true) return undefined;
   if (d.y < 622 || ['century', 'millennium', 'decade', 'ka'].includes(d.p ?? '')) return undefined;
   return hijriYears(d.y, d.p === 'day' || d.p === 'month' ? d.m : undefined, d.p === 'day' ? d.d : undefined) ?? undefined;
 }
@@ -162,6 +176,38 @@ const defaultOrder = (): string[] => ['units', 'i-places', ...classOrder()];
 /** Classes that gather many kinds of record: their groups are named by what the records are. */
 const GATHERS = new Set(['place', 'holder', 'state', 'topic', 'area']);
 
+const FAITH = new Set(['tradition', 'passage', 'feast', 'practice']);
+/** True when a page of a tradition, a passage, a feast or a practice rests on at least one source from inside a tradition (`x.inside` of the source record). Every other page: true. */
+export const fromInside = (store: Pick<Store, 'byId'>, r: Pick<R, 'cls' | 'src'>): boolean =>
+  !FAITH.has(r.cls) || r.src.some((s) => { const inside = store.byId.get(s.id)?.x?.inside; return Array.isArray(inside) && inside.length > 0; });
+
+/** The number of a source that the record itself may not name: the edition of a version, the rule of a table. */
+const noteFor = (store: Store, r: R, notes: Notes, id: string): number | undefined => { const own = r.src.find((s) => s.id === id); return own ? notes.add(own) : store.byId.has(id) ? notes.add({ id }) : undefined; };
+
+function readerOf(store: Store, r: R, notes: Notes): RecordView['reader'] {
+  if (r.cls !== 'passage') return undefined;
+  const s = storedTexts().find((x) => x.text.passage === r.id);
+  if (!s) return undefined;
+  const versions = s.text.versions.map((id) => {
+    const v = s.versions.find((x) => x.id === id)!;
+    const lit = s.text.aligned.findIndex((a) => a.versions.includes(id));
+    const note = noteFor(store, r, notes, v.source);
+    return { id, lang: v.lang, dir: v.dir, edition: v.edition, ...(v.translator ? { translator: v.translator } : {}), licence: store.schema.licences[v.lic]?.label ?? v.lic, terms: v.terms, url: v.url, ...(lit >= 0 ? { lit } : {}), ...(note ? { note } : {}), lines: v.lines };
+  });
+  return { title: s.text.title, system: s.text.system, notes: s.text.notes ?? [], versions, aligned: s.text.aligned.map((a) => { const note = noteFor(store, r, notes, a.source); return { why: a.why, ...(note ? { note } : {}) }; }) };
+}
+
+function feastDaysOf(store: Store, r: R, notes: Notes): RecordView['feastDays'] {
+  if (r.cls !== 'feast') return [];
+  return feastTables().flatMap((table) => {
+    const days = table.days.filter((d) => d.feast === r.id).sort((a, b) => (a.on < b.on ? -1 : a.on > b.on ? 1 : 0));
+    if (!days.length) return [];
+    const note = noteFor(store, r, notes, table.source);
+    return [{ title: table.title, calendar: store.schema.calendars[table.calendar] ?? table.calendar, rule: table.rule, maker: table.maker, tested: table.tested, limits: table.limits, ...(note ? { note } : {}),
+      days: days.map((d) => { const by = d.for ? store.byId.get(d.for) : undefined; return { on: d.on, ...(d.until ? { until: d.until } : {}), ...(d.local ? { local: d.local } : {}), ...(by ? { by } : {}), ...(d.where ? { where: d.where } : {}) }; }) }];
+  });
+}
+
 export type GroupOpts = {
   /** How many records a group shows on the page itself. */
   cap?: number;
@@ -172,21 +218,23 @@ export type GroupOpts = {
 export function connections(store: Store, r: R, o: GroupOpts = {}): Group[] {
   const cap = o.cap ?? GROUP_CAP;
   const groups = new Map<string, Omit<Group, 'shown' | 'rest' | 'url'> & { all?: true }>();
-  const add = (key: string, title: string, id: string, cert?: unknown, all?: true) => {
+  const add = (key: string, title: string, id: string, cert?: unknown, basis?: unknown, all?: true) => {
     const x = store.byId.get(id);
     if (!x || x.cls === 'media' || x.cls === 'period' || x.cls === 'area') return;
     // "Spouse" reads the same in both directions, and "Written by" is the other side of "author of": one list.
     let g = groups.get(key) ?? [...groups.values()].find((o) => o.title === title);
-    if (!g) { g = { key, title, list: [], cert: new Map(), ...(all ? { all } : {}) }; groups.set(key, g); }
+    if (!g) { g = { key, title, list: [], cert: new Map(), basis: new Map(), ...(all ? { all } : {}) }; groups.set(key, g); }
     // Two statements of one connection: the one without a doubt counts.
     if (!g.list.includes(x)) { g.list.push(x); if (typeof cert === 'string') g.cert.set(id, cert); }
     else if (typeof cert !== 'string') g.cert.delete(id);
+    // What is told and what is evidence are two statements with two sources: both are said.
+    if (basis === 'told' || basis === 'evidence') g.basis.set(id, [...new Set([...(g.basis.get(id)?.split('; ') ?? []), t(`rec.basis.${basis}`)])].join('; '));
   };
   const levels = new Map(store.admin.levels.map((l) => [l.kind, l.rank]));
   const own = levels.get(r.kind);
   for (const e of r.rel ?? []) {
     const p = store.schema.predicates[e[0]];
-    if (p) add(`o-${e[0]}`, p.out, e[1], e[2]?.cert);
+    if (p) add(`o-${e[0]}`, p.out, e[1], e[2]?.cert, e[2]?.basis);
   }
   for (const e of r.inb) {
     const p = store.schema.predicates[e[0]];
@@ -197,13 +245,13 @@ export function connections(store: Store, r: R, o: GroupOpts = {}): Group[] {
     // A unit of government lists the units and the places in it, each kind of unit in full under its own name.
     if (r.cls === 'place' && x.cls === 'place' && own !== undefined && (e[0] === 'located_in' || e[0] === 'part_of')) {
       const unit = levels.has(x.kind);
-      add(unit ? `i-unit-${x.kind}` : 'i-places', t('rec.group.inside', capital(unit ? kindLabel(store, x, true) : store.schema.classes.place!.plural)), e[1], undefined, unit || undefined);
+      add(unit ? `i-unit-${x.kind}` : 'i-places', t('rec.group.inside', capital(unit ? kindLabel(store, x, true) : store.schema.classes.place!.plural)), e[1], undefined, undefined, unit || undefined);
       continue;
     }
     const plural = store.schema.classes[x.cls]?.plural ?? x.cls;
     const many = GATHERS.has(r.cls);
     const title = !many ? p.in : r.cls === 'place' && e[0] === 'located_in' ? t('rec.group.here', capital(plural)) : ALONE.has(e[0]) ? p.in : `${p.in}: ${plural}`;
-    add(`i-${e[0]}${many ? `-${x.cls}` : ''}`, title, e[1], e[2]?.cert);
+    add(`i-${e[0]}${many ? `-${x.cls}` : ''}`, title, e[1], e[2]?.cert, e[2]?.basis);
   }
   const order = o.order ?? defaultOrder();
   const at = new Map([...groups.values()].map((g) => [g.key, placeIn(order, g.key, g.list[0]!.cls)]));
@@ -217,7 +265,7 @@ export function connections(store: Store, r: R, o: GroupOpts = {}): Group[] {
   });
 }
 
-function dateRows(r: R, noteOf: (s?: number) => number | undefined): DateRow[] {
+function dateRows(store: Store, r: R, noteOf: (s?: number) => number | undefined): DateRow[] {
   if (r.cls === 'period') return [];
   const row = (key: DateRow['key'], d: DateV): DateRow => {
     const hijri = hijriOf(d);
@@ -228,10 +276,20 @@ function dateRows(r: R, noteOf: (s?: number) => number | undefined): DateRow[] {
     };
   };
   const { start, end } = r;
-  if (r.cls === 'person') return [...(start ? [row('born', start)] : []), ...(end ? [row('died', end)] : [])];
-  if (start && end) return start.y === end.y && date(start) === date(end) ? [row('dated', start)] : [row('from', start), row('until', end)];
-  if (start) return [row('dated', start)];
-  return end ? [row(isBound(end) ? 'dated' : 'until', end)] : [];
+  // What the sources write in their own calendars stands behind the years of the common era, word for word.
+  const calendars = store.schema.calendars;
+  const kept = (r.dated ?? []).map((d): DateRow => {
+    const key = d.k === 'on' ? 'dated' : r.cls === 'person' ? (d.k === 'start' ? 'born' : 'died') : d.k === 'start' ? 'from' : 'until';
+    const note = noteOf(d.s ?? 0);
+    return { key, label: t(`rec.${key}`), text: d.t, calendar: calendars[d.cal] ?? d.cal, ...(note ? { note } : {}) };
+  });
+  const years = (): DateRow[] => {
+    if (r.cls === 'person') return [...(start ? [row('born', start)] : []), ...(end ? [row('died', end)] : [])];
+    if (start && end) return start.y === end.y && date(start) === date(end) ? [row('dated', start)] : [row('from', start), row('until', end)];
+    if (start) return [row('dated', start)];
+    return end ? [row(isBound(end) ? 'dated' : 'until', end)] : [];
+  };
+  return [...years(), ...kept];
 }
 
 /** The years of a fact: "1849/1854" is a range, "1400/" has no end and "/1517" no beginning. Another form comes back as it is. */
@@ -459,8 +517,11 @@ export function recordView(store: Store, r: R, o: RecordOpts = {}): RecordView {
   else if (text !== undefined) account = accountSection(text, rel, notes, existsSync(cites) ? readFileSync(cites, 'utf8') : null, take);
   else if (summary && summary !== r.desc) { account = plain(summary, notes); take(account.s); }
 
+  const voices = (r.said ?? []).map((x) => { const by = x.by ? store.byId.get(x.by) : undefined; const note = noteOf(x.s); return { kind: t(`said.${x.k}`), ...(by ? { by } : {}), text: x.t, ...(note ? { note } : {}) }; });
+  const reader = readerOf(store, r, notes);
+  const feastDays = feastDaysOf(store, r, notes);
   const names = nameRows(r, noteOf);
-  const dates = dateRows(r, noteOf);
+  const dates = dateRows(store, r, noteOf);
   const facts = factRows(store, r, noteOf);
   const stops = (r.stops ?? []).map((s) => {
     const rec = s.id ? store.byId.get(s.id) : undefined;
@@ -537,7 +598,7 @@ export function recordView(store: Store, r: R, o: RecordOpts = {}): RecordView {
     lines, texts, within, ...(earlier ? { earlier } : {}), ...(later ? { later } : {}), ...(!earlier && !later && index ? { way: listWay(store, r, index) } : {}),
     books: booksOf(store, r), ids: identifiers(r), ...(home ? { home } : {}), credits,
     remarks: [...(r.flags?.includes('romanised') ? [t('rec.flag.romanised')] : []), ...(r.flags?.includes('snapped') ? [t('rec.flag.snapped')] : [])],
-    sources: sourceRows(store, notes), jsonLd: jsonLdOf(store, r, desc, card, within),
+    said: voices, ...(reader ? { reader } : {}), feastDays, listed: fromInside(store, r), sources: sourceRows(store, notes), jsonLd: jsonLdOf(store, r, desc, card, within),
   };
 }
 
@@ -557,7 +618,7 @@ export type Row = {
   /** True when `thumb()` gives a picture for this record. */
   thumb: boolean;
 };
-export type RowOpts = { from?: string; cert?: Map<string, string>; lines?: Record<string, string> };
+export type RowOpts = { from?: string; cert?: Map<string, string>; basis?: Map<string, string>; lines?: Record<string, string> };
 
 /** One record as a row of a list. `from` is the record on whose page the list stands: its own name is not repeated in every row. */
 export function rowOf(store: Store, r: R, o: RowOpts = {}): Row {
@@ -568,7 +629,7 @@ export function rowOf(store: Store, r: R, o: RowOpts = {}): Row {
   const doubt = o.cert?.get(r.id);
   return {
     r, label: r.label, ...(hasPage(store, r) ? { url: r.url } : {}), names: plateOf(nameRows(r, () => undefined)).map((n) => ({ text: n.text, lang: n.lang })),
-    kind: r.kind === r.cls ? '' : kind, when: years(r), where, doubt: doubt ? t('rec.cert', doubt) : '',
+    kind: r.kind === r.cls ? '' : kind, when: years(r), where, doubt: [doubt ? t('rec.cert', doubt) : '', o.basis?.get(r.id) ?? ''].filter(Boolean).join(' · '),
     desc: o.lines?.[r.id] ?? (r.desc && !saysNothing(kind, r.desc) ? stripCites(r.desc) : ''), thumb: hasThumb(store, r),
   };
 }

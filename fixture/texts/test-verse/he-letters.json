@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "id": "he-letters",
+ "lang": "he",
+ "dir": "rtl",
+ "edition": "Test Edition of the Letters",
+ "translator": null,
+ "lic": "pd",
+ "terms": "Made up for the tests; public domain",
+ "source": "source/test-book",
+ "url": "https://test-book.example/letters",
+ "from": {
+  "file": "verse.json",
+  "version": 0
+ },
+ "hash": "66fcab37e336e0d715f883cabf1732b67581e789edeb6c5007b3f8d8dbac48fb",
+ "lines": [
+  [
+   "1:1",
+   "אבג דהו"
+  ],
+  [
+   "1:2",
+   "בָּ שָׁ"
+  ]
+ ]
+}

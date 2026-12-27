@@ -27,6 +27,8 @@ export type MuseumConfig = {
   pictures?: { human_remains?: 'behind-notice' | 'none' };
   /** The folder of the harvest, where it is not on the drive of the harvest. */
   raw?: string;
+  /** Whether a year of the Islamic calendar is computed beside a date. Absent: no. */
+  hijri?: boolean;
   data_licence?: string;
   text_licence?: string;
   [key: string]: unknown;

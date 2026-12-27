@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 export class Out {
   readonly dir: string;
   readonly files = new Map<string, { h: string; n: number }>();
+  /** The pages that ask search engines to wait (`listed: false` of the head). No sitemap names them. */
+  readonly unlisted = new Set<string>();
   private made = new Set<string>();
 
   /** `keep` leaves the folder as it is (used to write the styles and scripts again on top of a finished build). */
@@ -30,6 +32,7 @@ export class Out {
   /** Writes the page at an address that ends with a slash: `/person/x/` → `person/x/index.html`. */
   page(url: string, html: string): void {
     if (!url.startsWith('/') || !url.endsWith('/')) throw new Error(`A page address must start and end with "/": ${url}`);
+    if (html.includes('<meta name="robots" content="noindex">')) this.unlisted.add(`${url.slice(1)}index.html`);
     this.write(`${url.slice(1)}index.html`, html);
   }
 

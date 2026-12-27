@@ -13,6 +13,6 @@
     "romanised": {"classes": ["place"], "about": "The English name was romanised by the museum from the Arabic name."},
     "ar-spaced": {"classes": ["place"], "about": "The Arabic name of the administrative list had run-together words; the museum put the spaces back."},
     "needs-english-name": {"classes": ["source"], "about": "The title of the source is in Arabic letters; it has no English title yet."},
-    "below-floor": {"classes": ["period", "state", "event", "area", "place", "route", "monument", "person", "group", "object", "holder", "work", "source", "topic"], "about": "The record has too little for a page of its own (no account, no open picture, fewer than two connections or no tie to the country), or its frame of `ingest/frames.json` waits for two readers. It makes no page; it stays a row in lists and in the search, but a record whose frame waits is in neither. The numbers of the floor are the museum's own (`floors` in museum.json)."}
+    "below-floor": {"classes": ["period", "state", "event", "area", "place", "route", "monument", "person", "group", "object", "holder", "work", "source", "topic", "tradition", "passage", "feast", "practice"], "about": "The record has too little for a page of its own (no account, no open picture, fewer than two connections or no tie to the country), or its frame of `ingest/frames.json` waits for two readers. It makes no page; it stays a row in lists and in the search, but a record whose frame waits is in neither. The numbers of the floor are the museum's own (`floors` in museum.json)."}
   }
 }

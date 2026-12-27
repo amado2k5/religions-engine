@@ -61,7 +61,7 @@ export function listFaults(list: SelectedList, predicates: Record<string, unknow
   const seen = new Set<string>();
   list.records.forEach((r, i) => {
     const cls = typeof r?.id === 'string' ? r.id.slice(0, r.id.indexOf('/')) : '';
-    if (!(CLASSES as readonly string[]).includes(cls) || !isSlug(r.id.slice(cls.length + 1))) return void out.push(`record ${i + 1}: "id" is <class>/<slug>`);
+    if (!CLASSES.includes(cls) || !isSlug(r.id.slice(cls.length + 1))) return void out.push(`record ${i + 1}: "id" is <class>/<slug>`);
     const bad = (what: string) => { out.push(`${r.id}: ${what}`); };
     if (seen.has(r.id)) bad('is there twice');
     seen.add(r.id);

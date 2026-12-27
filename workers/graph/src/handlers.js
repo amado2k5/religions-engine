@@ -30,7 +30,7 @@ export const DIRECTIONS = Object.freeze(['back', 'forward', 'both']);
 const predicate = (type) => String(type).toLowerCase();
 
 /** The keys of an answer's objects, in the order in which they are written. Any other key follows. */
-const KEY_ORDER = ['predicate', 'dir', 'a', 'b', 'forward', 'id', 'cls', 'kind', 'label', 'imp', 'start', 'end', 'lat', 'lon', 'own', 'depth', 'from', 'to', 'role'];
+const KEY_ORDER = ['predicate', 'dir', 'a', 'b', 'forward', 'id', 'cls', 'kind', 'label', 'imp', 'start', 'end', 'lat', 'lon', 'own', 'depth', 'from', 'to', 'role', 'basis'];
 
 /**
  * An object without the keys that have no value, with its keys in a fixed order. Neo4j returns null for a property
@@ -112,7 +112,7 @@ export const ENDPOINTS = Object.freeze({
       const paths = rows.map((row) => {
         const nodes = row.nodes.map(tidy);
         const steps = row.steps.map((s, i) => tidy({
-          predicate: predicate(s.type), a: s.a, b: s.b, forward: s.a === nodes[i].id, from: s.from, to: s.to, role: s.role,
+          predicate: predicate(s.type), a: s.a, b: s.b, forward: s.a === nodes[i].id, from: s.from, to: s.to, role: s.role, basis: s.basis,
         }));
         return { key: JSON.stringify([nodes.map((n) => n.id), steps.map((s) => s.predicate)]), path: { length: Number(row.length), nodes, steps } };
       }).sort((x, y) => byText(x.key, y.key) || byText(JSON.stringify(x.path.steps), JSON.stringify(y.path.steps)))
@@ -147,7 +147,7 @@ export const ENDPOINTS = Object.freeze({
       if (query.dir !== 'back') body.forward = chains(forward);
       const ids = [...new Set([query.id, ...back.map((r) => r.id), ...forward.map((r) => r.id)])].sort();
       const edges = ids.length > 1 ? await ctx.db.run(S.LINEAGE_EDGES, { ids }) : [];
-      body.edges = edges.map((e) => tidy({ predicate: predicate(e.type), a: e.a, b: e.b, from: e.from, to: e.to, role: e.role }));
+      body.edges = edges.map((e) => tidy({ predicate: predicate(e.type), a: e.a, b: e.b, from: e.from, to: e.to, role: e.role, basis: e.basis }));
       body.limits = { steps: S.LINEAGE_STEPS, nodes: LINEAGE_NODES };
       return body;
     },
@@ -170,7 +170,7 @@ export const ENDPOINTS = Object.freeze({
           if (!nearest.has(step.id) || depth < nearest.get(step.id).depth) nearest.set(step.id, tidy({ ...step, depth }));
         }
         return tidy({
-          predicate: predicate(link.type), from: link.from, to: link.to, role: link.role, target: tidy(link.target),
+          predicate: predicate(link.type), from: link.from, to: link.to, role: link.role, basis: link.basis, target: tidy(link.target),
           chain: [...nearest.values()].sort((a, b) => a.depth - b.depth || byText(a.id, b.id)),
         });
       }).sort((a, b) => S.PROVENANCE_TYPES.indexOf(a.predicate.toUpperCase()) - S.PROVENANCE_TYPES.indexOf(b.predicate.toUpperCase()) ||

@@ -1,0 +1,26 @@
+{
+  "about": "The calendars in which a source may give a date. `dated` of a record keeps such a date in the words of its source (`t`) with the calendar (`cal`), also where nobody can convert it. A label is shown behind the date. A museum may add a calendar in its own schema/calendars.json.",
+  "calendars": {
+    "gregorian": "Gregorian calendar",
+    "julian": "Julian calendar",
+    "hebrew": "Hebrew calendar",
+    "coptic": "Coptic calendar",
+    "ethiopian": "Ethiopian calendar",
+    "armenian": "Armenian calendar",
+    "byzantine": "Byzantine era",
+    "seleucid": "Seleucid era",
+    "hijri": "Islamic calendar",
+    "vikrama": "Vikrama era",
+    "shaka": "Shaka era",
+    "kali": "Kali era",
+    "bengali": "Bengali calendar",
+    "malayalam": "Malayalam calendar",
+    "nepal": "Nepal era",
+    "buddhist": "Buddhist era",
+    "burmese": "Burmese era",
+    "tibetan": "Tibetan calendar",
+    "chinese": "Chinese calendar",
+    "japanese": "Japanese era",
+    "regnal": "year of a reign"
+  }
+}

@@ -13,15 +13,17 @@ import { join } from 'node:path';
 import { ROOT } from '../../lib/paths.ts';
 import { isNeverFlag, pictureRule, type One, type PictureRule } from '../../safety/pictures/rule.ts';
 import { prophetWords } from './flags.ts';
+import { CLASSES } from './types.ts';
 
 /** The classes whose records get pictures from the linker. */
-export const LINK_CLASSES = ['deity', 'event', 'group', 'holder', 'monument', 'object', 'person', 'place', 'state', 'topic', 'work'];
+const NO_PICTURES = new Set(['period', 'area', 'route', 'media', 'source', 'story', 'passage']);
+export const LINK_CLASSES: readonly string[] = CLASSES.filter((c) => !NO_PICTURES.has(c)).sort();
 /**
- * The classes that get a picture only by hand (`add`): an object, when its museum gave none; and a god, a subject and a
- * group, for which a category of Commons holds anything at all. They show a thing of the museum that a person chose:
+ * The classes that get a picture only by hand (`add`): an object, when its museum gave none; and a feast, a practice, a subject, a
+ * tradition and a group, for which a category of Commons holds anything at all. They show a thing of the museum that a person chose:
  * the page of a craft shows one piece of that craft.
  */
-export const HAND_ONLY: readonly string[] = ['deity', 'group', 'object', 'topic'];
+export const HAND_ONLY: readonly string[] = ['feast', 'group', 'object', 'practice', 'topic', 'tradition'];
 /**
  * The classes that get no picture from a category and no plate: the category of a person holds everything about the person, and
  * the category of a museum holds everything that stands in it. A picture "of" them is the one that Wikidata names, or one given by hand.

@@ -10,7 +10,7 @@ import { t } from '../lib/strings.ts';
 import { crumbs, frame } from './shell.ts';
 
 /** The address of the list of each class: also `classIndex` of the museum. */
-export const CLASSES = ['person', 'group', 'place', 'monument', 'route', 'object', 'holder', 'state', 'event', 'work', 'source', 'topic'] as const;
+export const CLASSES = ['person', 'group', 'place', 'monument', 'route', 'object', 'holder', 'state', 'event', 'work', 'tradition', 'passage', 'feast', 'practice', 'source', 'topic'] as const;
 export const classIndex = (): Record<string, string> => ({ ...Object.fromEntries(CLASSES.map((c) => [c, `/all/${pathOf(c)}/`])), period: '/chapters/', area: '/areas/', story: '/stories/' });
 
 export function rowItem(store: Store, row: Row): Raw {
