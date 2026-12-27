@@ -1,7 +1,7 @@
 // The check `gaps`: every well-known subject of schema/gaps.json is a record of the museum, or has a written reason.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gapProblems, gapsFile, lostSubjects, type RecordKeys } from '../ingest/lib/gaps.ts';
+import { gapProblems, gapsFile, lostSubjects, openWanted, wantedProblems, type RecordKeys } from '../ingest/lib/gaps.ts';
 import { fixesFile } from '../ingest/lib/fixes.ts';
 import { lostLines } from '../ingest/lib/reports.ts';
 import { typesFile } from '../ingest/lib/leftout.ts';
@@ -36,6 +36,19 @@ export const gapsCheck: Check = {
   about: 'every well-known subject of the list is a record, or has a written reason (schema/gaps.json)',
   run() {
     const [gaps, keys] = [gapsFile(), recordKeys()];
-    return [...gapProblems(gaps, keys), ...lostLines('museum check gaps', lostSubjects(gaps, keys)).map((l) => `${l.replace(/^[^:]+: /, '')}. A well-known subject keeps its record; when it must go, write the reason in "left"`)].map((message) => ({ file: 'schema/gaps.json', message }));
+    return [...gapProblems(gaps, keys), ...wantedProblems(gaps.wanted ?? [], keys.ids), ...lostLines('museum check gaps', lostSubjects(gaps, keys)).map((l) => `${l.replace(/^[^:]+: /, '')}. A well-known subject keeps its record; when it must go, write the reason in "left"`)].map((message) => ({ file: 'schema/gaps.json', message }));
+  },
+};
+
+export const mustHaveCheck: Check = {
+  name: 'must-have',
+  about: 'every subject of the must-have list (`wanted` of schema/gaps.json) has a record, or a written reason why not',
+  run() {
+    const file = 'schema/gaps.json';
+    const wanted = gapsFile().wanted ?? [];
+    if (!wanted.length) return [{ file, message: 'the must-have list is empty: "wanted" names every subject that the museum is to hold' }];
+    const open = openWanted(wanted);
+    mustHaveCheck.note = `${wanted.length - open.length} of ${wanted.length} subjects`;
+    return open.length ? [{ file, message: `${open.length} of ${wanted.length} subjects have no record yet, first: ${open.slice(0, 5).map((w) => w.name).join('; ')}` }] : [];
   },
 };

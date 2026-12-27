@@ -16,7 +16,11 @@ export type Gaps = {
   subjects: string[][];
   /** The Wikidata id, the name, and the reason why the museum has no record of it. */
   left: string[][];
+  /** The must-have list: every subject that the museum is to hold, before it has a record. */
+  wanted?: Wanted[];
 };
+/** One subject of the must-have list. `has`: the records that answer it. `left`: why the museum will not have it. */
+export type Wanted = { id: string; under: string; name: string; has?: string[]; left?: string };
 export const gapsFile = (): Gaps => museumSchema<Gaps>('gaps');
 
 /** Articles in this many languages, or more: many people know the subject. */
@@ -64,6 +68,24 @@ export function gapProblems(gaps: Gaps, recs: RecordKeys): string[] {
   }
   return out;
 }
+
+/** The problems of the must-have list. What stands in `has` and is not there is counted and not named: a private list can be why it is gone. Pure. */
+export function wantedProblems(wanted: readonly Wanted[], ids: { has(id: string): boolean }): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const w of wanted) {
+    if (!/^[a-z0-9]+(?:[-/][a-z0-9]+)*$/.test(w.id ?? '') || !w.under?.trim() || !w.name?.trim()) out.push(`${w.id}: a wanted subject has an id in small letters, "under" and a name`);
+    if (seen.has(w.id)) out.push(`${w.id}: two wanted subjects have this id`);
+    seen.add(w.id);
+    if (w.left !== undefined && w.left.trim().length < 12) out.push(`${w.id}: "left" states a reason`);
+    if (w.left !== undefined && w.has?.length) out.push(`${w.id}: it has records and is left out`);
+    const gone = (w.has ?? []).filter((id) => !ids.has(id)).length;
+    if (gone) out.push(`${w.id}: ${gone} of its ${w.has!.length} record(s) are not there`);
+  }
+  return out;
+}
+/** The wanted subjects that have neither a record nor a reason. */
+export const openWanted = (wanted: readonly Wanted[]): Wanted[] => wanted.filter((w) => !w.has?.length && w.left === undefined);
 
 /** The rows of `subjects` whose record is gone. A well-known subject keeps its record; when it must go, its row goes to "left", with the reason. Pure. */
 export const lostSubjects = (gaps: Gaps, recs: RecordKeys): LostRow[] => gaps.subjects.filter((r) => !recs.ids.has(r[2] ?? '')).map(([q, name, id]) => ({ file: 'schema/gaps.json', row: `${q} ${name}: there is no record ${id}. A well-known subject keeps its record; when it must go, write the reason in "left"` }));

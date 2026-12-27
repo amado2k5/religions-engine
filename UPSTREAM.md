@@ -34,6 +34,7 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `tools/ingest/lib/chronology.ts`, `site/reference/{pages,axes,lists}.ts` | a museum without chapters or areas; no link to an empty list |
 | `tools/fonts/licence.ts` | a reserved name between angle brackets (a repair that upstream could use too) |
 | `tools/ingest/base.ts` | `inside` of a source in `schema/sources.json` reaches the record |
+| `tools/ingest/lib/{names-guard,gaps,gate}.ts`, `tools/check/gaps.ts`, `site/scripts/search-keys.js` | names that opponents gave to a community (`hostile`), a name approved for one record, the must-have list (`wanted`) with a launch check, Coptic strokes in the search |
 | `tools/check/browser.ts` | pages that ask search engines to wait are looked at too: the list came from the sitemap, which leaves them out (a repair that upstream could use too) |
 | `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |

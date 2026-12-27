@@ -14,9 +14,9 @@ const NEUTRAL = {
   'ʿ': '', 'ʾ': '', 'ʻ': '', 'ʼ': '', '\u2018': '', '\u2019': '', "'": '', '`': '', 'ˁ': '', 'ˀ': '',
   'ٱ': 'ا', 'ى': 'ي', 'ی': 'ي', 'ة': 'ه', 'ـ': '',
 };
-// A mark on a letter of these alphabets is an accent, and people leave it out. In Javanese, Balinese, Devanagari and
+// A mark on a letter of these alphabets is an accent (in Coptic the stroke above a letter), and people leave it out. In Javanese, Balinese, Devanagari and
 // their kin a mark is a vowel or closes a syllable: without it another name stands there.
-const ACCENTED = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u;
+const ACCENTED = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Coptic}]/u;
 /** The vowel marks of Arabic, the hamza and the madda above and below a letter, and the signs of the Qur'an. */
 const ARABIC_MARK = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed\u08d3-\u08e1\u08e3-\u08ff]/;
 
