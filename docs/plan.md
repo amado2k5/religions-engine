@@ -1,4 +1,4 @@
-**STATE: STEP 1 (the design), no green light yet.** Written 26 December 2026. Read this file first after every compaction.
+**STATE: STEP 1 (the design), no green light yet.** STOP 1 was reached on 26 December 2026; the session waits for the founder. Read this file first after every compaction.
 
 # The plan of `religions-build`
 
@@ -11,7 +11,7 @@ I am the session `religions-build` (Claude Opus 5.6 since the founder changed th
 | Step | What | State |
 |---|---|---|
 | 1. Design | concept, journeys, structure, design system, editorial frames, names and care, prototype for all four; the shared interface parts | **now** |
-| STOP 1 | report to the founder and to `religions-ground-work`, then wait | not reached |
+| STOP 1 | report to the founder and to `religions-ground-work`, then wait: `docs/making-of/stop-1-report.md` | **reached 26 Dec, waiting** |
 | 2. Framework | engine, one common Worker, thin slices, work orders | **not allowed yet** |
 | STOP 2 | report; the founder switches the model | |
 
@@ -71,7 +71,7 @@ founder's words.
 | 7 | The shared parts: `ui/`, `01-shared-parts.md`, `02-what-the-designs-ask.md` | done 26 Dec |
 | 8 | Tests of the four prototypes: access, sizes, themes, no scripts, slow connection | done 26 Dec, results in `03-four-designs-compared.md` |
 | 9 | The fresh look by helpers with no part in the work; findings dealt with | done 26 Dec |
-| 10 | The report, the mail: **STOP 1** | |
+| 10 | The report, the mail: **STOP 1** | done 26 Dec |
 
 ## What I wait for from `religions-ground-work`
 
