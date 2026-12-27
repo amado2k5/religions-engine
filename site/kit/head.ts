@@ -20,6 +20,8 @@ export type HeadOpts = {
   jsonLd?: Record<string, unknown>;
   /** False for a page that search engines must not list (404.html): it has no canonical address. */
   index?: boolean;
+  /** False for a page that keeps its address and asks search engines to wait: it has no source from inside its tradition yet. */
+  listed?: boolean;
   /** Further styles of one page family, from `styles.own`: "/assets/story.css". */
   styles?: readonly string[];
   /** Scripts that must run before the first paint ("/assets/theme.js"). */
@@ -48,6 +50,7 @@ export function head(museum: Pick<Museum, 'firstFonts' | 'themeColour'>, o: Head
     h`<title>${title}</title>`,
     h`<meta name="description" content="${desc}">`,
     o.index === false ? raw('<meta name="robots" content="noindex">') : h`<link rel="canonical" href="${at}${o.url}">`,
+    o.index !== false && o.listed === false ? raw('<meta name="robots" content="noindex">') : '',
     h`<meta property="og:site_name" content="${c.title}">`,
     raw('<meta property="og:type" content="website">'),
     h`<meta property="og:title" content="${name}">`,

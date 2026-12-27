@@ -13,6 +13,9 @@ export type DateV = { y: number; m?: number; d?: number; p?: Precision; cal?: st
  */
 export type Dated = { k: 'start' | 'end' | 'on'; cal: string; t: string; s?: number };
 
+/** A sentence and the one who says it: `by` is the id of a record. `s` is its source. */
+export type Said = { k: 'told' | 'taught' | 'found' | 'view' | 'record' | 'witness'; by?: string; t: string; s: number };
+
 /**
  * One form of a name. `lang` is a BCP 47 tag (ar, he, syc, fr, la, grc, akk);
  * `s` is an index into the record's `src`. `tr` is the form in Latin letters where a source gives one, and `by` says
@@ -52,6 +55,8 @@ export type Rec = {
   end?: DateV;
   /** Dates as the sources write them, in their own calendars. */
   dated?: Dated[];
+  /** Sentences that belong to someone: what a tradition tells or teaches, one side's view, a finding, a record, a witness (tools/check/faith.ts). */
+  said?: Said[];
   geo?: [number, number];
   geop?: 'exact' | 'approx' | 'centroid';
   rel?: Rel[];

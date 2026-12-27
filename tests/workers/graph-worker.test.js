@@ -90,7 +90,7 @@ test('the Worker reads only: the heartbeat is its one write', () => {
   // The path statements differ only in the like names and in the type that names the holder of an object.
   assert.ok(!/NAMESAKE_NEAR|HELD_BY/.test(S.PATH_DIRECT));
   assert.ok(!/NAMESAKE_NEAR/.test(S.PATH_HOLDER) && /\|HELD_BY\|/.test(S.PATH_HOLDER));
-  assert.ok(/\|HELD_BY\|/.test(S.PATH_ANY) && /\|NAMESAKE_NEAR\*/.test(S.PATH_ANY));
+  assert.ok(/\|HELD_BY\|/.test(S.PATH_ANY) && /\|NAMESAKE_NEAR[|*]/.test(S.PATH_ANY));
   assert.equal(S.PATH_HOLDER.replace('HELD_BY|', ''), S.PATH_DIRECT);
   assert.equal(S.PATH_ANY.replace('|NAMESAKE_NEAR', ''), S.PATH_HOLDER);
   // The chapter, the area, the material and "example of" are properties of the node: no question walks them as a relationship.

@@ -1,0 +1,64 @@
+{
+ "title": "Test Verse 1:1-1:3",
+ "reference_system": "chapter:verse",
+ "versions": [
+  {
+   "lang": "he",
+   "dir": "rtl",
+   "edition": "Test Edition of the Letters",
+   "translator": null,
+   "licence": "Made up for the tests; public domain",
+   "source_url": "https://test-book.example/letters",
+   "lines": [
+    [
+     "1:1",
+     "אבג דהו"
+    ],
+    [
+     "1:2",
+     "בָּ שָׁ"
+    ],
+    [
+     "1:3",
+     "זחט"
+    ]
+   ]
+  },
+  {
+   "lang": "en",
+   "dir": "ltr",
+   "edition": "Test Translation, 1900",
+   "translator": "A. Tester",
+   "licence": "Made up for the tests; public domain",
+   "source_url": "https://test-book.example/words",
+   "lines": [
+    [
+     "1:1",
+     "First  made-up line, with two spaces."
+    ],
+    [
+     "1:2",
+     "Second made-up line."
+    ],
+    [
+     "1:3",
+     "Third made-up line."
+    ]
+   ]
+  },
+  {
+   "lang": "en",
+   "dir": "ltr",
+   "edition": "Test Parallel of another school",
+   "translator": "B. Tester",
+   "licence": "Made up for the tests; public domain",
+   "source_url": "https://test-book.example/parallel",
+   "lines": [
+    [
+     "p1",
+     "A made-up parallel."
+    ]
+   ]
+  }
+ ]
+}

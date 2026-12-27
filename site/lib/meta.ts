@@ -30,8 +30,8 @@ export type MetaInfo = { counts: Record<string, number>; pages: number; partial?
 export function emitMeta(store: Store, out: Out, info: MetaInfo): void {
   const at = origin();
   const index = info.classIndex ?? {};
-  // Every page except the "not found" page goes into exactly one sitemap.
-  const urls = [...out.files.keys()].filter((f) => f === 'index.html' || f.endsWith('/index.html'))
+  // Every page goes into exactly one sitemap, except the "not found" page and a page that asks search engines to wait.
+  const urls = [...out.files.keys()].filter((f) => (f === 'index.html' || f.endsWith('/index.html')) && !out.unlisted.has(f))
     .map((f) => '/' + f.slice(0, -'index.html'.length)).sort();
   const maps: string[] = [];
   for (let i = 0; i < urls.length; i += SITEMAP_MAX) {

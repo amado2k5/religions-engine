@@ -9,6 +9,8 @@ import { ROOT } from '../../tools/lib/paths.ts';
 import { chapterPrecision, type Chapter } from '../../tools/ingest/lib/chronology.ts';
 import { IM_VERSIONS } from '../../tools/ingest/lib/im-version.ts';
 import type { DateV, Src } from '../../tools/ingest/lib/types.ts';
+import { feastTables, type FeastTable } from '../../tools/lib/feast-days.ts';
+import { storedTexts, type Line } from '../../tools/lib/passages.ts';
 import { officeWords } from '../lib/calendar.ts';
 import { cardOf } from '../lib/cards.ts';
 import { bounded, date, dayWords, hijriYears, isBound, span, year } from '../lib/dates.ts';
@@ -112,6 +114,14 @@ export type RecordView = {
   credits: { text: string; source?: { label: string; url: string }; licence?: { label: string; url?: string } }[];
   /** What the page says of itself in plain words: a romanised name, a moved point. */
   remarks: string[];
+  /** The sentences that belong to someone: what a tradition tells or teaches, a finding, one side's view. */
+  said: { kind: string; by?: R; text: string; note?: number }[];
+  /** For a passage: its words from the text store, with the versions in the order of the museum. `lit` numbers the group of versions that count alike; without it a version is a parallel and is never lit with another. */
+  reader?: { title: string; system: string; notes: readonly string[]; versions: { id: string; lang: string; dir: string; edition: string; translator?: string; licence: string; terms: string; url: string; lit?: number; note?: number; lines: readonly Line[] }[]; aligned: { why: string; note?: number }[] };
+  /** For a feast: its days from the tables that were made beforehand, one block for each table. */
+  feastDays: { title: string; calendar: string; rule: string; maker: FeastTable['maker']; tested: readonly string[]; limits: readonly string[]; note?: number; days: { on: string; until?: string; local?: string; by?: R; where?: string }[] }[];
+  /** False: the page has no source from inside the tradition, so search engines are asked to leave it out until it has one. */
+  listed: boolean;
   sources: SourceRow[];
   jsonLd: Record<string, unknown>;
 };
@@ -165,6 +175,38 @@ function placeIn(order: readonly string[], key: string, cls: string): number {
 const defaultOrder = (): string[] => ['units', 'i-places', ...classOrder()];
 /** Classes that gather many kinds of record: their groups are named by what the records are. */
 const GATHERS = new Set(['place', 'holder', 'state', 'topic', 'area']);
+
+const FAITH = new Set(['tradition', 'passage', 'feast', 'practice']);
+/** True when a page of a tradition, a passage, a feast or a practice rests on at least one source from inside a tradition (`x.inside` of the source record). Every other page: true. */
+export const fromInside = (store: Pick<Store, 'byId'>, r: Pick<R, 'cls' | 'src'>): boolean =>
+  !FAITH.has(r.cls) || r.src.some((s) => { const inside = store.byId.get(s.id)?.x?.inside; return Array.isArray(inside) && inside.length > 0; });
+
+/** The number of a source that the record itself may not name: the edition of a version, the rule of a table. */
+const noteFor = (store: Store, r: R, notes: Notes, id: string): number | undefined => { const own = r.src.find((s) => s.id === id); return own ? notes.add(own) : store.byId.has(id) ? notes.add({ id }) : undefined; };
+
+function readerOf(store: Store, r: R, notes: Notes): RecordView['reader'] {
+  if (r.cls !== 'passage') return undefined;
+  const s = storedTexts().find((x) => x.text.passage === r.id);
+  if (!s) return undefined;
+  const versions = s.text.versions.map((id) => {
+    const v = s.versions.find((x) => x.id === id)!;
+    const lit = s.text.aligned.findIndex((a) => a.versions.includes(id));
+    const note = noteFor(store, r, notes, v.source);
+    return { id, lang: v.lang, dir: v.dir, edition: v.edition, ...(v.translator ? { translator: v.translator } : {}), licence: store.schema.licences[v.lic]?.label ?? v.lic, terms: v.terms, url: v.url, ...(lit >= 0 ? { lit } : {}), ...(note ? { note } : {}), lines: v.lines };
+  });
+  return { title: s.text.title, system: s.text.system, notes: s.text.notes ?? [], versions, aligned: s.text.aligned.map((a) => { const note = noteFor(store, r, notes, a.source); return { why: a.why, ...(note ? { note } : {}) }; }) };
+}
+
+function feastDaysOf(store: Store, r: R, notes: Notes): RecordView['feastDays'] {
+  if (r.cls !== 'feast') return [];
+  return feastTables().flatMap((table) => {
+    const days = table.days.filter((d) => d.feast === r.id).sort((a, b) => (a.on < b.on ? -1 : a.on > b.on ? 1 : 0));
+    if (!days.length) return [];
+    const note = noteFor(store, r, notes, table.source);
+    return [{ title: table.title, calendar: store.schema.calendars[table.calendar] ?? table.calendar, rule: table.rule, maker: table.maker, tested: table.tested, limits: table.limits, ...(note ? { note } : {}),
+      days: days.map((d) => { const by = d.for ? store.byId.get(d.for) : undefined; return { on: d.on, ...(d.until ? { until: d.until } : {}), ...(d.local ? { local: d.local } : {}), ...(by ? { by } : {}), ...(d.where ? { where: d.where } : {}) }; }) }];
+  });
+}
 
 export type GroupOpts = {
   /** How many records a group shows on the page itself. */
@@ -475,6 +517,9 @@ export function recordView(store: Store, r: R, o: RecordOpts = {}): RecordView {
   else if (text !== undefined) account = accountSection(text, rel, notes, existsSync(cites) ? readFileSync(cites, 'utf8') : null, take);
   else if (summary && summary !== r.desc) { account = plain(summary, notes); take(account.s); }
 
+  const voices = (r.said ?? []).map((x) => { const by = x.by ? store.byId.get(x.by) : undefined; const note = noteOf(x.s); return { kind: t(`said.${x.k}`), ...(by ? { by } : {}), text: x.t, ...(note ? { note } : {}) }; });
+  const reader = readerOf(store, r, notes);
+  const feastDays = feastDaysOf(store, r, notes);
   const names = nameRows(r, noteOf);
   const dates = dateRows(store, r, noteOf);
   const facts = factRows(store, r, noteOf);
@@ -553,7 +598,7 @@ export function recordView(store: Store, r: R, o: RecordOpts = {}): RecordView {
     lines, texts, within, ...(earlier ? { earlier } : {}), ...(later ? { later } : {}), ...(!earlier && !later && index ? { way: listWay(store, r, index) } : {}),
     books: booksOf(store, r), ids: identifiers(r), ...(home ? { home } : {}), credits,
     remarks: [...(r.flags?.includes('romanised') ? [t('rec.flag.romanised')] : []), ...(r.flags?.includes('snapped') ? [t('rec.flag.snapped')] : [])],
-    sources: sourceRows(store, notes), jsonLd: jsonLdOf(store, r, desc, card, within),
+    said: voices, ...(reader ? { reader } : {}), feastDays, listed: fromInside(store, r), sources: sourceRows(store, notes), jsonLd: jsonLdOf(store, r, desc, card, within),
   };
 }
 

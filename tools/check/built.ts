@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { loadMuseum } from '../../site/build.ts';
 import { isFileName } from '../../site/lib/pictext.ts';
-import { classAddress } from '../../site/lib/address.ts';
+import { classAddress, pathOf } from '../../site/lib/address.ts';
 import { loadStories } from '../../site/lib/story.ts';
 import { ANY_SCRIPT } from '../../site/lib/scripts.ts';
 import { config, hosting } from '../lib/config.mjs';
@@ -78,6 +78,9 @@ export function withoutLangElements(html: string): string {
   return out + html.slice(at);
 }
 
+/** The pages that may ask search engines to wait: a tradition, a passage, a feast or a practice without a source from inside a tradition. */
+const mayWait = (file: string): boolean => ['tradition', 'passage', 'feast', 'practice'].some((c) => file.startsWith(`${pathOf(c)}/`));
+
 export function pageProblems(file: string, html: string, origin: string): string[] {
   const p: string[] = [];
   if (!html.startsWith('<!doctype html>')) p.push('the page does not start with <!doctype html>');
@@ -137,7 +140,8 @@ export function pageProblems(file: string, html: string, origin: string): string
   if (file === '404.html') {
     if (!noindex) p.push('the "not found" page must carry noindex');
   } else {
-    if (noindex) p.push('noindex on a page of the museum; every page is open to search engines');
+    // Which pages wait, and that no other does, is the check `inside` (faith.ts).
+    if (noindex && !mayWait(file)) p.push('noindex on a page of the museum; every page is open to search engines');
     const want = `${origin}/${file.replace(/index\.html$/, '')}`;
     if (!canonical) p.push('no canonical link');
     else if (canonical[1] !== want) p.push(`the canonical link is ${canonical[1]}, expected ${want}`);
@@ -357,6 +361,7 @@ async function readBuild(): Promise<Found> {
   const loads = new Set<string>();
   const fills = new Map<string, string>();
   const pages: string[] = [];
+  const unlisted = new Set<string>();
   // The links that lead to a place inside a page: the page that links, the page it leads to, and the place there.
   const fragments: { file: string; path: string; fragment: string }[] = [];
   // Two pages with one title are two tabs, two bookmarks and two answers of a search engine that nobody can tell apart.
@@ -379,7 +384,7 @@ async function readBuild(): Promise<Found> {
     if (!f.endsWith('.html')) continue;
     const html = buf.toString('utf8');
     const file = `dist/${f}`;
-    if (f !== '404.html') pages.push('/' + f.replace(/index\.html$/, ''));
+    if (f !== '404.html') { pages.push('/' + f.replace(/index\.html$/, '')); if (html.includes('<meta name="robots" content="noindex">')) unlisted.add(pages.at(-1)!); }
     for (const message of pageProblems(f, html, origin)) found.html.push({ file, message });
     for (const message of headProblems(html, orderOf)) found.head.push({ file, message });
     const address = `/${f.replace(/index\.html$/, '')}`;
@@ -462,7 +467,8 @@ async function readBuild(): Promise<Found> {
     }
   }
   const pageSet = new Set(pages);
-  for (const pth of pages) if (inMaps.get(pth) !== 1) found.sitemaps.push({ file: 'dist/sitemaps/', message: `${pth} is in ${inMaps.get(pth) ?? 0} sitemaps; it must be in one` });
+  for (const pth of unlisted) if (inMaps.has(pth)) found.sitemaps.push({ file: 'dist/sitemaps/', message: `${pth} asks search engines to wait and is in a sitemap` });
+  for (const pth of pages) if (!unlisted.has(pth) && inMaps.get(pth) !== 1) found.sitemaps.push({ file: 'dist/sitemaps/', message: `${pth} is in ${inMaps.get(pth) ?? 0} sitemaps; it must be in one` });
   for (const pth of inMaps.keys()) if (!pageSet.has(pth)) found.sitemaps.push({ file: 'dist/sitemaps/', message: `${pth} is in a sitemap but is not a page` });
   const index = have.has('sitemap.xml') ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
   for (const f of files.filter((x) => x.startsWith('sitemaps/'))) if (!index.includes(`${origin}/${f}`)) found.sitemaps.push({ file: 'dist/sitemap.xml', message: `${f} is not in the sitemap index` });

@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "id": "test-lanterns",
+ "calendar": "hebrew",
+ "title": "Test Lantern Day by the made-up rule",
+ "rule": "The first day of the third test month.",
+ "source": "source/test-book",
+ "maker": {
+  "name": "Test Computer",
+  "url": "https://test-book.example/program",
+  "terms": "public domain"
+ },
+ "tested": [
+  "a second made-up program"
+ ],
+ "limits": [
+  "The Test Upper House counts one day later."
+ ],
+ "days": [
+  {
+   "feast": "feast/test-lantern-day",
+   "on": "2027-03-01",
+   "local": "1 Third 9001"
+  },
+  {
+   "feast": "feast/test-lantern-day",
+   "on": "2027-03-02",
+   "until": "2027-03-03",
+   "local": "1 Third 9001",
+   "for": "tradition/test-upper-house"
+  }
+ ]
+}

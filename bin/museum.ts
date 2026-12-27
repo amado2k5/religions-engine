@@ -27,6 +27,8 @@ const HELP = `museum <command>
   unit-lines       a table of the administrative units by age: what the museum holds there, and what the page of the unit says
       --fill                  writes { "none": true } into ingest/unit-lines.json where it holds nothing yet and no line stands
   shared           a table of the shared subjects that this museum tells: the id, the home, whether the record is there, and what is missing
+  texts:import     writes texts/ from the harvest, by ingest/texts.json; no letter is changed (--raw <folder>)
+  texts:compare    reads the harvest again and compares every letter of texts/ with it (--raw <folder>)
   graph:plan       counts what the graph database would hold, and writes derived/graph-plan.json (no network)
       --summary <file>        adds the plan to this file
   design:copy      copies site/design.json into registry/designs/ of a working copy of the engine (MUSEUM_ENGINE_DEV=1)
@@ -133,6 +135,16 @@ try {
       if (words.length) fail(`"shared" takes no word: ${words.join(' ')}`);
       const { sharedTable } = await import('../tools/check/museum.ts');
       for (const line of sharedTable()) console.log(line);
+      break;
+    }
+    case 'texts:import':
+    case 'texts:compare': {
+      const { values, words } = flags(rest, ['raw']);
+      if (words.length || !values.raw) fail(`"${command}" needs --raw <the folder of the harvest>`);
+      const { compareTexts, importTexts } = await import('../tools/ingest/passages.ts');
+      const said = command === 'texts:import' ? importTexts(values.raw!) : compareTexts(values.raw!);
+      for (const line of said) console.log(line);
+      if (command === 'texts:compare') { console.log(said.length ? `${said.length} differences` : 'Every letter of texts/ is the letter of the harvest.'); process.exitCode = said.length ? 1 : 0; }
       break;
     }
     case 'graph:plan': {

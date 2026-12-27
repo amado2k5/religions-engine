@@ -1,0 +1,23 @@
+{
+ "v": 1,
+ "id": "en-parallel",
+ "lang": "en",
+ "dir": "ltr",
+ "edition": "Test Parallel of another school",
+ "translator": "B. Tester",
+ "lic": "pd",
+ "terms": "Made up for the tests; public domain",
+ "source": "source/test-book",
+ "url": "https://test-book.example/parallel",
+ "from": {
+  "file": "verse.json",
+  "version": 2
+ },
+ "hash": "e8633da6b2c3b62af6ad42bde18bc6dc0811e4fca4254b001f8027a5df3509dd",
+ "lines": [
+  [
+   "p1",
+   "A made-up parallel."
+  ]
+ ]
+}

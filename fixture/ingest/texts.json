@@ -1,0 +1,43 @@
+{
+ "passages": [
+  {
+   "passage": "passage/test-verse",
+   "file": "verse.json",
+   "versions": [
+    {
+     "id": "he-letters",
+     "version": 0,
+     "lic": "pd",
+     "source": "source/test-book",
+     "to": "1:2"
+    },
+    {
+     "id": "en-1900",
+     "version": 1,
+     "lic": "pd",
+     "source": "source/test-book",
+     "to": "1:2"
+    },
+    {
+     "id": "en-parallel",
+     "version": 2,
+     "lic": "pd",
+     "source": "source/test-book"
+    }
+   ],
+   "aligned": [
+    {
+     "versions": [
+      "he-letters",
+      "en-1900"
+     ],
+     "why": "Both editions count the made-up verses alike.",
+     "source": "source/test-book"
+    }
+   ],
+   "notes": [
+    "The words are made up for the tests."
+   ]
+  }
+ ]
+}

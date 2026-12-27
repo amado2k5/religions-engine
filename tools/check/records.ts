@@ -285,6 +285,7 @@ export function sourceFaults(rec: Rec, known: ReadonlySet<string>): string[] {
   for (const x of rec.stops ?? []) look(x.s, `the stop "${x.id ?? x.t}"`);
   // The texts of an inscription: the credit beside each is that of its own source.
   for (const k of ['text', 'texts'] as const) if (Array.isArray(rec.x?.[k])) (rec.x![k] as { s?: unknown }[]).forEach((x, i) => look(x?.s, `the text x.${k}[${i}]`));
+  for (const [i, x] of (rec.said ?? []).entries()) look(x.s, `the sentence said[${i}]`);
   for (const x of rec.dated ?? []) look(x.s, `the date "${x.t}"`);
   if (rec.start) look(rec.start.s, 'the date "start"');
   if (rec.end) look(rec.end.s, 'the date "end"');

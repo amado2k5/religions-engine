@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "id": "en-1900",
+ "lang": "en",
+ "dir": "ltr",
+ "edition": "Test Translation, 1900",
+ "translator": "A. Tester",
+ "lic": "pd",
+ "terms": "Made up for the tests; public domain",
+ "source": "source/test-book",
+ "url": "https://test-book.example/words",
+ "from": {
+  "file": "verse.json",
+  "version": 1
+ },
+ "hash": "1a17700a4d7293202ca9786b4e6d3e218a20d049273b22773ea62349052134a9",
+ "lines": [
+  [
+   "1:1",
+   "First  made-up line, with two spaces."
+  ],
+  [
+   "1:2",
+   "Second made-up line."
+  ]
+ ]
+}
