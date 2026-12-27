@@ -26,6 +26,7 @@ and nowhere else. `tests/flags.test.ts` holds an Egyptian goddess, a false alarm
 | `registry/subjects.json` | empty, with the reason in the file; the countries' list is in `docs/upstream/registry/` |
 | `tools/check/fingerprint.ts`, `registry/designs/` | the ten country designs stay, so that ours are compared with them too; a design of ours that is not there yet is named in the note |
 | `tools/check/own-voice.ts` | the two sentences decided for Turkey and Syria are out |
+| `.github/workflows/museum-validate.yml` | their `validate.yml` for one museum, under a name of its own, because `validate.yml` here checks the engine itself. `museum-template/` calls it |
 | `docs/upstream/workflows/workflows.test.js.txt` | the test of the parked deploy workflows is parked with them. It comes back, adapted, with the workflows that publish to the buckets |
 
 A repair that we carry over goes into the same file there and here, by hand.

@@ -1,5 +1,5 @@
 // Proves that a museum which is pinned to a version of the engine can fetch it, install it and run it: on a Mac with `npm run engine`, and in CI in the way of
-// validate.yml. The version exists only in a copy of this repository in a temporary folder: no tag is made here, and nothing is pushed.
+// museum-validate.yml. The version exists only in a copy of this repository in a temporary folder: no tag is made here, and nothing is pushed.
 //   node tests/deploy/from-a-tag.mjs
 // The museum is the test museum with the files of museum-template/. It begins as the first museums stand today, pinned to a commit, and tools/roll/roll.mjs moves it.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -62,15 +62,15 @@ try {
   run(dir, 'npm', 'run', 'build');
   must(true, 'npm run build builds the museum with the fetched engine');
 
-  // CI: the step of validate.yml that reads the pin, then what actions/checkout does with it, then `npm ci`.
-  const workflow = readFileSync(join(ENGINE, '.github/workflows/validate.yml'), 'utf8');
+  // CI: the step of museum-validate.yml that reads the pin, then what actions/checkout does with it, then `npm ci`.
+  const workflow = readFileSync(join(ENGINE, '.github/workflows/museum-validate.yml'), 'utf8');
   const step = /- name: Read which engine the museum is pinned to\n[\s\S]*?run: \|\n((?: {10}.*\n)+)/.exec(workflow)?.[1].replace(/^ {10}/gm, '');
-  if (!step) throw new Error('validate.yml has no step that reads the pin');
+  if (!step) throw new Error('museum-validate.yml has no step that reads the pin');
   env.GITHUB_OUTPUT = join(root, 'output');
   appendFileSync(env.GITHUB_OUTPUT, '');
   run(dir, 'bash', '-c', step);
   const ref = /^ref=(\S+)$/m.exec(readFileSync(env.GITHUB_OUTPUT, 'utf8'))?.[1];
-  must(ref === sha, 'the step of validate.yml reads the commit of the version');
+  must(ref === sha, 'the step of museum-validate.yml reads the commit of the version');
   rmSync(join(dir, '.engine'), { recursive: true });
   const checkout = join(dir, '.engine');
   execFileSync('git', ['init', '--quiet', checkout]);
