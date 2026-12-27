@@ -21,6 +21,7 @@ import { Gate, type ImportRun, type ReadId } from './lib/gate.ts';
 import { descriptionsIn, identifierFits, jsonOf } from './lib/identifiers.ts';
 import { needsTerms, unsettled, verdictWith, type Terms } from './lib/licence-class.ts';
 import { withoutRows } from './lib/ledger.ts';
+import { NO_PICTURES_FILE, pictureBarred } from './lib/picture-barred.ts';
 import { isSlug } from './lib/slug.ts';
 import { CLASSES, type DateV, type Rec, type Rel, type Src } from './lib/types.ts';
 import type { Importer } from './run.ts';
@@ -150,6 +151,7 @@ async function make(gate: Gate, run: ImportRun, item: ListRecord, set: string, p
   const lines = rows.map((s) => pathsOf(s).filter((p) => gate.usable(p) && (media || gate.mayUse(p, terms))));
   const lost = new Set(rows.flatMap((s, i) => (pathsOf(s).length && !lines[i]!.length ? [i] : [])));
   if (media && rows.some((s) => pathsOf(s).some((p) => !gate.usable(p)))) return;
+  if (media) for (const p of pathsOf(rows[0]!)) if (pictureBarred(gate.line(p))) throw new Error(`${item.id}: no picture is copied from the holder of ${p} (${NO_PICTURES_FILE} of the engine)`);
   const src = rows.map((s, i): Src => {
     const path = lines[i]![0];
     const { line: _, ...row } = s;
