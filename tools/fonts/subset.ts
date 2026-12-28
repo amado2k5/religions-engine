@@ -130,7 +130,10 @@ export async function subsetFonts({ whole = false }: { whole?: boolean } = {}, s
   const rows = fontFiles();
   const held = heldBy(rows);
   const gone: string[] = [];
+  // Match check:built fonts for scripts explicitly left to the reader's device.
+  const device = new Set(declared.filter((s) => s.device === true).map((s) => s.id));
   for (const [script, set] of shown) {
+    if (device.has(script)) continue;
     const families = [...new Set(rows.filter((r) => r.scripts?.includes(script)).map((r) => r.family))];
     const missing = [...set].filter((c) => !families.some((f) => held.get(f)!.has(c))).sort((a, b) => a - b);
     if (missing.length) gone.push(`${script}: ${missing.map(nameOf).join(', ')} ${families.length ? `in no face of the script (${families.join(', ')})` : 'and no face sets this script'}`);
