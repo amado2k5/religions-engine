@@ -83,7 +83,17 @@ deploy guard or the Worker stops our next deploy. If we find a fault that the co
 | `6ee46ff` | 27 Dec 2026 | repairs of the open API, the terms and the graph | taken: a record on a source of unknown licence stops the build, credit for the words of islam.museum, the precision and the note of a date on a tie; the parts of the API with the API |
 | `51af532` | 27 Dec 2026 | the land, the locator and the shapes of maps; the notice of Copernicus and the maps of the Perry-Castañeda Library in the licence reader | not needed: maps. The two additions to the licence reader only open something more; without them such a file stays closed |
 
-Looked at up to commit `51af532` (27 December 2026). No change to the hard block, the deploy guard or the live Worker is open.
+| `48c71db` | 27 Dec 2026 | Notes and approximate years on both sides of a relation | Open. The religion layouts need a separate rendering check before taking the changes in `site/kit/views.ts`. |
+| `fb94b2a` | 27 Dec 2026 | Commons importer, picture queue, public-domain evidence, media tools and output paths | The Commons importer, its sidecars, picture matching and review queue are outside the selected catalogue workflow. No automatic Commons linking. The refactor of the image encoder and the new inspection tool are open. |
+| `fd670a9` | 27 Dec 2026 | Identifier of the record itself | Already filtered before the file lookup in our gate. |
+| `03550be` | 27 Dec 2026 | Maps, overlay notices, licences and output paths | Took the output and work directory guards in TypeScript and Python. Open for map releases. The four museums use their own fixed geography, without the printed map or Copernicus importers. |
+| `16a4d76` | 27 Dec 2026 | Import from islam.museum, linked dates and sources, values, reconciliation and held numbers | The specific importers, source credits and place cross-links are outside this build. Open for any future import of those records. The upstream pending Wikidata edge format has no producer here. |
+| `2c48f94` | 27 Dec 2026 | Object origins, duplicate accessions, metadata-only licences | Took the tighter picture licence test and its cases. The selected records name their origins directly. Automatic duplicate reconciliation remains open. |
+| `d3932db` | 27 Dec 2026 | Identify a map by the source address and cache by path | No library maps in the four catalogues. Open before any such import. |
+| `e5c380b` | 27 Dec 2026 | Dates and relations in the islam.museum importer, map tests | No such importer or country maps in this build. |
+| `1391947` | 27 Dec 2026 | Hyphenated country slugs in deployment, configuration and routing | The four fixed slugs have no hyphen. The common Worker has its own host table. |
+
+Reviewed through `1391947` on 27 December 2026. The selected importer already checks `schema/no-pictures-from.json` through `picture-barred.ts`. No new picture source is enabled by this review. Recheck open picture and licence changes before release.
 
 **Before the open API is switched on for a museum:**
 

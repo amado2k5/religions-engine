@@ -157,3 +157,11 @@ test('a statement that clears a text or a work, and names the picture as somethi
   assert.equal(show('Photo © A Person, CC BY 4.0', 'cc-by'), true, 'a name before a licence of the photograph is a credit');
   assert.equal(show('Public Domain Mark 1.0 (made-up cabinet, image files)', 'pdm'), true);
 });
+
+test('a statement that names data and pictures apart: what it says of the data opens no picture', () => {
+  for (const s of ['CC0 1.0 (data); images: contact the museum', 'Data CC0 1.0; images: contact the museum', 'CC0 1.0 for data. Photographs are available by request', 'CC0 1.0 (dataset)']) {
+    const v = of('cc0', s);
+    assert.deepEqual([mayCopy(v, 'picture'), mayCopy(v, 'data')], [false, true], s);
+  }
+  for (const s of ['CC0 1.0 (data); images: CC0 1.0', 'Data and images: CC0 1.0', 'CC0 1.0 (Open Access data)', 'CC0 1.0 (open data); photograph by A. Person']) assert.ok(mayCopy(of('cc0', s), 'picture'), s);
+});

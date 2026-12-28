@@ -12,6 +12,9 @@ import sys
 import traceback
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from raw_guard import outside_raw  # noqa: E402
+
 ENGINE = Path(__file__).resolve().parents[2]
 
 
@@ -36,6 +39,10 @@ SLUG = COUNTRY['slug']
 # The harvested material of the country (read-only), and the files that are not in git.
 RAW = Path(os.environ.get('MUSEUM_RAW') or CONFIG.get('raw') or f'/Volumes/LaCie/{SLUG}-museum-raw')
 WORK = Path(os.environ.get('MUSEUM_WORK', f'/Volumes/religions-build/_work/{SLUG}'))
+outside_raw(WORK, RAW)
+shared = os.environ.get('MUSEUM_RAW_SHARED') or (None if os.environ.get('MUSEUM_RAW') else CONFIG.get('raw_shared'))
+if shared:
+    outside_raw(WORK, shared)
 
 
 def schema_file(name: str) -> Path:
