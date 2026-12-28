@@ -214,7 +214,7 @@ export function findFontFaults(input: FontInput): FontFindings {
   const held = heldBy(rows);
   const familiesOf = (script: string) => [...held.keys()].filter((f) => rows.some((r) => r.family === f && r.scripts?.includes(script)));
   /** Scripts that the museum leaves to the device on purpose, `"device": true` in museum.json: Chinese characters, whose typeface alone weighs more than the whole page. */
-  const device = new Set((c.scripts as { id: string; device?: boolean }[]).filter((s) => s.device === true).map((s) => s.id));
+  const device = new Set(c.scripts.filter((s) => s.device === true).map((s) => s.id));
   if (rows.length) for (const { id } of c.scripts) if (!device.has(id) && !familiesOf(id).length) found.fonts.push({ file: MANIFEST, message: `museum.json declares the script "${id}" (${titled(id)}), and no face sets it: name one in "subsets" of site/fonts/sources.json` });
 
   const budget = rows.length ? fontBudget(c.budgets) : 0;

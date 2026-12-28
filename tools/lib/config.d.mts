@@ -1,7 +1,7 @@
 // The types of tools/lib/config.mjs, for the TypeScript tools.
 
 /** One script that a museum shows as text. `id` is the ISO 15924 code in lower case (site/lib/scripts.ts), or `latn`. `letters`: for `latn` alone, the letters that the museum sets in a second Latin typeface. */
-export type ScriptUse = { id: string; lang: string; font?: string; letters?: string; note?: string };
+export type ScriptUse = { id: string; lang: string; font?: string; letters?: string; note?: string; device?: true };
 
 export type Country = { slug: string; name: string; wikidata: string };
 
