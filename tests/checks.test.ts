@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { builtStore, claimElements, claimProblems, claimValues, figureOf, holdingWords, typedFigures } from '../tools/check/claims.ts';
+import { builtStore, claimElements, claimProblems, sourceTitles, claimValues, figureOf, holdingWords, typedFigures } from '../tools/check/claims.ts';
 import { coloursIn, surfaceProblems, undeclaredColours, type Design } from '../tools/check/contrast.ts';
 import { candidates, missingFlags } from '../tools/check/depiction.ts';
 import { belowFloor, rawLede } from '../tools/check/floor.ts';
@@ -29,6 +29,13 @@ test('claims: a figure that the museum says of itself is counted, and never type
   // A page about the museum may hold no figure without the mark.
   assert.match(claimProblems('<main><p>We hold 40 records.</p></main>', values, strict).join(), /without data-claim/);
   assert.deepEqual(claimProblems('<main><p>We hold <b data-claim="records">1,234</b> records.</p></main>', values, strict), []);
+});
+
+test('a source title in the catalogue is distinct from a count of holdings', () => {
+  const labels = new Map([['source/test', 'Volume 2 part 1']]);
+  const html = '<a href="/source/test/">Volume 2 part 1</a> <a href="/source/test/">2 records</a>';
+  assert.equal(sourceTitles(html, labels), '  <a href="/source/test/">2 records</a>');
+  assert.equal(sourceTitles('<a href="/source/other/">Volume 2 part 1</a>', labels), '<a href="/source/other/">Volume 2 part 1</a>');
 });
 
 test('claims: a figure is read through the markup that stands inside its element', () => {

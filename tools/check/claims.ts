@@ -12,6 +12,7 @@
 // The privacy page names what the page really loads: the host adds one script to every page at the edge (pitfall B4).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { esc } from '../../site/lib/html.ts';
 import { idOfAddress } from '../../site/lib/address.ts';
 import type { R, Store } from '../../site/lib/store.ts';
 import { loadStories } from '../../site/lib/story.ts';
@@ -194,6 +195,15 @@ function figuresOfHistory(): Set<string> {
   return out;
 }
 
+/** Only the exact title linked to its own source record is a catalogue entry. Other numbers on the page remain subject to the claim check. */
+export function sourceTitles(html: string, labels: ReadonlyMap<string, string>): string {
+  return html.replace(/<a href="(\/[^"?#]+)">([^<]+)<\/a>/g, (link, href: string, title: string) => {
+    const id = idOfAddress(href);
+    const label = id && labels.get(id);
+    return label && esc(label) === title ? ' ' : link;
+  });
+}
+
 /** The script that the host adds to every page at the edge. The privacy page must name it. */
 export const EDGE_SCRIPT = '/.webmcp/bridge.js';
 
@@ -207,6 +217,7 @@ export const CLAIMS_CHECK: Check = {
     const values = claimValues();
     const history = figuresOfHistory();
     const none = new Set<string>();
+    const labels = new Map([...records(['source'])].map(({ rec }) => [rec.id, rec.label]));
     let privacy = false;
     const walk = (dir: string, base: string) => {
       for (const e of readdirSync(join(DIST, dir), { withFileTypes: true })) {
@@ -217,7 +228,8 @@ export const CLAIMS_CHECK: Check = {
         if (at.includes('privacy') && html.includes(EDGE_SCRIPT)) privacy = true;
         // The page of a record tells history. A page about the museum speaks of the museum alone, so nothing excuses a figure there.
         const ofRecord = idOfAddress(`/${at.replace(/index\.html$/, '')}`) !== undefined;
-        for (const message of claimProblems(html, values, ofRecord ? undefined : at.startsWith('about/') ? none : history)) problems.push({ file: `dist/${at}`, message });
+        const text = at === 'about/sources/index.html' ? sourceTitles(html, labels) : html;
+        for (const message of claimProblems(text, values, ofRecord ? undefined : at.startsWith('about/') ? none : history)) problems.push({ file: `dist/${at}`, message });
       }
     };
     walk('', '');
