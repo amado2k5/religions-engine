@@ -45,11 +45,15 @@ for (const m of MUSEUMS) for (;;) {
 
 let asked = 0, changedOnTheWay = 0;
 const jobs = [];
+function expectFile(check) {
+  check.retryAfterPropagation = true;
+  jobs.push(check);
+}
 for (const m of MUSEUMS) {
   const host = hostOf(m);
   for (const [path, sum] of Object.entries(sums[m])) {
     if (path === '/404.html') continue;
-    jobs.push(async (faults) => {
+    expectFile(async (faults) => {
       const r = await patient(host, path.replace(/index\.html$/, '')); asked++;
       if (r.status !== 200) return faults.push(`${host}${path}: ${r.status}`);
       if (r.headers['content-type'] !== typeOf(path)) faults.push(`${host}${path}: type ${r.headers['content-type']}`);
@@ -61,7 +65,6 @@ for (const m of MUSEUMS) {
         if (path.endsWith('.html') && title(r.body) === title(ours)) changedOnTheWay++; else faults.push(`${host}${path}: other bytes than the build`);
       }
     });
-    jobs.at(-1).retryAfterPropagation = true;
   }
   const own = new Set(Object.keys(sums[m]));
   // Of a large museum, a part spread over the whole list: each address belongs to one list, and the list alone decides.
@@ -73,12 +76,12 @@ for (const m of MUSEUMS) {
   });
   for (const other of MUSEUMS.filter((o) => o !== m)) jobs.push(async (faults) => { const r = await patient(host, `/${other}/index.html`); asked++; if (r.status !== 404) faults.push(`${host}/${other}/index.html: ${r.status}`); });
   jobs.push(async (faults) => { const r = await patient(host, '/no-such-page/'); asked++; if (r.status !== 404 || !r.body.toString().includes('<title>')) faults.push(`${host}: the page "not found" is missing`); });
-  if (!built.includes(m)) jobs.push(async (faults) => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
-  for (const [from, to] of spread(Object.entries(gone), 400)) jobs.push(async (faults) => { const r = await patient(host, from); asked++; if (r.status !== 301 || r.headers.location !== to) faults.push(`${host}${from}: ${r.status} to ${r.headers.location}, not to ${to}`); });
+  if (!built.includes(m)) expectFile(async (faults) => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
+  for (const [from, to] of spread(Object.entries(gone), 400)) expectFile(async (faults) => { const r = await patient(host, from); asked++; if (r.status !== 301 || r.headers.location !== to) faults.push(`${host}${from}: ${r.status} to ${r.headers.location}, not to ${to}`); });
   // The pictures stand in the bucket, which this run did not fill. Here, without a network, there is no bucket to ask.
-  if (!local) for (const path of spread(media[m] ?? [], 1000)) jobs.push(async (faults) => { const r = await patient(host, path, { range: 'bytes=0-15' }); asked++; if (r.status !== 206) faults.push(`${host}${path}: ${r.status}. Were the pictures uploaded?`); });
+  if (!local) for (const path of spread(media[m] ?? [], 1000)) expectFile(async (faults) => { const r = await patient(host, path, { range: 'bytes=0-15' }); asked++; if (r.status !== 206) faults.push(`${host}${path}: ${r.status}. Were the pictures uploaded?`); });
   const sound = Object.keys(sums[m]).find((p) => p.endsWith('.ogg'));
-  if (sound) jobs.push(async (faults) => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
+  if (sound) expectFile(async (faults) => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
 }
 const faults = await checkFiles(jobs, { retry: !local && wait > 0 });
 for (const m of MUSEUMS) {
