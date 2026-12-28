@@ -1,7 +1,7 @@
 {
  "about": "How the common Worker takes each museum: \"prototype\" is prototype/site/ of its repository, \"dist\" is what the engine builds from its records (order R-13). A museum changes to \"dist\" when its launch check own-layout passes.",
- "christianity": "prototype",
- "judaism": "prototype",
- "hinduism": "prototype",
- "buddhism": "prototype"
+ "christianity": "dist",
+ "judaism": "dist",
+ "hinduism": "dist",
+ "buddhism": "dist"
 }

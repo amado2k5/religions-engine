@@ -3,6 +3,8 @@
 One common Worker serves all four. Its files travel inside each version, so one version is one whole: code, pages, pictures.
 The founder starts every deploy. No agent does.
 
+On 28 December 2026 all four layouts passed the layout check. The production workflow now builds the four museums from their records. Before starting a release, run `museum check:launch --list` in each museum, check its open subjects and media index, and confirm that the picture files named by the pages are in the bucket. The local Worker test uses the built files. It does not prove that a media file is present in production.
+
 ## The first time only
 
 1. The keys. Run on the founder's Mac: `zsh /Volumes/LaCie/religion-museums/key.sh again engine`. It copies the saved keys into this repository and prints no value.
