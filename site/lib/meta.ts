@@ -27,7 +27,7 @@ const SITEMAP_MAX = 45000;
 export const origin = (): string => hosting().environments.production.origin;
 
 /** What the build hands in: the counts of the page families, the number of pages, the list page of each class (`classIndex` of site/museum.ts) and the museum's own lines for llms.txt. */
-export type MetaInfo = { counts: Record<string, number>; pages: number; partial?: boolean; classIndex?: Record<string, string>; rowOf?: (store: Store, r: R) => string; llms?: string };
+export type MetaInfo = { formerAddress?: (id: string) => string | undefined; counts: Record<string, number>; pages: number; partial?: boolean; classIndex?: Record<string, string>; rowOf?: (store: Store, r: R) => string; llms?: string };
 
 export function emitMeta(store: Store, out: Out, info: MetaInfo): void {
   const at = origin();
@@ -102,7 +102,10 @@ ${about.length ? about.join('\n') + '\n' : ''}- Source code and data: https://gi
     // A record that was withdrawn with its source, and has no place and no holder, leads to the list of its class ("object").
     const url = store.byId.get(to)?.url ?? heir.get(to) ?? index[to];
     if (!url && !to.includes('/') && !info.partial) throw new Error(`schema/former.json leads ${from} to the list of the class "${to}", and site/museum.ts names no list of it in classIndex`);
-    if (url) redirects[classAddress(from)] = url;
+    if (!url) continue;
+    redirects[classAddress(from)] = url;
+    const previous = info.formerAddress?.(from);
+    if (previous && !has(previous) && !Object.hasOwn(redirects, previous)) redirects[previous] = url;
   }
   if (hasApi()) Object.assign(redirects, Object.fromEntries(Object.entries(apiRedirects(store)).filter(([from]) => !(from in redirects) && !out.has(`${from.slice(1)}index.html`))));
   out.write('_meta/redirects.json', JSON.stringify({ v: 1, map: Object.fromEntries(Object.entries(redirects).sort()) }));

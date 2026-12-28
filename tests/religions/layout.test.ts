@@ -60,3 +60,15 @@ test('a record without a page of its own has its row under its letter in the lis
   r.low = true;
   assert.match(rowOf!(store, r), new RegExp(`^/names/${letterOf(r)}/`));
 });
+
+test('former records retain the public address of their collection', () => {
+  const none = () => { throw new Error('no page is written here'); };
+  const { formerAddress } = museumOf({
+    site: import.meta.dirname, sheet: [], firstFonts: [], themeColour: { dark: '#000', light: '#fff' },
+    lists: { object: { base: '/giving/', title: 'Objects', lede: '' } },
+    names: { base: '/names/', title: 'Names', lede: '' }, nav: [],
+    shell: none, record: none, list: none, namesPage: none, home: none,
+  });
+  assert.equal(formerAddress!('object/old'), '/giving/old/');
+  assert.equal(formerAddress!('person/old'), undefined);
+});

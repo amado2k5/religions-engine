@@ -123,7 +123,7 @@ export async function build(o: BuildOptions = {}): Promise<{ pages: number; file
     lap('search');
   }
   const pages = [...out.files.keys()].filter((f) => f.endsWith('/index.html') || f === 'index.html').length;
-  emitMeta(store, out, { counts, pages, partial, ...(museum.classIndex ? { classIndex: museum.classIndex } : {}), ...(museum.rowOf ? { rowOf: museum.rowOf } : {}), ...(museum.llms ? { llms: museum.llms(store) } : {}) });
+  emitMeta(store, out, { counts, pages, partial, ...(museum.formerAddress ? { formerAddress: museum.formerAddress } : {}), ...(museum.classIndex ? { classIndex: museum.classIndex } : {}), ...(museum.rowOf ? { rowOf: museum.rowOf } : {}), ...(museum.llms ? { llms: museum.llms(store) } : {}) });
   lap('sitemaps, open data and report');
 
   // The manifest is the inventory of the publisher (tools/deploy/). It belongs to the deploy tools, and they own its form.
