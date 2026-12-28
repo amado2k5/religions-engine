@@ -96,7 +96,16 @@ deploy guard or the Worker stops our next deploy. If we find a fault that the co
 | `0a3eb8c` | 28 Dec 2026 | Exclude draft notes from copied descriptions | The four museums have no islam.museum description importer. Apply the exclusion before any such import. |
 | `6b7851c` | 28 Dec 2026 | Sources reserved for future scripts | Took the check and its test. A script reserved for future use still needs a cut font as soon as a page shows it. Retained the explicit device setting. |
 
-Reviewed through `6b7851c` on 28 December 2026. The selected importer already checks `schema/no-pictures-from.json` through `picture-barred.ts`. No new picture source is enabled by this review. Recheck open picture and licence changes before release.
+| `3cc51fd` | 28 Dec 2026 | Life dates and archives of citations | No islam.museum importer in these museums. The selected importer has its own date and source rules. |
+| `8e78ecc` | 28 Dec 2026 | Map notices and API orders | The country maps and the country work orders are outside this build. |
+| `61da678` | 28 Dec 2026 | Source numbers on imported notes | Our source check already rejects those keys in x.s. Apply the new check if the importer is added. |
+| `1d25102` | 28 Dec 2026 | Linked catalogue titles | Took the exact title and address test, with the check of holdings counts. |
+| `36dddb4` | 28 Dec 2026 | Public catalogue address | Our selected records already carry both addresses. The country importer is absent. |
+| `e248c66` | 28 Dec 2026 | Links to packed API records | Took the check and its test. The API switches stay off. |
+| `d350209` | 28 Dec 2026 | Restricted place names in copied descriptions | The import that writes those descriptions is absent. The hard block applies to our records and prose. |
+| `33b5653` | 28 Dec 2026 | Closing brackets in right-to-left text | Took the script change and its test. |
+
+Reviewed through `33b5653` on 28 December 2026. The selected importer already checks `schema/no-pictures-from.json` through `picture-barred.ts`. No new picture source is enabled by this review. Recheck open picture and licence changes before release.
 
 **Before the open API is switched on for a museum:**
 

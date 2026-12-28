@@ -159,8 +159,22 @@ export function runsOf(text: string): { text: string; script?: Script }[] {
   let at = 0;
   for (const m of text.matchAll(RUNS)) {
     if (m.index > at) out.push({ text: text.slice(at, m.index) });
-    out.push({ text: m[0], script: SCRIPTS[m.findIndex((g, i) => i > 0 && g !== undefined) - 1]! });
+    const script = SCRIPTS[m.findIndex((g, i) => i > 0 && g !== undefined) - 1]!;
     at = m.index + m[0].length;
+    // Keep the closing punctuation of an internal parenthesis inside the same bidi isolate.
+    // A parenthesis around the entire run belongs to the surrounding sentence.
+    if (script.dir === 'rtl' && /[)\]]/.test(text[at] ?? '')) {
+      const pending: string[] = [];
+      for (const c of m[0]) {
+        if (c === '(' || c === '[') pending.push(c === '(' ? ')' : ']');
+        else if (c === pending.at(-1)) pending.pop();
+      }
+      while (pending.length && text[at] === pending.at(-1)) {
+        pending.pop();
+        at++;
+      }
+    }
+    out.push({ text: text.slice(m.index, at), script });
   }
   if (at < text.length) out.push({ text: text.slice(at) });
   return out;

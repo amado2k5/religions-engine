@@ -75,3 +75,11 @@ test('the check of a built page: right-to-left text is isolated, with its parent
   assert.match(scriptFaults(`<p>Town (<bdi lang="ar" dir="rtl">${ar})</bdi></p>`).join(), /parenthesis/);
   assert.deepEqual(scriptFaults('<p>Plain (text)</p>'), []);
 });
+
+test('RTL runs keep internal closing brackets and leave outer punctuation alone', () => {
+  const label = 'أحمد رضا (سياسي)';
+  assert.equal(markScripts(label + ' — Arabic Wikipedia'), '<bdi lang="ar" dir="rtl">' + label + '</bdi> — Arabic Wikipedia');
+  assert.equal(runsOf('(' + label + ')')[1]?.text, label);
+  assert.equal(runsOf('س [ص (ع)]')[0]?.text, 'س [ص (ع)]');
+  assert.equal(runsOf('Town (مدينة)')[1]?.text, 'مدينة');
+});

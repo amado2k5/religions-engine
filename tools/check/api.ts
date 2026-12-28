@@ -123,16 +123,25 @@ export function apiTraces(b: Pick<Built, 'files' | 'read'>): Problem[] {
   return out;
 }
 
+/** The public addresses served by the Worker. A missing row or a row in the wrong pack cannot satisfy a link. */
+export function packedRecords(files: readonly string[], read: (path: string) => string): Map<string, string> {
+  const packed = new Map<string, string>();
+  for (const f of files.filter((x) => /^api\/v1\/packs\/[0-9a-f]{3}\.txt$/.test(x))) {
+    const text = read(f);
+    for (const [, id] of text.matchAll(/^([^\t\n]+)\t/gm)) if (packOf(id!) === f) {
+      const body = fromPack(text, id!);
+      if (body) packed.set(recordFile(id!).slice(1), body);
+    }
+  }
+  return packed;
+}
+
 function readDist(): Built {
   const files: string[] = [];
   const walk = (dir: string, base: string) => { for (const f of readdirSync(dir).sort()) { const full = join(dir, f); if (statSync(full).isDirectory()) walk(full, `${base}${f}/`); else files.push(`${base}${f}`); } };
   walk(DIST, '');
   // The records of a large museum lie in packs: each is taken out again, as the Worker does it, and stands here under its own address.
-  const packed = new Map<string, string>();
-  for (const f of files.filter((x) => /^api\/v1\/packs\/[0-9a-f]{3}\.txt$/.test(x))) {
-    const text = readFileSync(join(DIST, f), 'utf8');
-    for (const [, id] of text.matchAll(/^([^\t\n]+)\t/gm)) if (packOf(id!) === f) packed.set(recordFile(id!).slice(1), fromPack(text, id!)!);
-  }
+  const packed = packedRecords(files, (file) => readFileSync(join(DIST, file), 'utf8'));
   files.push(...packed.keys());
   const all = new Set(files);
   const unpack = (path: string) => gunzipSync(readFileSync(join(DIST, path))).toString('utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Json);
