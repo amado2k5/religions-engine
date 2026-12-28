@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { MUSEUMS, PREFIX, typeOf } from '../src/handler.js';
+import { checkFiles } from './check-files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, o) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : o; };
@@ -42,13 +43,13 @@ for (const m of MUSEUMS) for (;;) {
   await new Promise((s) => setTimeout(s, 10000));
 }
 
-const faults = []; let asked = 0, changedOnTheWay = 0;
+let asked = 0, changedOnTheWay = 0;
 const jobs = [];
 for (const m of MUSEUMS) {
   const host = hostOf(m);
   for (const [path, sum] of Object.entries(sums[m])) {
     if (path === '/404.html') continue;
-    jobs.push(async () => {
+    jobs.push(async (faults) => {
       const r = await patient(host, path.replace(/index\.html$/, '')); asked++;
       if (r.status !== 200) return faults.push(`${host}${path}: ${r.status}`);
       if (r.headers['content-type'] !== typeOf(path)) faults.push(`${host}${path}: type ${r.headers['content-type']}`);
@@ -60,26 +61,32 @@ for (const m of MUSEUMS) {
         if (path.endsWith('.html') && title(r.body) === title(ours)) changedOnTheWay++; else faults.push(`${host}${path}: other bytes than the build`);
       }
     });
+    jobs.at(-1).retryAfterPropagation = true;
   }
   const own = new Set(Object.keys(sums[m]));
   // Of a large museum, a part spread over the whole list: each address belongs to one list, and the list alone decides.
   const spread = (list, most) => (list.length <= most ? list : list.filter((_, i) => i % Math.ceil(list.length / most) === 0));
   const gone = redirects[m] ?? {};
-  for (const other of MUSEUMS.filter((o) => o !== m)) for (const path of spread(Object.keys(sums[other]).filter((p) => !own.has(p) && !Object.hasOwn(gone, p.replace(/index\.html$/, ''))), 400)) jobs.push(async () => {
+  for (const other of MUSEUMS.filter((o) => o !== m)) for (const path of spread(Object.keys(sums[other]).filter((p) => !own.has(p) && !Object.hasOwn(gone, p.replace(/index\.html$/, ''))), 400)) jobs.push(async (faults) => {
     const r = await patient(host, path.replace(/index\.html$/, '')); asked++;
     if (r.status !== 404) faults.push(`${host} answers ${r.status} for ${path} of ${other}`);
   });
-  for (const other of MUSEUMS.filter((o) => o !== m)) jobs.push(async () => { const r = await patient(host, `/${other}/index.html`); asked++; if (r.status !== 404) faults.push(`${host}/${other}/index.html: ${r.status}`); });
-  jobs.push(async () => { const r = await patient(host, '/no-such-page/'); asked++; if (r.status !== 404 || !r.body.toString().includes('<title>')) faults.push(`${host}: the page "not found" is missing`); });
-  if (!built.includes(m)) jobs.push(async () => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
-  for (const [from, to] of spread(Object.entries(gone), 400)) jobs.push(async () => { const r = await patient(host, from); asked++; if (r.status !== 301 || r.headers.location !== to) faults.push(`${host}${from}: ${r.status} to ${r.headers.location}, not to ${to}`); });
+  for (const other of MUSEUMS.filter((o) => o !== m)) jobs.push(async (faults) => { const r = await patient(host, `/${other}/index.html`); asked++; if (r.status !== 404) faults.push(`${host}/${other}/index.html: ${r.status}`); });
+  jobs.push(async (faults) => { const r = await patient(host, '/no-such-page/'); asked++; if (r.status !== 404 || !r.body.toString().includes('<title>')) faults.push(`${host}: the page "not found" is missing`); });
+  if (!built.includes(m)) jobs.push(async (faults) => { const r = await patient(host, '/sitemap.xml'); asked++; const pages = Object.keys(sums[m]).filter((p) => p.endsWith('/index.html')).length; const named = (r.body.toString().match(/<loc>/g) ?? []).length; if (r.status !== 200 || named !== pages) faults.push(`${host}/sitemap.xml: ${r.status}, ${named} of ${pages} pages`); });
+  for (const [from, to] of spread(Object.entries(gone), 400)) jobs.push(async (faults) => { const r = await patient(host, from); asked++; if (r.status !== 301 || r.headers.location !== to) faults.push(`${host}${from}: ${r.status} to ${r.headers.location}, not to ${to}`); });
   // The pictures stand in the bucket, which this run did not fill. Here, without a network, there is no bucket to ask.
-  if (!local) for (const path of spread(media[m] ?? [], 1000)) jobs.push(async () => { const r = await patient(host, path, { range: 'bytes=0-15' }); asked++; if (r.status !== 206) faults.push(`${host}${path}: ${r.status}. Were the pictures uploaded?`); });
+  if (!local) for (const path of spread(media[m] ?? [], 1000)) jobs.push(async (faults) => { const r = await patient(host, path, { range: 'bytes=0-15' }); asked++; if (r.status !== 206) faults.push(`${host}${path}: ${r.status}. Were the pictures uploaded?`); });
   const sound = Object.keys(sums[m]).find((p) => p.endsWith('.ogg'));
-  if (sound) jobs.push(async () => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
+  if (sound) jobs.push(async (faults) => { const r = await patient(host, sound, { range: 'bytes=0-99' }); asked++; if (r.status !== 206 || r.body.length !== 100) faults.push(`${host}${sound}: no answer in parts (${r.status}, ${r.body.length} bytes)`); });
 }
-let next = 0;
-await Promise.all(Array.from({ length: 12 }, async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); } catch (e) { faults.push(String(e.message ?? e)); } } }));
+const faults = await checkFiles(jobs, { retry: !local && wait > 0 });
+for (const m of MUSEUMS) {
+  const host = hostOf(m);
+  const r = await patient(host, '/version.json');
+  const v = r.status === 200 ? JSON.parse(r.body) : null;
+  if (v?.id !== version.id || v.museum !== m || v.stage !== stage) faults.push(`${host}: version changed during the checks`);
+}
 for (const f of faults.slice(0, 40)) console.error('FAULT', f);
 if (changedOnTheWay) console.log(`note: ${changedOnTheWay} pages were changed on the way by Cloudflare; their titles are ours`);
 console.log(`${stage}: ${asked} answers from ${MUSEUMS.length} addresses, ${faults.length} faults, version ${version.id}`);
