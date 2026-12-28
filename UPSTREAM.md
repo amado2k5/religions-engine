@@ -93,7 +93,10 @@ deploy guard or the Worker stops our next deploy. If we find a fault that the co
 | `e5c380b` | 27 Dec 2026 | Dates and relations in the islam.museum importer, map tests | No such importer or country maps in this build. |
 | `1391947` | 27 Dec 2026 | Hyphenated country slugs in deployment, configuration and routing | The four fixed slugs have no hyphen. The common Worker has its own host table. |
 
-Reviewed through `1391947` on 27 December 2026. The selected importer already checks `schema/no-pictures-from.json` through `picture-barred.ts`. No new picture source is enabled by this review. Recheck open picture and licence changes before release.
+| `0a3eb8c` | 28 Dec 2026 | Exclude draft notes from copied descriptions | The four museums have no islam.museum description importer. Apply the exclusion before any such import. |
+| `6b7851c` | 28 Dec 2026 | Sources reserved for future scripts | Took the check and its test. A script reserved for future use still needs a cut font as soon as a page shows it. Retained the explicit device setting. |
+
+Reviewed through `6b7851c` on 28 December 2026. The selected importer already checks `schema/no-pictures-from.json` through `picture-barred.ts`. No new picture source is enabled by this review. Recheck open picture and licence changes before release.
 
 **Before the open API is switched on for a museum:**
 

@@ -233,6 +233,21 @@ test('selectors: the last part of a selector says whom it means', () => {
   assert.equal(rightmost('a:hover')[0]!.more, true);
 });
 
+test('a declared script with a ready source still needs a cut when it is shown', (t) => {
+  const scripts = [...SCRIPTS, { id: 'hebr', lang: 'he' }];
+  const design = { faces: { ...ROLES, scripts: [{ face: 'Tiny Hebrew', used: 'when a record needs it' }] } };
+  const change = (root: string) => {
+    const file = join(root, 'site/fonts/sources.json');
+    const sources = JSON.parse(readFileSync(file, 'utf8'));
+    sources.faces.push({ family: 'Tiny Hebrew', file: 'Tiny Hebrew.ttf', weight: '400', licence: 'OFL.txt', subsets: ['hebr'] });
+    writeFileSync(file, JSON.stringify(sources));
+    writeFileSync(join(root, 'site/fonts/src/Tiny Hebrew.ttf'), 'Tiny Hebrew');
+  };
+  assert.deepEqual(look(t, { scripts, design, change }).fonts, []);
+  const shown = look(t, { scripts, design, change, body: '<bdi lang="he">א</bdi>' }).fonts.join('\n');
+  assert.match(shown, /no face of the manifest sets the Hebrew script/);
+});
+
 test('fonts: a declared script without a face fails, with text and without', (t) => {
   const scripts = [...SCRIPTS, { id: 'hebr', lang: 'he' }];
   const got = look(t, { scripts, body: '<bdi lang="he">א</bdi>' }).fonts.join('\n');
