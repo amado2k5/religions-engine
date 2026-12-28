@@ -3,6 +3,7 @@
 //   ROOT    the museum repository that the tool works on (museum.json, schema/, data/, content/, site/, derived/).
 // The harvested material of a country is read-only on the LaCie; work files live in the APFS build image.
 import { join } from 'node:path';
+import { outsideRaw } from './raw-guard.ts';
 import { ENGINE, config, country, museumRoot } from './config.mjs';
 
 export { ENGINE };
@@ -18,3 +19,7 @@ export const RAW_SHARED: string | undefined = process.env.MUSEUM_RAW_SHARED ?? (
 export const SUBJECTS_FILE = country().slug === 'testland' ? join(ENGINE, 'tests', 'fixtures', 'subjects.json') : join(ENGINE, 'registry', 'subjects.json');
 /** Intermediate files that are not in git. The images of the country museums are never written. */
 export const WORK = process.env.MUSEUM_WORK ?? `/Volumes/religions-build/_work/${country().slug}`;
+
+// Never write scratch data into either harvest, even through a link.
+outsideRaw(WORK, RAW);
+if (RAW_SHARED) outsideRaw(WORK, RAW_SHARED);
