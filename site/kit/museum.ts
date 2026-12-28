@@ -23,6 +23,8 @@ export type Museum = {
   sharedScripts?: string;
   /** The folder with styles/, scripts/, fonts/ and static/, when it is not the museum's own site/ (the test museum). */
   site?: string;
+  /** Public address of a former id when the layout uses a fixed prefix for its class. */
+  formerAddress?: (id: string) => string | undefined;
   /** The address of the A–Z list of each class. The redirects, the way on from a record and llms.txt use it. */
   classIndex?: Readonly<Record<string, string>>;
   /** The page on which a record without a page of its own (the floor) has its row, when that is not a letter of the A–Z list of its class. */

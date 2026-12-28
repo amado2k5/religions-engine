@@ -201,6 +201,11 @@ ${['/ui/boot.js', '/assets/site.js', ...(o.scripts ?? [])].map((s) => h`<script 
     styles: { sheet: d.sheet }, firstFonts: d.firstFonts, themeColour: d.themeColour,
     engineScripts: ['search-keys.js', 'search-text.js', 'search-lines.js', 'theme.js', 'fold.js'],
     sharedScripts: join(ENGINE, 'site', 'reference', 'scripts'), site: d.site, classIndex: index, rowOf,
+    formerAddress(id: string) {
+      const [cls, slug] = id.split('/');
+      const list = d.lists[cls!];
+      return list && slug ? list.base + slug + '/' : undefined;
+    },
     standsFor: Object.fromEntries(Object.entries(d.lists).map(([cls, l]) => [cls, (r: R) => `${l.base}${r.id.slice(cls.length + 1)}/`])),
     pages(ctx: Ctx) {
       const { store } = ctx;
