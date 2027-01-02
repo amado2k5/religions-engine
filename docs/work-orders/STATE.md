@@ -33,7 +33,7 @@ The common Worker builds four sites from their records. The local trial returned
 
 The four uploads contain 321 photographs and 71 preview cards. The importer withheld three additional proposals. The decisions for the finished images are in each museum's `content/reviews/media.json`. No person checked the images.
 
-The launch lists in `schema/gaps.json` contain 61 open subjects. The museums now have 81 written accounts for subject records. The lists include the remaining historical subjects. Eleven history drafts are held separately. Gemini read complete studies for several entries and identified incomplete readings of the reports. The museum notes in `docs/making-of/second-reading.md` give the sources and the limits of the readings. No person checked these accounts.
+The launch lists in `schema/gaps.json` contain 61 open subjects. The museums now have 84 written accounts for subject records. The lists include the remaining historical subjects. Eleven history drafts are held separately. Gemini read complete studies for several entries and identified incomplete readings of the reports. The museum notes in `docs/making-of/second-reading.md` give the sources and the limits of the readings. No person checked these accounts.
 
 
 ## 1 January 2027
@@ -55,3 +55,9 @@ The [eighth release](https://github.com/amado2k5/religions-engine/actions/runs/5
 The [ninth release](https://github.com/amado2k5/religions-engine/actions/runs/53181664901) added the accounts of Jewish communities in the Rhineland after 1096 and in Ukraine in 1648. The first build stopped when it mistook an external PDF path for a local picture. The corrected link points to the publisher’s page. Production returned 17,888 responses with zero faults. The [Judaism graph update](https://github.com/amado2k5/judaism-museum/actions/runs/53182165592) wrote two nodes and removed none.
 
 The [tenth release](https://github.com/amado2k5/religions-engine/actions/runs/53185747684) added the account of religious life in the Constitution of India and Egeria’s description of baptism in Jerusalem. Production returned 17,904 responses with zero faults. The [Hinduism](https://github.com/amado2k5/hinduism-museum/actions/runs/53186154668) and [Christianity](https://github.com/amado2k5/christianity-museum/actions/runs/53186203928) graph updates each wrote one node and removed none. The broader subject of Christian writers remains open.
+
+The [eleventh release](https://github.com/amado2k5/religions-engine/actions/runs/53189319045) added accounts of Aphrahat and Shenoute. Production returned 17,917 responses with zero faults. The [Christianity graph update](https://github.com/amado2k5/christianity-museum/actions/runs/53189825616) wrote two nodes and removed none.
+
+The [twelfth release](https://github.com/amado2k5/religions-engine/actions/runs/53194509200) added the four Nataraja returns. Production returned 17,921 responses with zero faults. The [Hinduism graph update](https://github.com/amado2k5/hinduism-museum/actions/runs/53195017173) wrote one node and removed none.
+
+The review replies for the ShUM records, Hanover’s chapter and the Constitution confirm selected passages. The prompts supplied clues to the final passages in the first two sources. Full reading of all three remains unverified. The 61 open subjects include the 11 held history drafts.
